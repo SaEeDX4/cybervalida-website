@@ -7,13 +7,32 @@ import RouteChangeHandler from './RouteChangeHandler.jsx';
 import AnalyticsBeacon from '../features/analytics/AnalyticsBeacon.jsx';
 import VitalsReporter from '../features/analytics/VitalsReporter.jsx';
 import { ROUTES } from './paths.js';
+import {
+  loadAdminApp,
+  loadAboutPage,
+  loadApplyPage,
+  loadCareersPage,
+  loadContactPage,
+  loadDisclosurePage,
+  loadHomePage,
+  loadHowWeBuildPage,
+  loadIncidentPage,
+  loadJobDetailPage,
+  loadLegalPage,
+  loadNotFoundPage,
+  loadPrivacyPage,
+  loadProductDetailPage,
+  loadProductsPage,
+  loadServiceDetailPage,
+  loadServicesPage,
+} from './routeChunks.js';
 
 /*
  * E2 — the Recruitment Admin is a separate, lazily loaded application under
  * /admin (OD-2026-11-21-01). Public visitors never download it; its code is
  * fetched only when an /admin URL is opened.
  */
-const AdminApp = lazy(() => import('../admin/AdminApp.jsx'));
+const AdminApp = lazy(loadAdminApp);
 export const ADMIN_ROUTE = '/admin/*';
 
 /*
@@ -26,37 +45,37 @@ export const ADMIN_ROUTE = '/admin/*';
  * Phase 4 Step 1 brought them onto the same rule — see the Phase 4 note
  * at the lazy declarations below.)
  */
-const ServicesPage = lazy(() => import('../pages/ServicesPage.jsx'));
-const ServiceDetailPage = lazy(() => import('../pages/ServiceDetailPage.jsx'));
+const ServicesPage = lazy(loadServicesPage);
+const ServiceDetailPage = lazy(loadServiceDetailPage);
 
 /*
  * Proposal 4 (roadmap item B1) — the Products pages follow the same P-17
  * rule: lazy-loaded, so a visitor who never opens the products path never
  * downloads it.
  */
-const ProductsPage = lazy(() => import('../pages/ProductsPage.jsx'));
-const ProductDetailPage = lazy(() => import('../pages/ProductDetailPage.jsx'));
+const ProductsPage = lazy(loadProductsPage);
+const ProductDetailPage = lazy(loadProductDetailPage);
 
 /*
  * Proposal 5 (roadmap item C2) — the "How we build" page follows the same
  * P-17 rule: lazy-loaded, so a visitor who never opens the standard never
  * downloads it.
  */
-const HowWeBuildPage = lazy(() => import('../pages/HowWeBuildPage.jsx'));
+const HowWeBuildPage = lazy(loadHowWeBuildPage);
 
 /*
  * Proposal 6 (roadmap item C1) — the Disclosure page follows the same
  * P-17 rule: lazy-loaded, so a visitor who never opens the disclosure
  * route never downloads it.
  */
-const DisclosurePage = lazy(() => import('../pages/DisclosurePage.jsx'));
+const DisclosurePage = lazy(loadDisclosurePage);
 
 /*
  * Phase 4 Step 6 (GA-1) — the incident route follows the same P-17
  * rule: lazy-loaded, so a visitor who never opens it never downloads
  * it. The emergency door and this route ship in the same landing item.
  */
-const IncidentPage = lazy(() => import('../pages/IncidentPage.jsx'));
+const IncidentPage = lazy(loadIncidentPage);
 
 /*
  * Phase 4 Step 1 (PERF-07 build half) — the original public routes join
@@ -67,16 +86,22 @@ const IncidentPage = lazy(() => import('../pages/IncidentPage.jsx'));
  * chunks. Every public page is therefore lazy-loaded through the same
  * lazyPage() boundary, and the budget script reports both bases
  * (raw + gzip) per route.
+ *
+ * PERF-07 (2026-12-15): the lazy factories are the shared loaders in
+ * ./routeChunks.js, and main.jsx pre-issues the initial route's loader
+ * before the first render, so the initial chunk downloads in parallel
+ * with the shell mount instead of starting after it. The split itself
+ * is unchanged — same chunks, same boundaries, earlier start.
  */
-const HomePage = lazy(() => import('../pages/HomePage.jsx'));
-const AboutPage = lazy(() => import('../pages/AboutPage.jsx'));
-const CareersPage = lazy(() => import('../pages/CareersPage.jsx'));
-const JobDetailPage = lazy(() => import('../pages/JobDetailPage.jsx'));
-const ApplyPage = lazy(() => import('../pages/ApplyPage.jsx'));
-const PrivacyPage = lazy(() => import('../pages/PrivacyPage.jsx'));
-const LegalPage = lazy(() => import('../pages/LegalPage.jsx'));
-const ContactPage = lazy(() => import('../pages/ContactPage.jsx'));
-const NotFoundPage = lazy(() => import('../pages/NotFoundPage.jsx'));
+const HomePage = lazy(loadHomePage);
+const AboutPage = lazy(loadAboutPage);
+const CareersPage = lazy(loadCareersPage);
+const JobDetailPage = lazy(loadJobDetailPage);
+const ApplyPage = lazy(loadApplyPage);
+const PrivacyPage = lazy(loadPrivacyPage);
+const LegalPage = lazy(loadLegalPage);
+const ContactPage = lazy(loadContactPage);
+const NotFoundPage = lazy(loadNotFoundPage);
 
 function lazyPage(Page, { holdFooter = false } = {}) {
   return (

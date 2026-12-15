@@ -6,7 +6,7 @@ import Prose, {
   ProseFacts,
 } from '../components/content/Prose/Prose.jsx';
 import PageMeta from '../components/seo/PageMeta.jsx';
-import { STATIC_HEADS } from '../seo/routeHeads.js';
+import { LEGAL_HEAD } from '../seo/heads/legal.js';
 import {
   LEGAL_HEADING,
   COMPANY_FACTS,
@@ -32,7 +32,7 @@ import styles from './LegalDocument.module.css';
 export default function LegalPage() {
   return (
     <>
-      <PageMeta {...STATIC_HEADS.LEGAL} />
+      <PageMeta {...LEGAL_HEAD} />
       <Section spacing="lg">
         <Container width="standard">
           <Prose>

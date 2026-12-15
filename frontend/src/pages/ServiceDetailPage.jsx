@@ -9,7 +9,7 @@ import MExpect from '../components/content/MExpect/MExpect.jsx';
 import Reveal from '../components/motion/Reveal.jsx';
 import ScrollWitness from '../components/motion/ScrollWitness.jsx';
 import PageMeta from '../components/seo/PageMeta.jsx';
-import { serviceDetailHead } from '../seo/routeHeads.js';
+import { serviceDetailHead } from '../seo/heads/services.js';
 import { CONTACT_GENERAL_ENQUIRIES_PATH, ROUTES, serviceRoute } from '../routes/paths.js';
 import NotFoundPage from './NotFoundPage.jsx';
 import { HERO_DOCUMENT } from './HomePage.content.js';

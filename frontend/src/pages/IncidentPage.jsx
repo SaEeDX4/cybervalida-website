@@ -6,7 +6,7 @@ import TextLink from '../components/ui/TextLink/TextLink.jsx';
 import Surface from '../components/ui/Surface/Surface.jsx';
 import ScrollWitness from '../components/motion/ScrollWitness.jsx';
 import PageMeta from '../components/seo/PageMeta.jsx';
-import { STATIC_HEADS } from '../seo/routeHeads.js';
+import { UNDER_ATTACK_HEAD } from '../seo/heads/incident.js';
 import { ROUTES } from '../routes/paths.js';
 import { ENQUIRIES_EMAIL } from './ContactPage.content.js';
 import { DISCLOSURE_EMAIL } from './DisclosurePage.content.js';
@@ -62,7 +62,7 @@ function GuidanceSteps({ items, numbered = true }) {
 export default function IncidentPage() {
   return (
     <>
-      <PageMeta {...STATIC_HEADS.UNDER_ATTACK} />
+      <PageMeta {...UNDER_ATTACK_HEAD} />
 
       {/* P3 Scroll Witness (§8.3): the guidance runs long, so the
           reading-progress line is wired here as on Disclosure. */}

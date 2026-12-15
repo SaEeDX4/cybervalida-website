@@ -4,7 +4,7 @@ import Section, { SectionEyebrow } from '../components/layout/Section/Section.js
 import Button from '../components/ui/Button/Button.jsx';
 import SecurityField from '../components/graphics/SecurityField/SecurityField.jsx';
 import PageMeta from '../components/seo/PageMeta.jsx';
-import { NOT_FOUND_HEAD } from '../seo/routeHeads.js';
+import { NOT_FOUND_HEAD } from '../seo/heads/common.js';
 import { ROUTES } from '../routes/paths.js';
 import styles from './NotFoundPage.module.css';
 

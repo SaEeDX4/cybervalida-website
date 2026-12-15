@@ -13,7 +13,7 @@ import MProduct from '../components/content/MProduct/MProduct.jsx';
 import Reveal from '../components/motion/Reveal.jsx';
 import ProductMedia from '../features/products/components/ProductMedia.jsx';
 import PageMeta from '../components/seo/PageMeta.jsx';
-import { STATIC_HEADS } from '../seo/routeHeads.js';
+import { HOME_HEAD } from '../seo/heads/home.js';
 import { ROUTES, productRoute, serviceRoute } from '../routes/paths.js';
 import {
   HERO,
@@ -101,7 +101,7 @@ const eagergo = PRODUCTS.find((product) => product.slug === 'eagergo');
 export default function HomePage() {
   return (
     <>
-      <PageMeta {...STATIC_HEADS.HOME} />
+      <PageMeta {...HOME_HEAD} />
 
       {/* 1 — HERO */}
       <section className={styles.hero} aria-label="Introduction">

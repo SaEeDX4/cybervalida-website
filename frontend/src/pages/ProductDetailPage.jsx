@@ -6,7 +6,7 @@ import Icon from '../components/ui/Icon/Icon.jsx';
 import StatusChip from '../components/ui/StatusChip/StatusChip.jsx';
 import TextLink from '../components/ui/TextLink/TextLink.jsx';
 import PageMeta from '../components/seo/PageMeta.jsx';
-import { productDetailHead } from '../seo/routeHeads.js';
+import { productDetailHead } from '../seo/heads/products.js';
 import { ROUTES, productRoute } from '../routes/paths.js';
 import NotFoundPage from './NotFoundPage.jsx';
 import {
