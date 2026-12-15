@@ -289,8 +289,11 @@ test('C4-02 sitemap.xml and robots.txt from the live open Jobs', async () => {
   // Products routes in the same change as the sitemap itself; Proposal 5
   // (roadmap item C2, 2026-12-06) added the How We Build route the same
   // way; Proposal 6 (roadmap item C1, 2026-12-06) added the Disclosure
-  // route the same way; the exact list below is the whole sitemap contract.
-  expect(sitemap.locs).toEqual([`${SITE}/`, `${SITE}/about`, `${SITE}/careers`, `${SITE}/privacy`, `${SITE}/legal`, `${SITE}/contact`, `${SITE}/services`, `${SITE}/services/security-engineering`, `${SITE}/services/secure-software`, `${SITE}/services/application-security`, `${SITE}/services/identity-access-security`, `${SITE}/services/cloud-infrastructure-security`, `${SITE}/services/vulnerability-management`, `${SITE}/services/security-rd`, `${SITE}/products`, `${SITE}/products/eagergo`, `${SITE}/how-we-build`, `${SITE}/disclosure`]);
+  // route the same way; Phase 4 Step 6 (GA-1, owner-approved 2026-12-14)
+  // added the incident-response route (/under-attack) to the sitemap in the
+  // same change as the route itself; the exact list below is the whole
+  // sitemap contract.
+  expect(sitemap.locs).toEqual([`${SITE}/`, `${SITE}/about`, `${SITE}/careers`, `${SITE}/privacy`, `${SITE}/legal`, `${SITE}/contact`, `${SITE}/services`, `${SITE}/services/security-engineering`, `${SITE}/services/secure-software`, `${SITE}/services/application-security`, `${SITE}/services/identity-access-security`, `${SITE}/services/cloud-infrastructure-security`, `${SITE}/services/vulnerability-management`, `${SITE}/services/security-rd`, `${SITE}/products`, `${SITE}/products/eagergo`, `${SITE}/how-we-build`, `${SITE}/disclosure`, `${SITE}/under-attack`]);
   const testerPage = await fetch(`${SEO_INDEXED_ORIGIN}/careers/qa-c4-open-remote`, { redirect: 'manual' });
   await testerPage.text();
   expect([testerPage.status, testerPage.headers.get('x-valida-audience')]).toEqual([200, 'tester']);
