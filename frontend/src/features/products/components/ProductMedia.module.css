@@ -16,17 +16,6 @@
   overflow: hidden;
 }
 
-/* A real screenshot, when a product carries one: fixed ratio so the
-   layout never shifts while it loads, lazy below the fold. */
-.screenshot {
-  display: block;
-  inline-size: 100%;
-  block-size: auto;
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
-  object-position: top;
-}
-
 .panel {
   display: flex;
   flex-direction: column;

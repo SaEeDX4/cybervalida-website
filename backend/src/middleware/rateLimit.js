@@ -1,6 +1,6 @@
 import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 import { errorEnvelope } from '../lib/envelope.js';
-import { ERROR_CODES, applicationRateLimited } from '../errors/AppError.js';
+import { ERROR_CODES, applicationRateLimited, enquiryRateLimited } from '../errors/AppError.js';
 
 /**
  * General public API rate limit — Doc 13.
@@ -95,6 +95,26 @@ export function applicationRateLimit({ windowMs, max, store }) {
     keyGenerator: (req) => ipKeyGenerator(req.ip),
     handler(_req, _res, next) {
       next(applicationRateLimited());
+    },
+  });
+}
+
+/**
+ * The Enquiry limiter (Phase 4 Step 3) — the applicationRateLimit factory
+ * with the Enquiry route's own 429. Same shared-store behaviour: production
+ * injects the MongoDB-backed store, so the budget is one counter per
+ * client across instances.
+ */
+export function enquiryRateLimit({ windowMs, max, store }) {
+  return rateLimit({
+    windowMs,
+    limit: max,
+    ...(store ? { store } : {}),
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    keyGenerator: (req) => ipKeyGenerator(req.ip),
+    handler(_req, _res, next) {
+      next(enquiryRateLimited());
     },
   });
 }

@@ -10,7 +10,8 @@ import { MISSING_JOB_SLUG, ROUTES, ensureJobs, record, run } from './c5Support.j
  *   <link rel="preload" as="fetch" crossorigin="anonymous" href="{API}/api/v1/jobs/{slug}">
  * so the browser requests the Job while the script is still downloading (C5 LCP). This case observes, in
  * Playwright's Chromium against the real backend:
- *   - which documents carry a hint, and that it is that Job's public GET and nothing else;
+ *   - which documents carry a hint, and that it is that Job's public GET — beside the one font preload
+ *     the production build writes into every document (FONT_PRELOAD below), there is nothing else;
  *   - REUSE: one network request for the Job per document load (the preload), which the page's own fetch() is
  *     handed - not a second request; the request is a CORS GET without credentials;
  *   - that the D3 measurement beacon, the one POST a public page makes, is itself a credential-free
@@ -25,6 +26,17 @@ const JOB_API = (slug) => `${C5_BACKEND_ORIGIN}/api/v1/jobs/${slug}`;
 /** D3: the measurement beacon's endpoint — the one non-GET request a public page makes (see part 2). */
 const EVENTS_API = `${C5_BACKEND_ORIGIN}/api/v1/events`;
 const TAG = (slug) => `<link rel="preload" as="fetch" crossorigin="anonymous" href="${JOB_API(slug)}">`;
+/**
+ * The font preload the production build writes into EVERY document's head (frontend/vite.config.js,
+ * validaFontPreload — Phase 4 Fix Pass 1, a deliberate performance measure: the Space Grotesk 600 face
+ * is the display face of every heading, so it is requested with the document). Its file name carries a
+ * build hash, so it is matched by its stable pattern and normalised to FONT_TAG for the exact-list
+ * comparison in part 1: every document carries exactly this one; a Job document carries it after the
+ * Job hint (the document server writes its hint ahead of the build's </head> insertion point).
+ */
+const FONT_PRELOAD = /^<link rel="preload" as="font" type="font\/woff2" crossorigin="anonymous" href="\/assets\/space-grotesk-latin-600-normal-[^"]+\.woff2" \/>$/;
+const FONT_TAG = '<link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/assets/space-grotesk-latin-600-normal-<hash>.woff2" />';
+const normalisePreloads = (preloads) => preloads.map((p) => (FONT_PRELOAD.test(p) ? FONT_TAG : p));
 const PRELOADS = /<link rel="preload"[^>]*>/g;
 
 /** A fresh context (cold cache) whose API requests are recorded from the network layer (CDP) and from Playwright. */
@@ -81,8 +93,8 @@ test('C5-22 Job API preload hint: where it is written, request reuse, no credent
   const expected = { 'job-open': C5_SLUGS.open, 'job-hybrid': C5_SLUGS.hybrid, 'job-closed': C5_SLUGS.closed, 'job-missing': MISSING_JOB_SLUG, 'apply-open': C5_SLUGS.open, 'apply-closed': C5_SLUGS.closed };
   for (const [key, doc] of Object.entries(out.documents)) {
     const slug = expected[key.split(' @ ')[0]];
-    expect.soft(doc.preloads, key).toEqual(slug ? [TAG(slug)] : []);
-    if (slug) expect.soft(doc.inHead, key).toBe(1);
+    expect.soft(normalisePreloads(doc.preloads), key).toEqual(slug ? [TAG(slug), FONT_TAG] : [FONT_TAG]);
+    if (slug) expect.soft(doc.inHead, key).toBe(2);
   }
 
   // 2. Reuse. One network request for the Job per document load; the page renders the Job from it.

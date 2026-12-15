@@ -1,16 +1,11 @@
-/* Careers — editorial, with a clear role list. Not a job board template. */
+/* Careers — editorial, with a clear role list. Not a job board template.
+ * Phase 4 Step 8: T-Hero-Task hero (compact, §7.8) on the v2 system;
+ * the Direction A search/filter behaviour is unchanged. */
 .hero {
-  padding-block: var(--space-12) var(--space-10);
+  padding-block: var(--space-11) var(--space-9);
   border-block-end: var(--border-hairline) solid var(--color-border-subtle);
 }
-.heroInner { display: grid; gap: var(--space-6); max-inline-size: 62rem; }
-.heroBody { color: var(--color-text-secondary); max-inline-size: 62ch; }
-.heroRule {
-  inline-size: var(--space-10);
-  block-size: 2px;
-  background: linear-gradient(90deg, var(--color-accent), transparent);
-  border-radius: var(--radius-pill);
-}
+.eyebrow { color: var(--color-text-muted); margin-block-end: var(--space-4); }
 
 .contextGrid { display: grid; gap: var(--space-7); grid-template-columns: 1fr; }
 @media (min-width: 900px) {
@@ -37,11 +32,13 @@
   margin-block-end: var(--space-6);
 }
 .filterSearch { flex: 1 1 15rem; }
-.filterSelect { flex: 0 1 auto; }
+/* VIS K-3 closure: the selects share one width, so the stacked and the
+   desktop bars keep one rhythm (prototype: 240 px each on desktop). */
+.filterSelect { flex: 0 1 15rem; }
 .clearAction { display: flex; align-items: flex-end; }
 .resultCount { color: var(--color-text-secondary); margin-block-end: var(--space-6); }
 
-@media (max-width: 640px) {
+@media (max-width: 599.98px) {
   .filterBar { flex-direction: column; align-items: stretch; }
   .filterSearch, .filterSelect { flex: none; }
   .clearAction { align-items: stretch; }

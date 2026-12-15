@@ -38,6 +38,7 @@ export const SITEMAP_STATIC_PATHS = Object.freeze([
   ...PRODUCTS.map((product) => productRoute(product.slug)),
   ROUTES.HOW_WE_BUILD,
   ROUTES.DISCLOSURE,
+  ROUTES.UNDER_ATTACK,
 ]);
 
 const xmlEscape = (value) =>

@@ -1,10 +1,13 @@
 /**
- * Canonical Home copy — 06_CONTENT_COPY_DECK.md sections 11-53.
+ * Home copy — canonical Document 06 sections 11-53, held as constants so
+ * this file can be diffed directly against the deck during content QA.
  *
- * Held as constants so this file can be diffed directly against Document 06
- * during content QA. Every string is verbatim canonical copy. Nothing here may
- * be paraphrased, softened or "improved" (Master Prompt claim control,
- * 02_BRAND_TRUTH_AND_CLAIMS.md).
+ * Phase 4 Step 2 (Direction B) exception, recorded: the HERO block and
+ * HERO_DOCUMENT carry the Phase 3 prototype's copy verbatim
+ * (phase3-home/direction-B.html) — the decided direction's own words,
+ * which supersede the deck's hero lines (s13/s15–s17) on this page.
+ * Everything below the hero remains canonical deck copy, unparaphrased
+ * (Master Prompt claim control, 02_BRAND_TRUTH_AND_CLAIMS.md).
  */
 
 export const HOME_META = {
@@ -22,16 +25,58 @@ export const HOME_META = {
 };
 
 export const HERO = {
-  eyebrow: 'CYBERSECURITY · SECURE TECHNOLOGY', // s13
-  // s14 — the canonical H1 is set as two lines.
+  // Phase 4 Step 2 (Direction B, "The Standard, Composed"): the hero copy
+  // is the Phase 3 prototype's, verbatim (phase3-home/direction-B.html) —
+  // the decided direction's own words, screened and passed in Phase 3.
+  // The v2 sentence-case label replaces the deck's caps eyebrow (§2.3).
+  eyebrow: 'Cybersecurity · Secure technology',
+  // The canonical H1 (Doc 06 s14), set as two lines.
   headingLines: ['Secure systems.', 'Deliberate engineering.'],
-  body: 'Valida is a technology company focused on cybersecurity, secure software, and security-first engineering — building modern systems with precision, resilience, and long-term maintainability in mind.', // s15
-  primaryCta: 'Explore Careers', // s16
-  secondaryCta: 'About Valida', // s17
+  body: 'Valida is a cybersecurity company — security engineering, secure software and security-first engineering for systems that have to be trusted, built with precision and long-term maintainability in mind.',
+  primaryCta: 'Talk to us',
+  secondaryCta: 'Explore our services',
+  // The hero note (prototype, verbatim): the strong segment renders in
+  // silver semibold, per the prototype's treatment.
+  noteLead: 'No claims in this hero that the next page cannot prove.',
+  noteStrong: 'The proof is a real document',
+  noteTail: '— our published engineering standard.',
+};
+
+/**
+ * The hero's proof object: the standard composed as a document
+ * (Direction B; StandardDocument component). Copy is the prototype's,
+ * verbatim — the document's clauses describe the standard itself, in
+ * its own grammar (Phase 3, direction-B.html).
+ */
+export const HERO_DOCUMENT = {
+  title: 'The standard behind every engagement.',
+  clauses: [
+    {
+      title: 'Published clauses',
+      text: 'The standard is public — its clauses, not a summary of them.',
+    },
+    {
+      title: 'Gates, in numbers',
+      text: 'Work passes defined gates before it ships; the thresholds are written down.',
+    },
+    {
+      title: 'Evidence over adjectives',
+      text: 'Claims point at artefacts you can check, not at language you have to trust.',
+    },
+    {
+      title: 'The Limits clause',
+      text: 'What the standard does not cover, stated in the same document.',
+    },
+  ],
+  limitsLine: 'Its limits are part of the document — not fine print.',
+  captionLead: 'From',
+  captionEmphasis: 'How We Build',
+  captionTail: ", Valida's published engineering standard.",
 };
 
 export const POSITIONING = {
   eyebrow: 'OUR DIRECTION', // s18
+  label: 'Our direction', // v2 sentence-case (§2.3) — the built label
   heading: 'Security belongs in the architecture.', // s19
   body: 'Strong digital systems are not created by adding security at the end. Valida is built around a security-first approach that considers architecture, software, access, infrastructure, and operational resilience as connected parts of the same system.', // s20
 };
@@ -76,6 +121,7 @@ export const CAPABILITIES = {
 
 export const PHILOSOPHY = {
   eyebrow: 'ENGINEERING PHILOSOPHY', // s31
+  label: 'Engineering philosophy', // v2 sentence-case (§2.3)
   heading: 'Build for the system you need to trust.', // s32
   body: 'Security, usability, performance, and maintainability should reinforce one another. Our engineering philosophy favors clear architecture, controlled complexity, meaningful safeguards, and systems that can evolve without losing their integrity.', // s33
   principles: [
@@ -114,6 +160,7 @@ export const OPERATING = {
 
 export const CAREERS_FEATURE = {
   eyebrow: 'CAREERS', // s43
+  label: 'Careers', // v2 sentence-case (§2.3)
   heading: 'Build secure technology with intention.', // s44
   body: 'Valida is building its technology and security capabilities step by step. Explore current opportunities to contribute to the systems, engineering, and security work behind that growth.', // s45
   /*
@@ -133,7 +180,89 @@ export const CAREERS_FEATURE = {
   cta: 'Explore Careers',
 };
 
+/**
+ * The services band (Phase 4 Step 2): four of the seven canonical
+ * capabilities, featured as whole-row links in the prototype's order —
+ * the full seven live on the Services index (Phase 1 §5). Bodies are
+ * CAPABILITIES' own, verbatim; only the selection lives here.
+ */
+export const SERVICES_BAND = {
+  label: 'Services',
+  featuredTitles: [
+    'Security Engineering',
+    'Application Security',
+    'Cloud & Infrastructure Security',
+    'Vulnerability Management',
+  ],
+  viewAllLabel: 'View all seven services',
+};
+
+/**
+ * The DMARC worked example (Phase 4 Step 2; M-Worked-example, §7.6.3) —
+ * the company's own staged rollout. Every statement is a checkable
+ * fact: the stage-1 record was read from live DNS (dig @8.8.8.8,
+ * 2026-12-14) and is quoted verbatim as the stage's artefact; stages 2
+ * and 3 are labelled with their status so no future state is presented
+ * as live. The gates are the rollout's own published criteria
+ * (programme roadmap A3/E5/E6).
+ */
+export const WORKED_EXAMPLE = {
+  label: 'Worked example',
+  heading: 'The DMARC rollout, stage by stage.',
+  intro:
+    "Valida's own domain is a system the standard applies to. The rollout is staged, and every stage is published in DNS, where anyone can check it.",
+  stages: [
+    {
+      label: 'Stage 1 — Monitoring · Live',
+      text: 'DMARC has been published in monitoring mode since 7 December 2026. The sender inventory is all-Titan and aligned on SPF and DKIM (selector titan1); aggregate reports go to the reporting address in the record itself.',
+      artefact:
+        'v=DMARC1; p=none; sp=none; adkim=r; aspf=r; pct=100; rua=mailto:dmarc@cybervalida.com',
+    },
+    {
+      label: 'Stage 2 — Quarantine · Gated',
+      text: 'Quarantine begins only when four weeks of aggregate reports show every legitimate source aligned and no unexplained sender. On the current timeline that gate can first be met in early January 2027.',
+      artefact: 'Gate: 4 weeks of reports · every legitimate source aligned',
+    },
+    {
+      label: 'Stage 3 — Reject · The destination',
+      text: 'The end state: DMARC at reject, with SPF hardened, so mail that fails authentication is refused rather than delivered. It follows the quarantine window, in that order, at the pace the reports justify.',
+      artefact: 'p=reject · SPF -all — the destination, not yet published',
+    },
+  ],
+};
+
+/**
+ * The closing CTA band (§7.9): centred title-2 + one line + the primary
+ * CTA. The heading is canonical (FINAL_CTA.heading, s50); the line
+ * states the decided D1 facts — who reads the message (the Valida
+ * security team) and the published reply promise (two business days) —
+ * and points at the contact page for what happens next.
+ */
+export const CLOSING_BAND = {
+  line: 'Your message is read by the Valida security team, and we reply within two business days. What happens next is set out on the contact page.',
+  cta: 'Talk to us',
+};
+
+/**
+ * The emergency band at the foot of Home (Phase 4 Step 6, GA-1 §6.2):
+ * the door lockup (EmergencyCta — "Under attack?" / "Get help now",
+ * Phase 2 §7.3) beside this sentence. The sentence is the pack's §6.2
+ * text verbatim; its "direct route … about an incident" is the
+ * dedicated incident route this step builds (§4 of the pack), which is
+ * what makes the sentence true. Typesetting per WD-COPY
+ * RULING-2026-12-14-CR-F-024 (COPY-14): house curly glyphs for the
+ * pack's straight ones — the single normalisation, disclosed in full
+ * in IncidentPage.content.js.
+ */
+export const EMERGENCY_BAND = {
+  body: 'If you think your systems are compromised, start here: the first steps to take now, and the direct route to our security team about an incident.',
+};
+
 export const FINAL_CTA = {
+  // Kept as the canonical record (s49–s53). Its Home rendering is
+  // superseded by the §7.9 closing CTA band (Phase 4 Step 2): the
+  // heading still closes the page, but the About/Careers CTA pair is
+  // gone (Phase 1 §5) — the band is CLOSING_BAND above.
   eyebrow: 'VALIDA', // s49
   heading: 'Technology built with security in mind.', // s50
   /*

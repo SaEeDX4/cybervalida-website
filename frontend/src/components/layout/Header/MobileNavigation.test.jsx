@@ -62,13 +62,13 @@ describe('mobile navigation', () => {
     expect(document.getElementById(controlled)).toBeTruthy();
   });
 
-  it('contains the primary routes and the CTA (Doc 05 section 17; Products added by Proposal 4)', async () => {
+  it('contains the primary routes and the CTA (Doc 05 section 17; Products added by Proposal 4; How We Build + Contact added at Phase 4 Step 1, Phase 1 §3.1)', async () => {
     renderMenu();
     await userEvent.click(trigger());
     const nav = screen.getByRole('navigation', { name: 'Primary' });
     expect(
       within(nav).getAllByRole('link').map((link) => link.textContent.trim()),
-    ).toEqual(['Home', 'About', 'Services', 'Products', 'Careers']);
+    ).toEqual(['Home', 'About', 'Services', 'Products', 'How We Build', 'Careers', 'Contact']);
     expect(screen.getByRole('link', { name: 'Talk to us' })).toBeTruthy();
   });
 

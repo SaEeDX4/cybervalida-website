@@ -1,93 +1,244 @@
 /*
- * Services — Proposal 1.
- * Composed from the established page patterns only: the About hero
- * (quieter, editorial) and the Home capability architecture (an indexed
- * technical list). Every value comes from the A2 token system; no new
- * colour, radius, shadow or type family is introduced.
+ * Services index — Phase 4 Step 4.
+ * Every value comes from the v2 token system; no new colour, radius,
+ * shadow or type family is introduced. Band surfaces and rhythm follow
+ * §7.9; the cards are §7.5's service-card anatomy.
  */
 
 /* ---------------------------------------------------------------- HERO -- */
 .hero {
-  padding-block: var(--space-12) var(--space-10);
-  border-block-end: var(--border-hairline) solid var(--color-border-subtle);
+  padding-block: var(--section-space-lg) var(--section-space-md);
 }
 
-.heroInner {
-  display: grid;
-  gap: var(--space-6);
-  grid-template-columns: 1fr;
-  max-inline-size: 62rem;
+/* D-3's page half: at short heights the hero's own padding tightens
+   with the template's internal tightening, so the primary CTA holds
+   the first viewport. */
+@media (max-height: 740px) {
+  .hero { padding-block-start: var(--section-space-md); }
 }
 
-.heroHeading { color: var(--color-text-primary); }
-
-.heroBody {
-  color: var(--color-text-secondary);
-  max-inline-size: 60ch;
+@media (max-height: 640px) {
+  .hero { padding-block-start: var(--section-space-sm); }
 }
 
-/* A single thin accent rule is the only ornament in the hero. */
-.heroRule {
-  inline-size: var(--space-10);
-  block-size: 2px;
-  background: linear-gradient(90deg, var(--color-accent), transparent);
-  border-radius: var(--radius-pill);
-}
-
-/* ------------------------------------------------------------ THE AREAS -- */
-/* The Home capability list (Doc 05 section 47), made navigable: same
-   indexed rows and hairline rhythm; the title and the row CTA are links. */
-.serviceList {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  border-block-start: var(--border-hairline) solid var(--color-border-subtle);
-}
-
-.serviceItem {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: var(--space-4) var(--space-5);
-  padding-block: var(--space-7);
-  border-block-end: var(--border-hairline) solid var(--color-border-subtle);
-}
-
-@media (min-width: 600px) {
-  .serviceItem { grid-template-columns: 3rem 1fr; gap: var(--space-6); }
-}
-
-.serviceIndex {
-  color: var(--color-accent);
-  font-variant-numeric: tabular-nums;
-  padding-block-start: 0.25em;
-}
-
-.serviceTitle {
-  color: var(--color-text-primary);
-  margin-block-end: var(--space-2);
-}
-
-/* The title is a link that keeps the heading's own colour; the accent and
-   underline arrive on hover/focus so the affordance is visible without
-   turning the whole list into card chrome. */
-.serviceLink {
-  color: inherit;
-  text-decoration: none;
-}
-
-.serviceLink:hover {
-  color: var(--color-accent);
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
-}
-
-.serviceBody {
-  color: var(--color-text-secondary);
-  max-inline-size: 62ch;
+/* ------------------------------------------------------------ BAND HEADS -- */
+.bandLabel {
+  color: var(--color-text-muted);
   margin-block-end: var(--space-3);
 }
 
-/* ----------------------------------------------------------------- CTA -- */
+.bandHeading {
+  margin-block-end: var(--space-7);
+}
+
+/* ------------------------------------------------------- SERVICE CARDS -- */
+/* §7.5 service cards: icon tile → headline → body-sm → ghost link.
+   P5 Card Assurance rides on the list item (the lift wrapper, the
+   MO-STEP2-03 mechanism Home's product card established): the wrapper
+   carries a ::after whose box-shadow is fully formed at all times and
+   only its OPACITY transitions — the paint law admits shadow
+   colour/opacity, never an animated blur radius. The card itself
+   transitions only its border colour. On coarse pointers and under
+   reduced motion the static state applies: border-colour change
+   only (§7.5, §8.4). */
+.cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-6);
+  list-style: none;
+}
+
+@media (min-width: 600px) {
+  .cards { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (min-width: 900px) {
+  .cards { grid-template-columns: repeat(3, 1fr); }
+}
+
+.cardItem {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  transition: transform var(--dur-micro) var(--ease-out);
+}
+
+.cardItem::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-micro) var(--ease-out);
+}
+
+.cardItem:hover,
+.cardItem:focus-within {
+  transform: translateY(-4px);
+}
+
+.cardItem:hover::after,
+.cardItem:focus-within::after {
+  opacity: 1;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .cardItem:hover,
+  .cardItem:focus-within {
+    transform: none;
+  }
+
+  .cardItem:hover::after,
+  .cardItem:focus-within::after {
+    opacity: 0;
+  }
+}
+
+/* §8.4 end-state (MO-STEP4-01): under reduced motion the lift and the
+   shadow retire outright — the global idiom in base.css only clamps
+   the transition duration, which left the end-state snapping into
+   place. The border-colour change remains, as on Home's .productLift
+   block, which this mirrors rule for rule. */
+@media (prefers-reduced-motion: reduce) {
+  .cardItem {
+    transition: none;
+  }
+
+  .cardItem::after {
+    transition: none;
+  }
+
+  .cardItem:hover,
+  .cardItem:focus-within {
+    transform: none;
+  }
+
+  .cardItem:hover::after,
+  .cardItem:focus-within::after {
+    opacity: 0;
+  }
+
+  .card {
+    transition: border-color var(--dur-micro) var(--ease-out);
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  background-color: var(--cmp-card-bg);
+  border: var(--border-hairline) solid var(--cmp-card-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-6);
+  transition: border-color var(--dur-micro) var(--ease-out);
+}
+
+.cardItem:hover .card,
+.cardItem:focus-within .card {
+  border-color: var(--cmp-card-border-hover);
+}
+
+.tile {
+  inline-size: 48px;
+  block-size: 48px;
+  border-radius: var(--radius-sm);
+  background-color: var(--cmp-card-bg-raised);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-accent);
+  margin-block-end: var(--space-5);
+}
+
+.cardTitle {
+  margin-block-end: var(--space-2);
+}
+
+.cardBody {
+  color: var(--color-text-secondary);
+  flex: 1;
+}
+
+.cardLink {
+  margin-block-start: var(--space-5);
+  color: var(--color-accent);
+  font-size: var(--text-body-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  align-self: flex-start;
+}
+
+.cardLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* S-3 (WS-VIS): the seventh card spans the grid as a deliberate
+   full-width closing row in horizontal anatomy, instead of an orphan
+   cell with two dead neighbours — at both the 2-up and 3-up
+   breakpoints (the prototype's treatment, carried unchanged). */
+@media (min-width: 600px) {
+  .cards .cardItem:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .cards .cardItem:last-child .card {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-6);
+  }
+
+  .cards .cardItem:last-child .tile {
+    margin-block-end: 0;
+    flex: none;
+  }
+
+  .cards .cardItem:last-child .cardTitle {
+    margin-block-end: 0;
+    flex: 0 0 200px;
+  }
+
+  .cards .cardItem:last-child .cardLink {
+    margin-block-start: 0;
+    flex: none;
+  }
+}
+
+/* --------------------------------------------------------- CLOSING BAND -- */
+.closingInner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-5);
+}
+
+.closingLabel {
+  color: var(--color-text-muted);
+}
+
+.closingLine {
+  color: var(--color-text-secondary);
+  max-inline-size: 56ch;
+}
+
+.closingExpect {
+  max-inline-size: 72ch;
+}
+
+/* ------------------------------------------------------- INCIDENT BAND -- */
+/* Step 6's band was built against the base sheet's CTA rules; Step 4's
+   replacement sheet dropped them, so the merge ported the three base
+   rules verbatim (PHASE4-MERGE-PLAN §1 S-2). Every token they use is
+   live in the v2 system. WS-VIS's post-merge capture is the proof. */
 .cta {
   display: flex;
   flex-direction: column;
@@ -98,3 +249,14 @@
 
 .ctaHeading { color: var(--color-text-primary); }
 .ctaBody { color: var(--color-text-secondary); }
+
+/* A-27: the incident band's door action is a standalone link — the
+   A-25 closure treatment (the footer's A-18 pattern) carried
+   page-locally: the padding grows the link's own box to ~30px while
+   the compensating negative margin leaves the band's rhythm exactly
+   where it was. The shared TextLink is untouched. Closure is
+   WS-A11Y's re-measurement. */
+.bandLink {
+  padding-block: 5px;
+  margin-block: -5px;
+}

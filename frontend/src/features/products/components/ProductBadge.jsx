@@ -7,10 +7,12 @@ import styles from './ProductBadge.module.css';
  * The "Built by Valida" badge — Proposal 4.
  *
  * A textual lineage mark, not a logo lockup (the products research,
- * after Proton's "Built by the team who made Proton Mail"): a mono-caps
- * text label with the shield glyph, in the product's own colours never —
- * the mark borrows Valida's voice at sentence strength, and product
- * names are never compounded with Valida's.
+ * after Proton's "Built by the team who made Proton Mail"): a
+ * sentence-case label with the shield glyph (Phase 4 §1.2 — the v2
+ * `label` style ships; the mono-caps treatment does not), in the
+ * product's own colours never — the mark borrows Valida's voice at
+ * sentence strength, and product names are never compounded with
+ * Valida's.
  *
  * Every instance is a link to the badge explainer on the Products index
  * (UX-17): what the badge certifies, who signs it off, and what it does

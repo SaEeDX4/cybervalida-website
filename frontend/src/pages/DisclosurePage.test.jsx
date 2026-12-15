@@ -191,4 +191,16 @@ describe('Disclosure — rendering', () => {
     await screen.findByRole('heading', { level: 1 });
     expect(await findAccessibilityViolations(container)).toEqual([]);
   });
+
+  it('mounts the P3 Scroll Witness above the page head (Phase 4 Step 7)', async () => {
+    const { container } = renderAt('/disclosure');
+    await screen.findByRole('heading', { level: 1 });
+    const fill = container.querySelector('main [style*="scaleX"]');
+    expect(fill).not.toBeNull();
+    expect(fill.closest('[aria-hidden="true"]')).not.toBeNull();
+    // The witness is the first thing in main — it rides above the hero,
+    // under the header, for the whole document.
+    const main = container.querySelector('main');
+    expect(main.firstElementChild.contains(fill)).toBe(true);
+  });
 });

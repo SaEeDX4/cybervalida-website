@@ -1,0 +1,34 @@
+/* P4 Evidence Rise — transform only (PERF-06 property law).
+   The rest state carries no transform at all: content is visible by
+   default, and the pre-rise state exists only once script has armed
+   it (see Reveal.jsx).
+
+   The rise carries NO opacity fade (C5 fix round, 2026-12-14): the
+   pattern originally faded opacity 0 -> 1 over the same --dur-section,
+   and the served-stack axe observation (C5-06) showed what that costs —
+   for the fade's 560 ms, every text pair inside a rising band renders
+   at a blended contrast below WCAG AA (the end-state pairs all pass;
+   the transient ones cannot: muted text at 5.55:1 end-state drops
+   under the 4.5 floor below ~0.8 opacity). A band a fast scroller
+   meets is therefore briefly sub-AA text. The rise alone is the
+   pattern's motion; the content's contrast is its end-state contrast
+   at every instant. */
+.armed {
+  transform: translateY(16px);
+}
+
+.shown {
+  transform: translateY(0);
+  transition: transform var(--dur-section) var(--ease-out);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+/* §8.4 end-state, stated in the pattern's own sheet (Phase 2 §11.5):
+   no transform — content present. */
+@media (prefers-reduced-motion: reduce) {
+  .armed,
+  .shown {
+    transform: none;
+    transition: none;
+  }
+}

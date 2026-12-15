@@ -17,7 +17,7 @@
   transition: background-color var(--duration-standard) var(--ease-standard);
 }
 
-@media (min-width: 820px) {
+@media (min-width: 900px) {
   .link { grid-template-columns: 1fr auto; align-items: center; gap: var(--space-7); }
 }
 

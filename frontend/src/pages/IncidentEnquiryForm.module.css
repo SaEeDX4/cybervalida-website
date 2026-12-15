@@ -1,0 +1,113 @@
+/* Incident report form — Phase 4 Step 6.
+ *
+ * The Contact form's sheet, carried to the incident shape (Phase 2
+ * §7.7): same rhythm, same success drawing, same reduced-motion and
+ * forced-colors end-states. Breakpoints are the frozen set
+ * {600, 900, 1240} (Phase 2 §3.5).
+ */
+
+.lede {
+  color: var(--color-text-muted);
+  margin-block-start: var(--space-3);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  margin-block-start: var(--space-5);
+}
+
+/* A-10: the honeypot leaves the visual and tab order entirely. */
+.honeypot {
+  display: none;
+}
+
+.privacy {
+  color: var(--color-text-muted);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.submit {
+  inline-size: 100%;
+}
+
+/* Success (A-11 / P10): the panel replaces the form inside the card. */
+.successPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  align-items: flex-start;
+}
+
+.checkSvg {
+  inline-size: 52px;
+  block-size: 52px;
+}
+
+.checkCircle {
+  stroke: var(--color-accent);
+  stroke-width: 2;
+}
+
+.checkMark {
+  stroke: var(--color-accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .checkCircle {
+    stroke-dasharray: 151;
+    stroke-dashoffset: 151;
+    animation: incident-check-ring var(--dur-check) var(--ease-out) forwards;
+  }
+
+  .checkMark {
+    stroke-dasharray: 36;
+    stroke-dashoffset: 36;
+    animation: incident-check-mark var(--dur-check) var(--ease-out) var(--dur-check-delay) forwards;
+  }
+}
+
+@keyframes incident-check-ring {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes incident-check-mark {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* §8.4 end-state: under reduced motion nothing animates — the check
+   stands fully drawn. */
+@media (prefers-reduced-motion: reduce) {
+  .checkCircle,
+  .checkMark {
+    animation: none;
+  }
+}
+
+/* Full-width submit on small screens (§7.7). */
+@media (max-width: 599.98px) {
+  .actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+@media (forced-colors: active) {
+  .checkCircle,
+  .checkMark {
+    stroke: CanvasText;
+  }
+}

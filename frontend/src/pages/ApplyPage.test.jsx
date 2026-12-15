@@ -3,8 +3,7 @@ import { screen, within, waitFor, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
   renderRoute, installJobsService, installApplicationsService, resetServices,
-  httpError, networkError, pending, testJob,
-} from '../test/renderRoute.jsx';
+  httpError, networkError, pending, testJob, renderRouteReady } from '../test/renderRoute.jsx';
 import { findAccessibilityViolations } from '../test/axe.js';
 import { APPLY, applyTitle, applyHeading, successBody } from './ApplyPage.content.js';
 
@@ -38,14 +37,14 @@ afterEach(() => resetServices());
 describe('Apply — eligibility gate', () => {
   it('renders the active form only for an OPEN job with a form configuration', async () => {
     serveJob(testJob());
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     expect(await screen.findByRole('heading', { level: 1, name: applyHeading('Cybersecurity Specialist') })).toBeTruthy();
     expect(screen.getByLabelText(/Full Name/)).toBeTruthy();
   });
 
   it('renders no form for a CLOSED job and never reconstructs one', async () => {
     serveJob(testJob({ applicationStatus: 'CLOSED', applicationForm: null }));
-    const { container } = renderRoute(PATH);
+    const { container } = await renderRouteReady(PATH);
     await screen.findByTestId('apply-not-accepting');
     expect(container.querySelector('form')).toBeNull();
     expect(container.querySelector('input[type="file"]')).toBeNull();
@@ -57,22 +56,22 @@ describe('Apply — eligibility gate', () => {
         throw httpError(404, 'JOB_NOT_FOUND');
       },
     });
-    const { container } = renderRoute(PATH);
+    const { container } = await renderRouteReady(PATH);
     const block = await screen.findByTestId('apply-unavailable');
     expect(within(block).getByText(APPLY.unavailable.heading)).toBeTruthy();
     expect(container.querySelector('form')).toBeNull();
     expect(container.textContent).not.toMatch(/draft|archived|mongo|_id/i);
   });
 
-  it('shows a loading state while the job is fetched', () => {
+  it('shows a loading state while the job is fetched', async () => {
     installJobsService({ getPublishedJobBySlug: pending });
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     expect(screen.getByTestId('apply-loading')).toBeTruthy();
   });
 
   it('is marked noindex, follow', async () => {
     serveJob(testJob());
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
 
     await screen.findByRole('heading', {
       level: 1,
@@ -95,7 +94,7 @@ describe('Apply — canonical structure and copy', () => {
   beforeEach(() => serveJob(testJob()));
 
   it('renders the canonical eyebrow, intro and job context', async () => {
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     expect(screen.getByText(APPLY.eyebrow)).toBeTruthy();
     expect(screen.getByText(APPLY.intro)).toBeTruthy();
@@ -103,20 +102,20 @@ describe('Apply — canonical structure and copy', () => {
   });
 
   it('provides a Back to Role link with the canonical accessible name', async () => {
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     const back = screen.getByRole('link', { name: 'Back to Role: Cybersecurity Specialist' });
     expect(back.getAttribute('href')).toBe(`/careers/${SLUG}`);
   });
 
   it('links to the Privacy Notice', async () => {
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     expect(screen.getByRole('link', { name: APPLY.privacy.linkLabel }).getAttribute('href')).toBe('/privacy');
   });
 
   it('renders no unpopulated template token', async () => {
-    const { container } = renderRoute(PATH);
+    const { container } = await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     expect(container.textContent).not.toMatch(/\{job\.|\{file\.|\{allowedFileTypes\}|\{maxFileSize\}/);
   });
@@ -125,7 +124,7 @@ describe('Apply — canonical structure and copy', () => {
 describe('Apply — conditional fields', () => {
   it('omits phone and message when the job configuration disables them', async () => {
     serveJob(testJob());
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     expect(screen.queryByLabelText(/Phone Number/)).toBeNull();
     expect(screen.queryByLabelText(/^Message/)).toBeNull();
@@ -139,7 +138,7 @@ describe('Apply — conditional fields', () => {
         message: { enabled: true, required: false, maxLength: 5000 },
       },
     }));
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     expect(screen.getByLabelText(/Phone Number/)).toBeTruthy();
     expect(screen.getByLabelText(/Message/)).toBeTruthy();
@@ -152,14 +151,14 @@ describe('Apply — conditional fields', () => {
         message: { enabled: true, required: false, maxLength: 1200 },
       },
     }));
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     expect(screen.getByLabelText(/Message/).getAttribute('maxlength')).toBe('1200');
   });
 
   it('renders no screening section when the job configures none', async () => {
     serveJob(testJob());
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     expect(screen.queryByText(APPLY.screening.heading)).toBeNull();
   });
@@ -182,7 +181,7 @@ describe('Apply — conditional fields', () => {
         ],
       },
     }));
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     expect(screen.getByLabelText(/Short question/)).toBeTruthy();
     expect(screen.getByLabelText(/Long question/)).toBeTruthy();
@@ -203,7 +202,7 @@ describe('Apply — conditional fields', () => {
         ],
       },
     }));
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     expect(screen.getByLabelText(/Question/).id).toBe('screening-stable-question-id');
   });
@@ -215,7 +214,7 @@ describe('Apply — conditional fields', () => {
         screeningQuestions: [{ id: 'x', type: 'FILE_UPLOAD', prompt: 'Unsupported', required: true, options: [] }],
       },
     }));
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     expect(screen.queryByLabelText(/Unsupported/)).toBeNull();
   });
@@ -225,7 +224,7 @@ describe('Apply — client validation', () => {
   beforeEach(() => serveJob(testJob()));
 
   it('does not show errors before the candidate submits', async () => {
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     expect(screen.queryByTestId('validation-summary')).toBeNull();
     expect(screen.queryByText('Enter your full name.')).toBeNull();
@@ -235,7 +234,7 @@ describe('Apply — client validation', () => {
     const user = userEvent.setup();
     const submitApplication = vi.fn();
     installApplicationsService({ submitApplication });
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     await user.click(submitButton());
 
@@ -248,7 +247,7 @@ describe('Apply — client validation', () => {
   it('moves focus to the validation summary', async () => {
     const user = userEvent.setup();
     installApplicationsService({ submitApplication: vi.fn() });
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     await user.click(submitButton());
     const summary = await screen.findByTestId('validation-summary');
@@ -258,7 +257,7 @@ describe('Apply — client validation', () => {
   it('associates each error with its own control, not colour alone', async () => {
     const user = userEvent.setup();
     installApplicationsService({ submitApplication: vi.fn() });
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     await user.click(submitButton());
     const email = screen.getByLabelText(/Email Address/);
@@ -273,7 +272,7 @@ describe('Apply — client validation', () => {
   it('lists invalid fields in the summary as in-page links', async () => {
     const user = userEvent.setup();
     installApplicationsService({ submitApplication: vi.fn() });
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     await user.click(submitButton());
     const summary = await screen.findByTestId('validation-summary');
@@ -285,7 +284,7 @@ describe('Apply — client validation', () => {
   it('rejects a syntactically invalid email', async () => {
     const user = userEvent.setup();
     installApplicationsService({ submitApplication: vi.fn() });
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     await user.type(screen.getByLabelText(/Full Name/), 'Jane Doe');
     await user.type(screen.getByLabelText(/Email Address/), 'not-an-email');
@@ -299,7 +298,7 @@ describe('Apply — client validation', () => {
   it('requires a resume', async () => {
     const user = userEvent.setup();
     installApplicationsService({ submitApplication: vi.fn() });
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     await user.type(screen.getByLabelText(/Full Name/), 'Jane Doe');
     await user.type(screen.getByLabelText(/Email Address/), 'jane@example.com');
@@ -317,7 +316,7 @@ describe('Apply — client validation', () => {
     }));
     installApplicationsService({ submitApplication: vi.fn() });
     const user = userEvent.setup();
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     await fillRequiredFields(user);
     await user.click(submitButton());
@@ -329,7 +328,7 @@ describe('Apply — resume selection', () => {
   beforeEach(() => serveJob(testJob()));
 
   it('uses a real native file input', async () => {
-    const { container } = renderRoute(PATH);
+    const { container } = await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     const input = container.querySelector('input[type="file"]');
     expect(input).toBeTruthy();
@@ -338,14 +337,14 @@ describe('Apply — resume selection', () => {
   });
 
   it('shows the instruction built from the job configuration', async () => {
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     expect(screen.getByText(/Accepted file types: \.pdf, \.docx\. Maximum size: 5 MB\./)).toBeTruthy();
   });
 
   it('reports a selected file and offers Replace and Remove', async () => {
     const user = userEvent.setup();
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     await user.upload(screen.getByLabelText(/Upload Resume/), pdf('cv.pdf'));
     expect(screen.getByText('Selected: cv.pdf')).toBeTruthy();
@@ -358,7 +357,7 @@ describe('Apply — resume selection', () => {
 
   it('removes a selected file', async () => {
     const user = userEvent.setup();
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     await user.upload(screen.getByLabelText(/Upload Resume/), pdf('cv.pdf'));
     await user.click(screen.getByRole('button', { name: /Remove/ }));
@@ -370,7 +369,7 @@ describe('Apply — resume selection', () => {
     // applyAccept: false simulates a file that got past the picker's accept
     // filter. accept is UX only (Doc 13), so the app's own check must catch it.
     const user = userEvent.setup({ applyAccept: false });
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     const bad = new File(['x'], 'resume.exe', { type: 'application/octet-stream' });
     await user.upload(screen.getByLabelText(/Upload Resume/), bad);
@@ -383,7 +382,7 @@ describe('Apply — resume selection', () => {
 
   it('rejects a file above the configured limit', async () => {
     const user = userEvent.setup();
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     await user.upload(screen.getByLabelText(/Upload Resume/), pdf('big.pdf', 5242881));
     expect(
@@ -393,7 +392,7 @@ describe('Apply — resume selection', () => {
 
   it('makes no malware, signature or storage claim', async () => {
     const user = userEvent.setup();
-    const { container } = renderRoute(PATH);
+    const { container } = await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     await user.upload(screen.getByLabelText(/Upload Resume/), pdf());
     const text = container.querySelector('main').textContent;
@@ -413,7 +412,7 @@ describe('Apply — resume selection', () => {
   it('a new selection replaces the earlier "missing resume" message (C3)', async () => {
     const user = userEvent.setup();
     installApplicationsService({ submitApplication: vi.fn() });
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     await user.click(submitButton());
     expect((await screen.findAllByText('Upload your resume to continue.')).length).toBeGreaterThanOrEqual(2);
@@ -434,7 +433,7 @@ describe('Apply — resume selection', () => {
         throw httpError(422, 'INVALID_RESUME_FILE', { fieldErrors: [{ field: 'resume', code: 'INVALID_RESUME_FILE', message: refusal }] });
       }),
     });
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     await fillRequiredFields(user);
     await user.click(submitButton());
@@ -466,7 +465,7 @@ describe('Apply — resume selection', () => {
     }));
     installApplicationsService({ submitApplication: vi.fn() });
     const user = userEvent.setup();
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     await user.click(submitButton());
     expect((await screen.findAllByText('Enter your full name.')).length).toBeGreaterThanOrEqual(2);
@@ -488,7 +487,7 @@ describe('Apply — resume selection', () => {
     });
     installApplicationsService({ submitApplication });
     const user = userEvent.setup();
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     await fillRequiredFields(user);
     await user.click(submitButton());
@@ -502,7 +501,7 @@ describe('Apply — resume selection', () => {
   it('handles a very long filename without breaking layout semantics', async () => {
     const user = userEvent.setup();
     const longName = `${'a'.repeat(180)}.pdf`;
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     await user.upload(screen.getByLabelText(/Upload Resume/), pdf(longName));
     expect(screen.getByText(`Selected: ${longName}`)).toBeTruthy();
@@ -516,7 +515,7 @@ describe('Apply — submission transport', () => {
     const user = userEvent.setup();
     const submitApplication = vi.fn().mockResolvedValue({ data: {} });
     installApplicationsService({ submitApplication });
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     await fillRequiredFields(user);
     await user.click(submitButton());
@@ -540,7 +539,7 @@ describe('Apply — submission transport', () => {
     const user = userEvent.setup();
     const submitApplication = vi.fn().mockResolvedValue({ data: {} });
     installApplicationsService({ submitApplication });
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     await fillRequiredFields(user);
     await user.click(submitButton());
@@ -557,7 +556,7 @@ describe('Apply — submission transport', () => {
     let resolveRequest;
     const submitApplication = vi.fn(() => new Promise((resolve) => { resolveRequest = resolve; }));
     installApplicationsService({ submitApplication });
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     await fillRequiredFields(user);
 
@@ -590,7 +589,7 @@ describe('Apply — submission transport', () => {
     const user = userEvent.setup();
     const submitApplication = vi.fn(() => new Promise(() => {}));
     installApplicationsService({ submitApplication });
-    const { container } = renderRoute(PATH);
+    const { container } = await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     await fillRequiredFields(user);
 
@@ -615,7 +614,7 @@ describe('Apply — submission transport', () => {
     const user = userEvent.setup();
     const submitApplication = vi.fn().mockRejectedValue(networkError());
     installApplicationsService({ submitApplication });
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     await fillRequiredFields(user);
     await user.click(submitButton());
@@ -632,7 +631,7 @@ describe('Apply — submission transport', () => {
     const user = userEvent.setup();
     const submitApplication = vi.fn().mockRejectedValue(networkError());
     installApplicationsService({ submitApplication });
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     await fillRequiredFields(user);
     await user.click(submitButton());
@@ -649,7 +648,7 @@ describe('Apply — submission transport', () => {
   it('shows the submitting state and announces it', async () => {
     const user = userEvent.setup();
     installApplicationsService({ submitApplication: () => new Promise(() => {}) });
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     await fillRequiredFields(user);
     await user.click(submitButton());
@@ -660,7 +659,7 @@ describe('Apply — submission transport', () => {
   it('keeps the entered data while submitting', async () => {
     const user = userEvent.setup();
     installApplicationsService({ submitApplication: () => new Promise(() => {}) });
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     await fillRequiredFields(user);
     await user.click(submitButton());
@@ -675,7 +674,7 @@ describe('Apply — outcome mapping', () => {
   it('shows success ONLY after the service resolves', async () => {
     const user = userEvent.setup();
     installApplicationsService({ submitApplication: async () => ({ data: { id: 'x' } }) });
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     await fillRequiredFields(user);
     await user.click(submitButton());
@@ -689,7 +688,7 @@ describe('Apply — outcome mapping', () => {
   it('makes no prohibited promise in the success copy', async () => {
     const user = userEvent.setup();
     installApplicationsService({ submitApplication: async () => ({ data: {} }) });
-    const { container } = renderRoute(PATH);
+    const { container } = await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     await fillRequiredFields(user);
     await user.click(submitButton());
@@ -710,7 +709,7 @@ describe('Apply — outcome mapping', () => {
         throw makeError();
       },
     });
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     await fillRequiredFields(user);
     await user.click(submitButton());
@@ -727,7 +726,7 @@ describe('Apply — outcome mapping', () => {
         throw networkError();
       },
     });
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     await fillRequiredFields(user);
     await user.click(submitButton());
@@ -747,7 +746,7 @@ describe('Apply — outcome mapping', () => {
         });
       },
     });
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     await fillRequiredFields(user);
     await user.click(submitButton());
@@ -765,7 +764,7 @@ describe('Apply — outcome mapping', () => {
         throw httpError(409, 'JOB_NOT_ACCEPTING_APPLICATIONS');
       },
     });
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     await fillRequiredFields(user);
     await user.click(submitButton());
@@ -785,7 +784,7 @@ describe('Apply — outcome mapping', () => {
         throw httpError(429, 'RATE_LIMITED');
       },
     });
-    const { container } = renderRoute(PATH);
+    const { container } = await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     await fillRequiredFields(user);
     await user.click(submitButton());
@@ -805,7 +804,7 @@ describe('Apply — outcome mapping', () => {
         throw httpError(500, 'INTERNAL_ERROR');
       },
     });
-    const { container } = renderRoute(PATH);
+    const { container } = await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     await fillRequiredFields(user);
     await user.click(submitButton());
@@ -820,7 +819,7 @@ describe('Apply — personal data handling', () => {
     const user = userEvent.setup();
     const setLocal = vi.spyOn(Storage.prototype, 'setItem');
     installApplicationsService({ submitApplication: async () => ({ data: {} }) });
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     await fillRequiredFields(user);
     await user.click(submitButton());
@@ -835,7 +834,7 @@ describe('Apply — personal data handling', () => {
 describe('Apply — accessibility', () => {
   it('has no axe violations on the initial form', async () => {
     serveJob(testJob());
-    const { container } = renderRoute(PATH);
+    const { container } = await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     expect(await findAccessibilityViolations(container)).toEqual([]);
   });
@@ -844,7 +843,7 @@ describe('Apply — accessibility', () => {
     serveJob(testJob());
     installApplicationsService({ submitApplication: vi.fn() });
     const user = userEvent.setup();
-    const { container } = renderRoute(PATH);
+    const { container } = await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     await user.click(submitButton());
     await screen.findByTestId('validation-summary');
@@ -855,11 +854,85 @@ describe('Apply — accessibility', () => {
     serveJob(testJob());
     installApplicationsService({ submitApplication: async () => ({ data: {} }) });
     const user = userEvent.setup();
-    const { container } = renderRoute(PATH);
+    const { container } = await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     await fillRequiredFields(user);
     await user.click(submitButton());
     await screen.findByTestId('apply-success');
     expect(await findAccessibilityViolations(container)).toEqual([]);
+  });
+});
+
+describe('Apply — P-10 progress cue and unsaved-data warning (Phase 4 Step 8)', () => {
+  it('shows the progress cue naming the form sections, none complete at first', async () => {
+    serveJob(testJob());
+    await renderRouteReady(PATH);
+    const cue = screen.getByRole('list', {
+      name: 'Application progress: 0 of 2 sections complete',
+    });
+    expect(within(cue).getByText(APPLY.yourInformation.heading)).toBeTruthy();
+    expect(within(cue).getByText(APPLY.resume.heading)).toBeTruthy();
+  });
+
+  it('marks sections complete as their required data is entered', async () => {
+    const user = userEvent.setup();
+    serveJob(testJob());
+    await renderRouteReady(PATH);
+    await user.type(screen.getByLabelText(/Full Name/), 'Jane Doe');
+    await user.type(screen.getByLabelText(/Email Address/), 'jane@example.com');
+    expect(
+      screen.getByRole('list', { name: 'Application progress: 1 of 2 sections complete' }),
+    ).toBeTruthy();
+    await user.upload(screen.getByLabelText(/Upload Resume/), pdf());
+    expect(
+      screen.getByRole('list', { name: 'Application progress: 2 of 2 sections complete' }),
+    ).toBeTruthy();
+  });
+
+  it('does not arm the leave warning while the form is untouched', async () => {
+    const addSpy = vi.spyOn(window, 'addEventListener');
+    serveJob(testJob());
+    await renderRouteReady(PATH);
+    expect(addSpy.mock.calls.some(([type]) => type === 'beforeunload')).toBe(false);
+    addSpy.mockRestore();
+  });
+
+  it('arms beforeunload once the candidate has entered data', async () => {
+    const user = userEvent.setup();
+    const addSpy = vi.spyOn(window, 'addEventListener');
+    serveJob(testJob());
+    await renderRouteReady(PATH);
+    await user.type(screen.getByLabelText(/Full Name/), 'Jane');
+    await waitFor(() =>
+      expect(addSpy.mock.calls.some(([type]) => type === 'beforeunload')).toBe(true),
+    );
+    addSpy.mockRestore();
+  });
+
+  it('asks before leaving via Back to Role with unsaved data, and honours the answer', async () => {
+    const user = userEvent.setup();
+    serveJob(testJob());
+    await renderRouteReady(PATH);
+    await user.type(screen.getByLabelText(/Full Name/), 'Jane');
+    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    await user.click(screen.getByRole('link', { name: /Back to Role/ }));
+    expect(confirmSpy).toHaveBeenCalledWith(APPLY.unsavedWarning.confirm);
+    // Declined: the candidate is still on the form with their data intact.
+    expect(screen.getByLabelText(/Full Name/).value).toBe('Jane');
+    confirmSpy.mockReturnValue(true);
+    await user.click(screen.getByRole('link', { name: /Back to Role/ }));
+    await waitFor(() => expect(screen.queryByLabelText(/Full Name/)).toBeNull());
+    confirmSpy.mockRestore();
+  });
+
+  it('leaves via Back to Role without asking when nothing was entered', async () => {
+    const user = userEvent.setup();
+    serveJob(testJob());
+    await renderRouteReady(PATH);
+    const confirmSpy = vi.spyOn(window, 'confirm');
+    await user.click(screen.getByRole('link', { name: /Back to Role/ }));
+    expect(confirmSpy).not.toHaveBeenCalled();
+    await waitFor(() => expect(screen.queryByLabelText(/Full Name/)).toBeNull());
+    confirmSpy.mockRestore();
   });
 });

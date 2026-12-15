@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { screen, within, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { renderRoute, installJobsService, resetServices, httpError, networkError, pending, testJob } from '../test/renderRoute.jsx';
+import { renderRoute, installJobsService, resetServices, httpError, networkError, pending, testJob, renderRouteReady } from '../test/renderRoute.jsx';
 import { findAccessibilityViolations } from '../test/axe.js';
 import { JOB_DETAIL, jobDetailTitle, jobDetailDescription } from './JobDetailPage.content.js';
 
@@ -22,16 +22,16 @@ beforeEach(() => {
 afterEach(() => resetServices());
 
 describe('Job Detail — loading', () => {
-  it('shows a structural skeleton with the accessible status', () => {
+  it('shows a structural skeleton with the accessible status', async () => {
     installJobsService({ getPublishedJobBySlug: pending });
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     expect(screen.getByTestId('job-loading')).toBeTruthy();
     expect(screen.getByText(JOB_DETAIL.loadingStatus)).toBeTruthy();
   });
 
-  it('shows no fake title, salary or responsibilities while loading', () => {
+  it('shows no fake title, salary or responsibilities while loading', async () => {
     installJobsService({ getPublishedJobBySlug: pending });
-    const { container } = renderRoute(PATH);
+    const { container } = await renderRouteReady(PATH);
     const text = container.querySelector('main').textContent;
     expect(text).not.toMatch(/Cybersecurity Specialist|CAD|responsibilit/i);
   });
@@ -40,7 +40,7 @@ describe('Job Detail — loading', () => {
 describe('Job Detail — open role', () => {
   it('renders the title as the only H1, with the company', async () => {
     serveJob(testJob());
-    const { container } = renderRoute(PATH);
+    const { container } = await renderRouteReady(PATH);
     expect(await screen.findByRole('heading', { level: 1, name: 'Cybersecurity Specialist' })).toBeTruthy();
     expect(container.querySelectorAll('h1')).toHaveLength(1);
     expect(screen.getByText('Valida')).toBeTruthy();
@@ -48,7 +48,7 @@ describe('Job Detail — open role', () => {
 
   it('renders every fact the API actually supplied', async () => {
     serveJob(testJob());
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     ['Location', 'Work Arrangement', 'Employment Type', 'Weekly Hours', 'Compensation'].forEach((label) =>
       expect(screen.getByText(label)).toBeTruthy(),
@@ -61,7 +61,7 @@ describe('Job Detail — open role', () => {
 
   it('invents no placeholder for facts the API omitted', async () => {
     serveJob(testJob({ compensation: undefined, weeklyHours: undefined, schedule: undefined }));
-    const { container } = renderRoute(PATH);
+    const { container } = await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     expect(screen.queryByText('Compensation')).toBeNull();
     expect(screen.queryByText('Weekly Hours')).toBeNull();
@@ -72,7 +72,7 @@ describe('Job Detail — open role', () => {
   it('renders content sections only when their data exists', async () => {
     // preferredQualifications is empty in the base fixture.
     serveJob(testJob());
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     expect(screen.getByRole('heading', { name: JOB_DETAIL.labels.responsibilities })).toBeTruthy();
     expect(screen.getByRole('heading', { name: JOB_DETAIL.labels.requirements })).toBeTruthy();
@@ -81,7 +81,7 @@ describe('Job Detail — open role', () => {
 
   it('renders Preferred Qualifications when the API supplies them', async () => {
     serveJob(testJob({ preferredQualifications: ['Test fixture preferred item.'] }));
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     expect(
       await screen.findByRole('heading', { name: JOB_DETAIL.labels.preferredQualifications }),
     ).toBeTruthy();
@@ -89,13 +89,13 @@ describe('Job Detail — open role', () => {
 
   it('omits About the Role when there is no description', async () => {
     serveJob(testJob({ description: '' }));
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     expect(screen.queryByRole('heading', { name: JOB_DETAIL.labels.about })).toBeNull();
   });
 
   it('uses semantic lists for array content', async () => {
-    const { container } = (serveJob(testJob()), renderRoute(PATH));
+    const { container } = (serveJob(testJob()), await renderRouteReady(PATH));
     await screen.findByRole('heading', { level: 1 });
     const section = screen.getByRole('heading', { name: JOB_DETAIL.labels.responsibilities }).closest('section');
     expect(section.querySelector('ul')).toBeTruthy();
@@ -105,7 +105,7 @@ describe('Job Detail — open role', () => {
 
   it('offers Apply links to the nested apply route, near the top and at the end', async () => {
     serveJob(testJob());
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     const applyLinks = screen.getAllByRole('link', { name: JOB_DETAIL.primaryCta });
     expect(applyLinks.length).toBeGreaterThanOrEqual(2);
@@ -116,7 +116,7 @@ describe('Job Detail — open role', () => {
 
   it('provides a breadcrumb back to Careers', async () => {
     serveJob(testJob());
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     const crumbs = screen.getByRole('navigation', { name: 'Breadcrumb' });
     expect(within(crumbs).getByRole('link', { name: JOB_DETAIL.breadcrumbRoot }).getAttribute('href')).toBe('/careers');
@@ -124,7 +124,7 @@ describe('Job Detail — open role', () => {
 
   it('sets the canonical dynamic metadata and stays indexable', async () => {
     serveJob(testJob());
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
 
     await screen.findByRole('heading', {
       level: 1,
@@ -150,7 +150,7 @@ describe('Job Detail — open role', () => {
 
   it('never renders an unpopulated template token', async () => {
     serveJob(testJob());
-    const { container } = renderRoute(PATH);
+    const { container } = await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     expect(container.textContent).not.toMatch(/\{job\.|\{file\.|\{allowed/);
   });
@@ -158,7 +158,7 @@ describe('Job Detail — open role', () => {
   it('handles a very long title without losing the Apply action', async () => {
     const longTitle = 'Senior Principal Cybersecurity and Secure Platform Infrastructure Engineering Specialist';
     serveJob(testJob({ title: longTitle }));
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     expect(await screen.findByRole('heading', { level: 1, name: longTitle })).toBeTruthy();
     expect(screen.getAllByRole('link', { name: JOB_DETAIL.primaryCta }).length).toBeGreaterThan(0);
   });
@@ -170,7 +170,7 @@ describe('Job Detail — closed role', () => {
 
   it('shows the Applications Closed status and canonical explanation', async () => {
     serveJob(closedJob());
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     expect(await screen.findByTestId('job-closed-banner')).toHaveProperty(
       'textContent',
       JOB_DETAIL.closed.status,
@@ -180,7 +180,7 @@ describe('Job Detail — closed role', () => {
 
   it('removes every Apply CTA and route to the apply form', async () => {
     serveJob(closedJob());
-    const { container } = renderRoute(PATH);
+    const { container } = await renderRouteReady(PATH);
     await screen.findByTestId('job-closed-banner');
     expect(screen.queryByRole('link', { name: JOB_DETAIL.primaryCta })).toBeNull();
     expect(container.querySelector(`a[href="/careers/${SLUG}/apply"]`)).toBeNull();
@@ -188,21 +188,21 @@ describe('Job Detail — closed role', () => {
 
   it('offers View Open Roles instead', async () => {
     serveJob(closedJob());
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByTestId('job-closed-banner');
     expect(screen.getAllByRole('link', { name: JOB_DETAIL.closed.cta }).length).toBeGreaterThan(0);
   });
 
   it('never claims the position is open', async () => {
     serveJob(closedJob());
-    const { container } = renderRoute(PATH);
+    const { container } = await renderRouteReady(PATH);
     await screen.findByTestId('job-closed-banner');
     expect(container.querySelector('main').textContent).not.toMatch(/accepting applications now|apply for this role/i);
   });
 
   it('is marked noindex, follow', async () => {
     serveJob(closedJob());
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     await screen.findByTestId('job-closed-banner');
     expect(document.querySelector('meta[name="robots"]').getAttribute('content')).toBe('noindex, follow');
   });
@@ -211,7 +211,7 @@ describe('Job Detail — closed role', () => {
 describe('Job Detail — unavailable and error', () => {
   it('shows the neutral unavailable state for a 404', async () => {
     failWith(httpError(404, 'JOB_NOT_FOUND'));
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     const block = await screen.findByTestId('job-unavailable');
     expect(within(block).getByText(JOB_DETAIL.notFound.heading)).toBeTruthy();
     expect(within(block).getByRole('link', { name: JOB_DETAIL.notFound.primary })).toBeTruthy();
@@ -220,7 +220,7 @@ describe('Job Detail — unavailable and error', () => {
 
   it('reveals no internal job state', async () => {
     failWith(httpError(404, 'JOB_NOT_FOUND'));
-    const { container } = renderRoute(PATH);
+    const { container } = await renderRouteReady(PATH);
     await screen.findByTestId('job-unavailable');
     const text = container.textContent;
     [/draft/i, /archived/i, /_id/, /mongo/i, /unpublished/i].forEach((p) => expect(text).not.toMatch(p));
@@ -228,7 +228,7 @@ describe('Job Detail — unavailable and error', () => {
 
   it('shows the error state — not "not found" — for a service failure', async () => {
     failWith(httpError(503, 'SERVICE_UNAVAILABLE'));
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     const block = await screen.findByTestId('job-error');
     expect(within(block).getByText(JOB_DETAIL.error.heading)).toBeTruthy();
     expect(screen.queryByTestId('job-unavailable')).toBeNull();
@@ -236,7 +236,7 @@ describe('Job Detail — unavailable and error', () => {
 
   it('shows the error state for a network failure', async () => {
     failWith(networkError());
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     expect(await screen.findByTestId('job-error')).toBeTruthy();
   });
 
@@ -249,7 +249,7 @@ describe('Job Detail — unavailable and error', () => {
         return { job: testJob() };
       },
     });
-    renderRoute(PATH);
+    await renderRouteReady(PATH);
     const block = await screen.findByTestId('job-error');
     await userEvent.click(within(block).getByRole('button', { name: JOB_DETAIL.error.primary }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Cybersecurity Specialist' })).toBeTruthy();
@@ -258,7 +258,7 @@ describe('Job Detail — unavailable and error', () => {
 
   it('leaks no stack trace or internal error text', async () => {
     failWith(httpError(500, 'INTERNAL_ERROR'));
-    const { container } = renderRoute(PATH);
+    const { container } = await renderRouteReady(PATH);
     await screen.findByTestId('job-error');
     expect(container.textContent).not.toMatch(/stack|at \/|Error:|ECONNREFUSED/i);
   });
@@ -267,22 +267,42 @@ describe('Job Detail — unavailable and error', () => {
 describe('Job Detail — accessibility', () => {
   it('has no axe violations for an open role', async () => {
     serveJob(testJob());
-    const { container } = renderRoute(PATH);
+    const { container } = await renderRouteReady(PATH);
     await screen.findByRole('heading', { level: 1 });
     expect(await findAccessibilityViolations(container)).toEqual([]);
   });
 
   it('has no axe violations for a closed role', async () => {
     serveJob(testJob({ applicationStatus: 'CLOSED', applicationForm: null }));
-    const { container } = renderRoute(PATH);
+    const { container } = await renderRouteReady(PATH);
     await screen.findByTestId('job-closed-banner');
     expect(await findAccessibilityViolations(container)).toEqual([]);
   });
 
   it('has no axe violations for the unavailable state', async () => {
     failWith(httpError(404, 'JOB_NOT_FOUND'));
-    const { container } = renderRoute(PATH);
+    const { container } = await renderRouteReady(PATH);
     await screen.findByTestId('job-unavailable');
     expect(await findAccessibilityViolations(container)).toEqual([]);
+  });
+});
+
+describe('Job Detail — P-11 DOM order (Phase 4 Step 8)', () => {
+  it('places the role content before the summary aside in document order', async () => {
+    serveJob(testJob());
+    const { container } = await renderRouteReady(PATH);
+    const content = container.querySelector('h2#job-about')?.closest('div');
+    const aside = container.querySelector('aside');
+    expect(content).toBeTruthy();
+    expect(aside).toBeTruthy();
+    // DOCUMENT_POSITION_FOLLOWING: the aside follows the content.
+    expect(content.compareDocumentPosition(aside) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('gives the region select its name attribute (A-16, Phase 4 Step 8)', async () => {
+    serveJob(testJob());
+    await renderRouteReady(PATH);
+    const select = screen.getByLabelText(/Change regional view/);
+    expect(select.getAttribute('name')).toBe('region');
   });
 });

@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { screen, within, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { renderRoute, installJobsService, resetServices, httpError, networkError, pending, testJob } from '../test/renderRoute.jsx';
+import { renderRoute, installJobsService, resetServices, httpError, networkError, pending, testJob, renderRouteReady } from '../test/renderRoute.jsx';
 import { findAccessibilityViolations } from '../test/axe.js';
 import { CAREERS_META, CAREERS_HERO, OPEN_ROLES } from './CareersPage.content.js';
 
@@ -13,7 +13,7 @@ afterEach(() => resetServices());
 describe('Careers — canonical content', () => {
   it('renders the canonical H1 and hero copy', async () => {
     installJobsService({ getPublishedJobs: async () => ({ items: [] }) });
-    renderRoute('/careers');
+    await renderRouteReady('/careers');
     expect(screen.getByRole('heading', { level: 1, name: CAREERS_HERO.heading })).toBeTruthy();
     expect(screen.getByText(CAREERS_HERO.body)).toBeTruthy();
     await waitFor(() => expect(screen.getByTestId('careers-empty')).toBeTruthy());
@@ -21,7 +21,7 @@ describe('Careers — canonical content', () => {
 
   it('renders exactly one H1 and the canonical Open Roles heading', async () => {
     installJobsService({ getPublishedJobs: async () => ({ items: [] }) });
-    const { container } = renderRoute('/careers');
+    const { container } = await renderRouteReady('/careers');
     expect(container.querySelectorAll('h1')).toHaveLength(1);
     expect(screen.getByRole('heading', { level: 2, name: OPEN_ROLES.heading })).toBeTruthy();
     await waitFor(() => expect(screen.getByTestId('careers-empty')).toBeTruthy());
@@ -29,7 +29,7 @@ describe('Careers — canonical content', () => {
 
   it('sets the canonical title and description', async () => {
     installJobsService({ getPublishedJobs: async () => ({ items: [] }) });
-    renderRoute('/careers');
+    await renderRouteReady('/careers');
     expect(document.title).toBe(CAREERS_META.title);
     expect(document.querySelector('meta[name="description"]').getAttribute('content')).toBe(
       CAREERS_META.description,
@@ -39,18 +39,18 @@ describe('Careers — canonical content', () => {
 });
 
 describe('Careers — data states', () => {
-  it('shows the loading state while the request is in flight', () => {
+  it('shows the loading state while the request is in flight', async () => {
     installJobsService({ getPublishedJobs: pending });
-    renderRoute('/careers');
+    await renderRouteReady('/careers');
     expect(screen.getByTestId('careers-loading')).toBeTruthy();
     expect(screen.getByText(OPEN_ROLES.loadingStatus)).toBeTruthy();
     // Hero and static context stay visible during loading.
     expect(screen.getByRole('heading', { level: 1, name: CAREERS_HERO.heading })).toBeTruthy();
   });
 
-  it('puts no fake title inside the loading skeletons', () => {
+  it('puts no fake title inside the loading skeletons', async () => {
     installJobsService({ getPublishedJobs: pending });
-    const { container } = renderRoute('/careers');
+    const { container } = await renderRouteReady('/careers');
     const skeleton = screen.getByTestId('careers-loading');
     expect(skeleton.textContent.replace(OPEN_ROLES.loadingStatus, '').trim()).toBe('');
     expect(container.textContent).not.toMatch(/Cybersecurity Specialist/);
@@ -58,7 +58,7 @@ describe('Careers — data states', () => {
 
   it('renders one published role', async () => {
     installJobsService({ getPublishedJobs: async () => ({ items: [testJob()] }) });
-    renderRoute('/careers');
+    await renderRouteReady('/careers');
     const list = await screen.findByTestId('careers-job-list');
     // Direct children only: each JobRow nests a fact list of its own.
     expect(list.children).toHaveLength(1);
@@ -71,7 +71,7 @@ describe('Careers — data states', () => {
         items: [testJob(), testJob({ title: 'Platform Engineer', slug: 'platform-engineer' })],
       }),
     });
-    renderRoute('/careers');
+    await renderRouteReady('/careers');
     const list = await screen.findByTestId('careers-job-list');
     const links = within(list).getAllByRole('link');
     expect(links).toHaveLength(2);
@@ -87,7 +87,7 @@ describe('Careers — data states', () => {
 
   it('uses semantic list markup for roles', async () => {
     installJobsService({ getPublishedJobs: async () => ({ items: [testJob()] }) });
-    renderRoute('/careers');
+    await renderRouteReady('/careers');
     const list = await screen.findByTestId('careers-job-list');
     expect(list.tagName).toBe('UL');
     expect(list.querySelector('li')).toBeTruthy();
@@ -99,7 +99,7 @@ describe('Careers — data states', () => {
         items: [testJob({ compensation: undefined, weeklyHours: undefined, employmentType: undefined })],
       }),
     });
-    renderRoute('/careers');
+    await renderRouteReady('/careers');
     const list = await screen.findByTestId('careers-job-list');
     expect(list.textContent).not.toMatch(/CAD|hours per week|Part time|not specified|N\/A|—/i);
     expect(list.textContent).toContain('British Columbia, Canada');
@@ -107,7 +107,7 @@ describe('Careers — data states', () => {
 
   it('shows the empty state ONLY for a successful response with zero items', async () => {
     installJobsService({ getPublishedJobs: async () => ({ items: [] }) });
-    renderRoute('/careers');
+    await renderRouteReady('/careers');
     const empty = await screen.findByTestId('careers-empty');
     expect(within(empty).getByText(OPEN_ROLES.empty.heading)).toBeTruthy();
     expect(screen.queryByTestId('careers-error')).toBeNull();
@@ -125,7 +125,7 @@ describe('Careers — failures are never empty states', () => {
         throw makeError();
       },
     });
-    renderRoute('/careers');
+    await renderRouteReady('/careers');
     const errorBlock = await screen.findByTestId('careers-error');
     expect(within(errorBlock).getByText(OPEN_ROLES.error.heading)).toBeTruthy();
     // The decisive assertion: a failure must never read as "no open roles".
@@ -142,7 +142,7 @@ describe('Careers — failures are never empty states', () => {
         return { items: [testJob()] };
       },
     });
-    renderRoute('/careers');
+    await renderRouteReady('/careers');
     const errorBlock = await screen.findByTestId('careers-error');
     await userEvent.click(within(errorBlock).getByRole('button', { name: OPEN_ROLES.error.retry }));
     await screen.findByTestId('careers-job-list');
@@ -157,7 +157,7 @@ describe('Careers — failures are never empty states', () => {
         throw httpError(503, 'SERVICE_UNAVAILABLE');
       },
     });
-    renderRoute('/careers');
+    await renderRouteReady('/careers');
     await screen.findByTestId('careers-error');
     await new Promise((resolve) => setTimeout(resolve, 120));
     expect(calls).toBe(1);
@@ -169,7 +169,7 @@ describe('Careers — failures are never empty states', () => {
         throw networkError();
       },
     });
-    const { container } = renderRoute('/careers');
+    const { container } = await renderRouteReady('/careers');
     await screen.findByTestId('careers-error');
     expect(container.querySelector('main').textContent).not.toMatch(/\b0 roles?\b|\bno positions\b/i);
   });
@@ -204,7 +204,7 @@ describe('Careers — search and filters (D1, Proposal 4)', () => {
 
   it('shows the search field, derived facets and the total count for a multi-role catalogue', async () => {
     serveThree();
-    renderRoute('/careers');
+    await renderRouteReady('/careers');
     await screen.findByTestId('careers-job-list');
     expect(screen.getByRole('searchbox', { name: OPEN_ROLES.filters.searchLabel })).toBeTruthy();
     // Facet options are exactly the values the catalogue carries — no more.
@@ -233,7 +233,7 @@ describe('Careers — search and filters (D1, Proposal 4)', () => {
         return { items: threeRoles() };
       },
     });
-    renderRoute('/careers');
+    await renderRouteReady('/careers');
     await screen.findByTestId('careers-job-list');
     await userEvent.type(screen.getByRole('searchbox', { name: OPEN_ROLES.filters.searchLabel }), 'platform');
     expect(visibleTitles()).toEqual(['Platform Engineer']);
@@ -243,7 +243,7 @@ describe('Careers — search and filters (D1, Proposal 4)', () => {
 
   it('matches the facts the rows render — arrangement and location words included', async () => {
     serveThree();
-    renderRoute('/careers');
+    await renderRouteReady('/careers');
     await screen.findByTestId('careers-job-list');
     const search = screen.getByRole('searchbox', { name: OPEN_ROLES.filters.searchLabel });
     await userEvent.type(search, 'hybrid');
@@ -255,7 +255,7 @@ describe('Careers — search and filters (D1, Proposal 4)', () => {
 
   it('treats a whitespace-only search term as no search', async () => {
     serveThree();
-    renderRoute('/careers');
+    await renderRouteReady('/careers');
     await screen.findByTestId('careers-job-list');
     await userEvent.type(screen.getByRole('searchbox', { name: OPEN_ROLES.filters.searchLabel }), '   ');
     expect(visibleTitles()).toHaveLength(3);
@@ -272,7 +272,7 @@ describe('Careers — search and filters (D1, Proposal 4)', () => {
         ],
       }),
     });
-    renderRoute('/careers');
+    await renderRouteReady('/careers');
     await screen.findByTestId('careers-job-list');
     await userEvent.selectOptions(screen.getByLabelText(OPEN_ROLES.filters.arrangementLabel), 'Hybrid');
     expect(visibleTitles()).toEqual(['Platform Engineer']);
@@ -281,7 +281,7 @@ describe('Careers — search and filters (D1, Proposal 4)', () => {
 
   it('matches employment type exactly — "Full time or part time" is its own value', async () => {
     serveThree();
-    renderRoute('/careers');
+    await renderRouteReady('/careers');
     await screen.findByTestId('careers-job-list');
     const type = screen.getByLabelText(OPEN_ROLES.filters.employmentTypeLabel);
     await userEvent.selectOptions(type, 'Full time');
@@ -292,7 +292,7 @@ describe('Careers — search and filters (D1, Proposal 4)', () => {
 
   it('combines search and filters by intersection', async () => {
     serveThree();
-    renderRoute('/careers');
+    await renderRouteReady('/careers');
     await screen.findByTestId('careers-job-list');
     await userEvent.selectOptions(screen.getByLabelText(OPEN_ROLES.filters.locationLabel), 'Vilnius');
     await userEvent.type(screen.getByRole('searchbox', { name: OPEN_ROLES.filters.searchLabel }), 'support');
@@ -309,7 +309,7 @@ describe('Careers — search and filters (D1, Proposal 4)', () => {
         ],
       }),
     });
-    renderRoute('/careers');
+    await renderRouteReady('/careers');
     await screen.findByTestId('careers-job-list');
     // Search still renders (two roles); every facet has a single value, so none renders.
     expect(screen.getByRole('searchbox', { name: OPEN_ROLES.filters.searchLabel })).toBeTruthy();
@@ -320,7 +320,7 @@ describe('Careers — search and filters (D1, Proposal 4)', () => {
 
   it('shows no search field for a single role, but still states the count', async () => {
     installJobsService({ getPublishedJobs: async () => ({ items: [testJob()] }) });
-    renderRoute('/careers');
+    await renderRouteReady('/careers');
     await screen.findByTestId('careers-job-list');
     expect(screen.queryByRole('searchbox')).toBeNull();
     expect(screen.getByRole('status').textContent).toBe('1 role');
@@ -328,7 +328,7 @@ describe('Careers — search and filters (D1, Proposal 4)', () => {
 
   it('shows the distinct no-matches state — never the zero-roles copy — and Clear restores the list', async () => {
     serveThree();
-    renderRoute('/careers');
+    await renderRouteReady('/careers');
     await screen.findByTestId('careers-job-list');
     await userEvent.type(screen.getByRole('searchbox', { name: OPEN_ROLES.filters.searchLabel }), 'astronaut');
     const noMatches = await screen.findByTestId('careers-no-matches');
@@ -345,7 +345,7 @@ describe('Careers — search and filters (D1, Proposal 4)', () => {
 
   it('Clear filters resets every control and restores the full list', async () => {
     serveThree();
-    renderRoute('/careers');
+    await renderRouteReady('/careers');
     await screen.findByTestId('careers-job-list');
     await userEvent.selectOptions(screen.getByLabelText(OPEN_ROLES.filters.arrangementLabel), 'On site');
     expect(visibleTitles()).toEqual(['Support Analyst']);
@@ -357,7 +357,7 @@ describe('Careers — search and filters (D1, Proposal 4)', () => {
 
   it('reproduces a filtered view from the URL and degrades an invalid value to "All"', async () => {
     serveThree();
-    renderRoute('/careers?arrangement=Hybrid');
+    await renderRouteReady('/careers?arrangement=Hybrid');
     await screen.findByTestId('careers-job-list');
     expect(visibleTitles()).toEqual(['Platform Engineer']);
     expect(screen.getByLabelText(OPEN_ROLES.filters.arrangementLabel).value).toBe('Hybrid');
@@ -365,7 +365,7 @@ describe('Careers — search and filters (D1, Proposal 4)', () => {
 
   it('ignores an unknown filter value instead of erroring or emptying the list', async () => {
     serveThree();
-    const { container } = renderRoute('/careers?arrangement=Banana&type=Wizard');
+    const { container } = await renderRouteReady('/careers?arrangement=Banana&type=Wizard');
     await screen.findByTestId('careers-job-list');
     expect(visibleTitles()).toHaveLength(3);
     expect(screen.queryByTestId('careers-error')).toBeNull();
@@ -374,7 +374,7 @@ describe('Careers — search and filters (D1, Proposal 4)', () => {
 
   it('keeps search and filters across a regional-view change, and region across filtering', async () => {
     serveThree();
-    renderRoute('/careers');
+    await renderRouteReady('/careers');
     await screen.findByTestId('careers-job-list');
     await userEvent.type(screen.getByRole('searchbox', { name: OPEN_ROLES.filters.searchLabel }), 'vilnius');
     expect(visibleTitles()).toEqual(['Platform Engineer', 'Support Analyst']);
@@ -392,7 +392,7 @@ describe('Careers — search and filters (D1, Proposal 4)', () => {
       testJob({ title: `Role ${String(i + 1).padStart(2, '0')}`, slug: `role-${i + 1}` }),
     );
     installJobsService({ getPublishedJobs: async () => ({ items: many }) });
-    renderRoute('/careers');
+    await renderRouteReady('/careers');
     const list = await screen.findByTestId('careers-job-list');
     expect(within(list).getAllByRole('link')).toHaveLength(25);
     expect(screen.getByRole('status').textContent).toBe('25 roles');
@@ -403,7 +403,7 @@ describe('Careers — search and filters (D1, Proposal 4)', () => {
 
   it('writes no filter state to web storage', async () => {
     serveThree();
-    renderRoute('/careers');
+    await renderRouteReady('/careers');
     await screen.findByTestId('careers-job-list');
     await userEvent.type(screen.getByRole('searchbox', { name: OPEN_ROLES.filters.searchLabel }), 'platform');
     await userEvent.selectOptions(screen.getByLabelText(OPEN_ROLES.filters.arrangementLabel), 'Hybrid');
@@ -413,7 +413,7 @@ describe('Careers — search and filters (D1, Proposal 4)', () => {
 
   it('has no axe violations in the filtered and no-matches states', async () => {
     serveThree();
-    const { container } = renderRoute('/careers');
+    const { container } = await renderRouteReady('/careers');
     await screen.findByTestId('careers-job-list');
     await userEvent.selectOptions(screen.getByLabelText(OPEN_ROLES.filters.locationLabel), 'Vilnius');
     expect(await findAccessibilityViolations(container)).toEqual([]);
@@ -426,7 +426,7 @@ describe('Careers — search and filters (D1, Proposal 4)', () => {
 describe('Careers — accessibility', () => {
   it('has no axe violations with roles listed', async () => {
     installJobsService({ getPublishedJobs: async () => ({ items: [testJob()] }) });
-    const { container } = renderRoute('/careers');
+    const { container } = await renderRouteReady('/careers');
     await screen.findByTestId('careers-job-list');
     expect(await findAccessibilityViolations(container)).toEqual([]);
   });
@@ -437,7 +437,7 @@ describe('Careers — accessibility', () => {
         throw networkError();
       },
     });
-    const { container } = renderRoute('/careers');
+    const { container } = await renderRouteReady('/careers');
     await screen.findByTestId('careers-error');
     expect(await findAccessibilityViolations(container)).toEqual([]);
   });

@@ -61,8 +61,48 @@ function validaSeoConfig() {
   };
 }
 
+/**
+ * PERF-04 — the Space Grotesk 600 preload, declared STATICALLY.
+ *
+ * SG 600 sets the hero headline (the LCP text on Home); its preload
+ * used to be injected at runtime by main.jsx, which starts the fetch
+ * only after the entry bundle has downloaded and executed — most of
+ * the preload's value spent before it began (WS-PERF's Step 2
+ * measurement). This plugin writes the preload into the built
+ * index.html instead, naming the very woff2 the font stylesheet
+ * references (Vite content-hashes the CSS-referenced file, so the
+ * emitted asset IS that file). The document server renders from
+ * dist/index.html as its template and replaces only the <title> and
+ * the valida:head marker, so the static link reaches every served
+ * document. A build that cannot find either file fails loudly rather
+ * than shipping without the preload.
+ */
+function validaFontPreload() {
+  return {
+    name: 'valida-font-preload',
+    enforce: 'post',
+    generateBundle(_options, bundle) {
+      const font = Object.values(bundle).find(
+        (entry) => entry.type === 'asset' && /space-grotesk-latin-600-normal-[^/]+\.woff2$/.test(entry.fileName),
+      );
+      const html = Object.values(bundle).find(
+        (entry) => entry.type === 'asset' && entry.fileName === 'index.html',
+      );
+      if (!font || !html) {
+        throw new Error('Valida font preload refused: the Space Grotesk 600 asset or index.html is missing from the bundle.');
+      }
+      const source = typeof html.source === 'string' ? html.source : new TextDecoder().decode(html.source);
+      if (!source.includes('</head>')) {
+        throw new Error('Valida font preload refused: index.html has no </head> to carry the preload.');
+      }
+      const link = `<link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/${font.fileName}" />`;
+      html.source = source.replace('</head>', `    ${link}\n  </head>`);
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), validaSeoConfig()],
+  plugins: [react(), validaSeoConfig(), validaFontPreload()],
 
   server: {
     port: 5173,

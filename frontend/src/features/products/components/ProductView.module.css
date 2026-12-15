@@ -1,0 +1,53 @@
+/*
+ * ProductView — one storyboard view split on the product detail page.
+ * Media carries the wider share; the side alternates between views.
+ * Stacked (media first, the proof before its sentence at phone size)
+ * below the frozen 900 breakpoint's companion.
+ */
+.view {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-6);
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .view {
+    grid-template-columns: 7fr 5fr;
+    gap: var(--space-9);
+  }
+
+  .flip {
+    grid-template-columns: 5fr 7fr;
+  }
+
+  .flip .media {
+    order: 2;
+  }
+}
+
+.media {
+  margin: 0;
+  min-inline-size: 0;
+}
+
+.text {
+  min-inline-size: 0;
+}
+
+.name {
+  color: var(--color-text-primary);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-block-end: var(--space-2);
+}
+
+.icon {
+  color: var(--color-accent);
+}
+
+.body {
+  color: var(--color-text-secondary);
+  max-inline-size: 62ch;
+}

@@ -1,5 +1,10 @@
 import { PLAIN_EMAIL_ADDRESS } from '../../config/env.js';
-import { renderApplicationAcknowledgement, renderApplicationReceivedInternal, singleLine } from './templates.js';
+import {
+  renderApplicationAcknowledgement,
+  renderApplicationReceivedInternal,
+  renderEnquiryReceivedInternal,
+  singleLine,
+} from './templates.js';
 
 /**
  * Notification Service — Milestone B5 (the boundary); B6 (events, templates,
@@ -67,6 +72,8 @@ import { renderApplicationAcknowledgement, renderApplicationReceivedInternal, si
 export const NOTIFICATION_EVENTS = Object.freeze({
   APPLICATION_RECEIVED_INTERNAL: 'APPLICATION_RECEIVED_INTERNAL',
   APPLICATION_ACKNOWLEDGEMENT: 'APPLICATION_ACKNOWLEDGEMENT',
+  // Phase 4 Step 3 — the website enquiry notification (modules/enquiries).
+  ENQUIRY_RECEIVED_INTERNAL: 'ENQUIRY_RECEIVED_INTERNAL',
 });
 
 /** Application notification channel (Doc 10 section 117) -> event (Doc 14 section 112). */
@@ -232,6 +239,7 @@ export function notificationServiceOptions(settings) {
     fromName: settings.fromName ?? 'Valida Careers',
     replyTo: settings.replyTo ?? null,
     internalRecipient: settings.internalRecipient ?? null,
+    enquiryRecipient: settings.enquiryRecipient ?? null,
     acknowledgementEnabled: settings.acknowledgementEnabled === true,
     recipientAllowlist: settings.recipientAllowlist ?? null,
   };
@@ -251,6 +259,8 @@ export function notificationServiceOptions(settings) {
  * @param {string} [options.fromName] TRANSACTIONAL_FROM_NAME
  * @param {string|null} [options.replyTo] TRANSACTIONAL_REPLY_TO
  * @param {string|null} [options.internalRecipient] RECRUITMENT_NOTIFICATION_RECIPIENT
+ * @param {string|null} [options.enquiryRecipient] ENQUIRY_NOTIFICATION_RECIPIENT
+ *   (default enquiries@cybervalida.com — the fixed published enquiry address)
  * @param {boolean} [options.acknowledgementEnabled] APPLICATION_ACKNOWLEDGEMENT_ENABLED
  * @param {string[]|null} [options.recipientAllowlist] EMAIL_RECIPIENT_ALLOWLIST
  */
@@ -263,6 +273,7 @@ export function createNotificationService({
   fromName = 'Valida Careers',
   replyTo = null,
   internalRecipient = null,
+  enquiryRecipient = null,
   acknowledgementEnabled = false,
   recipientAllowlist = null,
 } = {}) {
@@ -308,6 +319,7 @@ export function createNotificationService({
   function render(event, input) {
     if (event === NOTIFICATION_EVENTS.APPLICATION_RECEIVED_INTERNAL) return renderApplicationReceivedInternal(input);
     if (event === NOTIFICATION_EVENTS.APPLICATION_ACKNOWLEDGEMENT) return renderApplicationAcknowledgement(input);
+    if (event === NOTIFICATION_EVENTS.ENQUIRY_RECEIVED_INTERNAL) return renderEnquiryReceivedInternal(input);
     throw new TypeError('unknown notification event');
   }
 
@@ -350,10 +362,12 @@ export function createNotificationService({
     },
 
     /**
-     * Delivers ONE message for one Application event. Never throws.
+     * Delivers ONE message for one event. Never throws.
      *
-     * @param {'APPLICATION_RECEIVED_INTERNAL' | 'APPLICATION_ACKNOWLEDGEMENT'} event
-     * @param {{ applicationId: string, job: { title: string, slug: string }, submittedAt: Date, candidateEmail?: string }} input
+     * @param {'APPLICATION_RECEIVED_INTERNAL' | 'APPLICATION_ACKNOWLEDGEMENT' | 'ENQUIRY_RECEIVED_INTERNAL'} event
+     * @param {object} input Application events: { applicationId, job, submittedAt, candidateEmail? }.
+     *   The enquiry event: { enquiryId, submittedAt, enquirer, topic, message, replyRoute, phone } —
+     *   rendered with ALL form fields by decision (see templates.js).
      * @returns {Promise<{ status: 'SENT', attemptedAt: Date, sentAt: Date }
      *                 | { status: 'FAILED', attemptedAt: Date, errorCode: string, errorClass: string }
      *                 | { status: 'NOT_ATTEMPTED', reason: string }>}
@@ -371,8 +385,9 @@ export function createNotificationService({
 
       if (!isDeliverableAddress(fromAddress)) return failed('SENDER_NOT_CONFIGURED');
       const toCandidate = event === NOTIFICATION_EVENTS.APPLICATION_ACKNOWLEDGEMENT;
-      const recipient = toCandidate ? input.candidateEmail : internalRecipient;
-      // The internal recipient is OUR configuration: a missing, malformed or
+      const isEnquiry = event === NOTIFICATION_EVENTS.ENQUIRY_RECEIVED_INTERNAL;
+      const recipient = toCandidate ? input.candidateEmail : isEnquiry ? enquiryRecipient : internalRecipient;
+      // The internal recipients are OUR configuration: a missing, malformed or
       // non-allowlisted one is a configuration failure (retried after the
       // fix). A candidate's address that cannot be used is permanent.
       if (!isDeliverableAddress(recipient)) return failed(toCandidate ? 'INVALID_RECIPIENT' : 'RECIPIENT_NOT_CONFIGURED');
@@ -386,20 +401,29 @@ export function createNotificationService({
         return failed('TEMPLATE_ERROR');
       }
 
+      /*
+       * Reply-To: for an enquiry, the enquirer's own address — the team
+       * answers the person directly (the template's lead says exactly
+       * that). Their address passed the form's and the model's syntax
+       * rules; it is re-checked here with the stricter deliverable rule
+       * and falls back to the configured Reply-To when unusable.
+       */
+      const effectiveReplyTo = isEnquiry && isDeliverableAddress(input.enquirer?.email) ? input.enquirer.email : replyTo;
+      const correlationId = isEnquiry ? String(input.enquiryId) : String(input.applicationId);
       const message = Object.freeze({
         event,
         from: Object.freeze({ address: fromAddress, name: fromName }),
         to: Object.freeze([recipient]),
-        replyTo: isDeliverableAddress(replyTo) ? replyTo : null,
+        replyTo: isDeliverableAddress(effectiveReplyTo) ? effectiveReplyTo : null,
         subject: rendered.subject,
         text: rendered.text,
         html: rendered.html,
         // Doc 14 section 138: no open or click tracking.
         tracking: Object.freeze({ opens: false, links: false }),
-        // Safe identifiers only — never candidate data.
-        metadata: Object.freeze({ event, applicationId: String(input.applicationId) }),
+        // Safe identifiers only — never candidate or enquirer data.
+        metadata: Object.freeze(isEnquiry ? { event, enquiryId: correlationId } : { event, applicationId: correlationId }),
       });
-      const idempotencyKey = `${event}/${String(input.applicationId)}`;
+      const idempotencyKey = `${event}/${correlationId}`;
 
       const result = await bounded((signal) => transport.send(message, { signal, idempotencyKey }));
       if (!result.settled) return failed('TIMEOUT');

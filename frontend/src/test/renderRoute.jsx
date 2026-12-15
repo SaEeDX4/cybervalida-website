@@ -1,4 +1,5 @@
-import { render } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
+import { expect } from 'vitest';
 import { MemoryRouter } from 'react-router';
 import { AppRoutes } from '../routes/AppRouter.jsx';
 import { setServiceOverride, clearServiceOverrides, SERVICE } from '../services/serviceRegistry.js';
@@ -17,6 +18,24 @@ export function renderRoute(path) {
       <AppRoutes />
     </MemoryRouter>,
   );
+}
+
+/**
+ * renderRoute + readiness for the route's own content.
+ *
+ * Phase 4 Step 1 made every public route lazy-loaded (PERF-07), so a
+ * route first renders the shared Suspense fallback ("Loading page…")
+ * and its content arrives with the chunk. Tests that assert page content
+ * mount through this helper: it waits until the fallback has been
+ * replaced — after which the page's own states (including its own
+ * loading states, where a service is still pending) are what is on
+ * screen. Tests that assert the shell or a route's loading behaviour
+ * keep using renderRoute directly.
+ */
+export async function renderRouteReady(path) {
+  const view = renderRoute(path);
+  await waitFor(() => expect(screen.queryByText('Loading page…')).toBeNull(), { timeout: 10000 });
+  return view;
 }
 
 export function installJobsService(implementation) {

@@ -27,7 +27,7 @@
   padding-block-end: 0;
 }
 
-@media (min-width: 700px) {
+@media (min-width: 900px) {
   .row {
     grid-template-columns: 13rem 1fr;
     gap: var(--space-8);

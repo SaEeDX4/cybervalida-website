@@ -5,8 +5,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import {
-  renderRoute, installJobsService, installApplicationsService, resetServices, testJob,
-} from '../test/renderRoute.jsx';
+  renderRoute, installJobsService, installApplicationsService, resetServices, testJob, renderRouteReady } from '../test/renderRoute.jsx';
 import { MARKET } from '../features/jobs/markets.js';
 import { COMPENSATION_UNAVAILABLE } from '../features/jobs/utils/resolveJobMarketPresentation.js';
 
@@ -52,7 +51,7 @@ afterEach(() => resetServices());
 describe('employment type is never an unapproved claim (browser finding 1)', () => {
   it('renders no Employment Type row when the Job supplies none', async () => {
     serveJob(regionalJob());
-    renderRoute(`/careers/${SLUG}?region=CA`);
+    await renderRouteReady(`/careers/${SLUG}?region=CA`);
     await screen.findByRole('heading', { level: 1 });
     const panel = detailsPanel();
     expect(within(panel).queryByText('Employment Type')).toBeNull();
@@ -61,7 +60,7 @@ describe('employment type is never an unapproved claim (browser finding 1)', () 
 
   it('does not derive an employment type from 30 hours per week', async () => {
     serveJob(regionalJob({ weeklyHours: 30 }));
-    const { container } = renderRoute(`/careers/${SLUG}?region=CA`);
+    const { container } = await renderRouteReady(`/careers/${SLUG}?region=CA`);
     await screen.findByRole('heading', { level: 1 });
     expect(screen.getByText('30 hours per week')).toBeTruthy();
     expect(container.querySelector('main').textContent).not.toMatch(/Part time/i);
@@ -69,13 +68,13 @@ describe('employment type is never an unapproved claim (browser finding 1)', () 
 
   it('renders it when the Job explicitly provides one', async () => {
     serveJob(regionalJob({ employmentType: 'FULL_TIME' }));
-    renderRoute(`/careers/${SLUG}?region=CA`);
+    await renderRouteReady(`/careers/${SLUG}?region=CA`);
     await screen.findByRole('heading', { level: 1 });
     expect(within(detailsPanel()).getByText('Employment Type')).toBeTruthy();
     expect(within(detailsPanel()).getByText('Full time')).toBeTruthy();
   });
 
-  it('keeps the unapproved claim out of the dev fixture', () => {
+  it('keeps the unapproved claim out of the dev fixture', async () => {
     const src = readFileSync(
       join(dirname(fileURLToPath(import.meta.url)), '..', 'dev', 'fixtures', 'devJobFixtures.js'),
       'utf8',
@@ -92,29 +91,75 @@ describe('sticky summary clears the header (browser finding 2)', () => {
     'utf8',
   );
 
-  it('offsets the sticky summary by the real header height', () => {
+  it('offsets the sticky summary by the real header height', async () => {
     expect(css).toMatch(/inset-block-start:\s*calc\(var\(--header-block-size\)/);
     // Not a magic value disconnected from the header.
     expect(css).not.toMatch(/inset-block-start:\s*6\.5rem/);
   });
 
-  it('caps the summary height allowing for the header', () => {
+  it('caps the summary height allowing for the header', async () => {
     expect(css).toMatch(/max-block-size:\s*calc\(100dvh - var\(--header-block-size\)/);
   });
 
-  it('keeps the sticky treatment desktop-only', () => {
-    const desktop = css.slice(css.indexOf('@media (min-width: 1000px)'));
+  it('keeps the sticky treatment desktop-only', async () => {
+    // The desktop switch is the frozen 900 breakpoint (Phase 4 Step 1
+    // migrated the Job Detail sheet from its old 1000px value).
+    const desktop = css.slice(css.indexOf('@media (min-width: 900px)'));
     expect(desktop).toMatch(/position:\s*sticky/);
     // No sticky rule outside the desktop media query.
-    expect(css.slice(0, css.indexOf('@media (min-width: 1000px)'))).not.toMatch(/position:\s*sticky/);
+    expect(css.slice(0, css.indexOf('@media (min-width: 900px)'))).not.toMatch(/position:\s*sticky/);
   });
 
-  it('defines the header height token once and uses it in the header', () => {
+  /*
+   * SUPERSEDED (Phase 4 Step 6, S6-2 fix round): this pin originally
+   * asserted the header consumes its own height token —
+   *   Header.module.css matches /min-block-size:\s*var\(--header-block-size\)/
+   * Step 6 exempted the header from that form on purpose: the token is
+   * overridden in the wrapped bands (119px phone two-row, 139px
+   * tight-desktop) so its layout consumers track the wrapped header,
+   * and the header's own minimum must stay the one-row 72px literal or
+   * an override would inflate the bar itself. The pin predated the
+   * exemption, was never superseded on its face, and failed
+   * DETERMINISTICALLY — not the CR-F-016 timing class it was swept
+   * into at the Step 6 gate — at 8e85cad and 2b35d97 alike (22/23 both
+   * times). Since 2b35d97 (S6-2) the token's runtime truth is the
+   * header's measured height, written by Header.jsx. The pin below
+   * asserts that sanctioned construction at equal-or-greater strength:
+   * the token defined exactly once in tokens.css; the exemption
+   * present as the commented 72px literal AND the token form absent
+   * from the header sheet (a silent revert now fails); the measured
+   * write present in Header.jsx. Record: PHASE4-FIX-S6-2-RECORD.md §5
+   * addendum.
+   */
+  it('defines the header height token once, exempts the header from it, and measures the real height into it', async () => {
     const src = join(dirname(fileURLToPath(import.meta.url)), '..');
-    expect(readFileSync(join(src, 'styles', 'tokens.css'), 'utf8')).toMatch(/--header-block-size:\s*72px/);
-    expect(
-      readFileSync(join(src, 'components', 'layout', 'Header', 'Header.module.css'), 'utf8'),
-    ).toMatch(/min-block-size:\s*var\(--header-block-size\)/);
+    const tokens = readFileSync(join(src, 'styles', 'tokens.css'), 'utf8');
+    // The token's home definition — the original pin's first
+    // assertion, kept and made literal: exactly one declaration.
+    expect(tokens).toMatch(/--header-block-size:\s*72px/);
+    expect(tokens.match(/--header-block-size\s*:/g)).toHaveLength(1);
+
+    const headerCss = readFileSync(
+      join(src, 'components', 'layout', 'Header', 'Header.module.css'),
+      'utf8',
+    );
+    // The Step 6 exemption: the header's own minimum is the one-row
+    // height as a literal, with its reasoning stated on its face...
+    expect(headerCss).toMatch(/min-block-size:\s*72px/);
+    expect(headerCss).toMatch(/stated as a literal ON PURPOSE/);
+    // ...and never the token form: the header must not size itself by
+    // the token its consumers track, or a wrapped-band override would
+    // inflate the bar itself (the circularity the exemption avoids).
+    expect(headerCss).not.toMatch(/min-block-size:\s*var\(--header-block-size\)/);
+
+    // S6-2: the token's truth at runtime is the header's measured
+    // rendered height, written to the root element by Header.jsx.
+    const headerJsx = readFileSync(
+      join(src, 'components', 'layout', 'Header', 'Header.jsx'),
+      'utf8',
+    );
+    expect(headerJsx).toMatch(/getBoundingClientRect\(\)\.height/);
+    expect(headerJsx).toMatch(/setProperty\('--header-block-size', value\)/);
   });
 });
 
@@ -126,7 +171,7 @@ describe('regional presentation across surfaces', () => {
     ['DE', 'Germany', 'EUR 28.00 gross per hour'],
   ])('?region=%s presents %s', async (region, location, compensation) => {
     serveJob(regionalJob());
-    renderRoute(`/careers/${SLUG}?region=${region}`);
+    await renderRouteReady(`/careers/${SLUG}?region=${region}`);
     await screen.findByRole('heading', { level: 1 });
     const facts = detailsFacts();
     expect(within(facts).getByText(location)).toBeTruthy();
@@ -135,7 +180,7 @@ describe('regional presentation across surfaces', () => {
 
   it('falls back to International only when the Job declares it', async () => {
     serveJob(regionalJob());
-    renderRoute(`/careers/${SLUG}?region=BR`);
+    await renderRouteReady(`/careers/${SLUG}?region=BR`);
     await screen.findByRole('heading', { level: 1 });
     const facts = detailsFacts();
     expect(within(facts).getByText('International')).toBeTruthy();
@@ -153,7 +198,7 @@ describe('regional presentation across surfaces', () => {
         { marketId: MARKET.EUROPE, countries: ['CH'], locationLabel: 'Switzerland', compensation: null },
       ],
     }));
-    renderRoute(`/careers/${SLUG}?region=BR`);
+    await renderRouteReady(`/careers/${SLUG}?region=BR`);
     await screen.findByRole('heading', { level: 1 });
     const facts = detailsFacts();
     expect(within(facts).getByText('Canada · Switzerland')).toBeTruthy();
@@ -162,7 +207,7 @@ describe('regional presentation across surfaces', () => {
 
   it('performs no currency conversion between markets', async () => {
     serveJob(regionalJob());
-    renderRoute(`/careers/${SLUG}?region=DE`);
+    await renderRouteReady(`/careers/${SLUG}?region=DE`);
     await screen.findByRole('heading', { level: 1 });
     const facts = detailsFacts();
     // EUR is the configured figure, not CAD 35 converted.
@@ -172,7 +217,7 @@ describe('regional presentation across surfaces', () => {
 
   it('uses the same resolver on the Careers row', async () => {
     serveList(regionalJob());
-    renderRoute('/careers?region=DE');
+    await renderRouteReady('/careers?region=DE');
     const list = await screen.findByTestId('careers-job-list');
     expect(within(list).getByText('Germany')).toBeTruthy();
     expect(within(list).getByText('EUR 28.00 gross per hour')).toBeTruthy();
@@ -181,7 +226,7 @@ describe('regional presentation across surfaces', () => {
 
   it('uses the same resolver on the Apply context', async () => {
     serveJob(regionalJob());
-    renderRoute(`/careers/${SLUG}/apply?region=DE`);
+    await renderRouteReady(`/careers/${SLUG}/apply?region=DE`);
     await screen.findByRole('heading', { level: 1 });
     const facts = screen.getByTestId('apply-context-facts');
     expect(within(facts).getByText('Germany')).toBeTruthy();
@@ -193,7 +238,7 @@ describe('regional presentation across surfaces', () => {
 describe('region selector and navigation', () => {
   it('is an accessible native select showing the country name as text', async () => {
     serveJob(regionalJob());
-    renderRoute(`/careers/${SLUG}?region=DE`);
+    await renderRouteReady(`/careers/${SLUG}?region=DE`);
     await screen.findByRole('heading', { level: 1 });
     const select = screen.getByLabelText('Change regional view');
     expect(select.tagName).toBe('SELECT');
@@ -205,7 +250,7 @@ describe('region selector and navigation', () => {
 
   it('claims no knowledge of the visitor location', async () => {
     serveJob(regionalJob());
-    const { container } = renderRoute(`/careers/${SLUG}?region=DE`);
+    const { container } = await renderRouteReady(`/careers/${SLUG}?region=DE`);
     await screen.findByRole('heading', { level: 1 });
     expect(container.textContent).not.toMatch(/based on your location|we detected|your location is/i);
   });
@@ -213,7 +258,7 @@ describe('region selector and navigation', () => {
   it('updates the presentation immediately when the region changes', async () => {
     serveJob(regionalJob());
     const user = userEvent.setup();
-    renderRoute(`/careers/${SLUG}?region=CA`);
+    await renderRouteReady(`/careers/${SLUG}?region=CA`);
     await screen.findByRole('heading', { level: 1 });
     expect(within(detailsFacts()).getByText('CAD 35.00 gross per hour')).toBeTruthy();
 
@@ -230,7 +275,7 @@ describe('region selector and navigation', () => {
       getPublishedJobBySlug: async () => ({ job: regionalJob() }),
     });
     const user = userEvent.setup();
-    renderRoute('/careers?region=DE');
+    await renderRouteReady('/careers?region=DE');
     const list = await screen.findByTestId('careers-job-list');
     const link = within(list).getByRole('link', { name: /^View Role: / });
     expect(link.getAttribute('href')).toContain('region=DE');
@@ -243,7 +288,7 @@ describe('region selector and navigation', () => {
   it('carries the region from Job Detail into Apply and back', async () => {
     serveJob(regionalJob());
     const user = userEvent.setup();
-    renderRoute(`/careers/${SLUG}?region=DE`);
+    await renderRouteReady(`/careers/${SLUG}?region=DE`);
     await screen.findByRole('heading', { level: 1 });
 
     const [apply] = screen.getAllByRole('link', { name: 'Apply for This Role' });
@@ -261,7 +306,7 @@ describe('region selector and navigation', () => {
     const setItem = vi.spyOn(Storage.prototype, 'setItem');
     serveJob(regionalJob());
     const user = userEvent.setup();
-    renderRoute(`/careers/${SLUG}?region=CA`);
+    await renderRouteReady(`/careers/${SLUG}?region=CA`);
     await screen.findByRole('heading', { level: 1 });
     await user.selectOptions(screen.getByLabelText('Change regional view'), 'US');
     await waitFor(() => expect(within(detailsFacts()).getByText('United States')).toBeTruthy());
@@ -276,7 +321,7 @@ describe('region selector and navigation', () => {
     });
     installApplicationsService({ submitApplication });
     const user = userEvent.setup();
-    renderRoute(`/careers/${SLUG}/apply?region=DE`);
+    await renderRouteReady(`/careers/${SLUG}/apply?region=DE`);
     await screen.findByRole('heading', { level: 1 });
     await user.type(screen.getByLabelText(/Full Name/), 'Jane Doe');
     await user.type(screen.getByLabelText(/Email Address/), 'jane@example.com');

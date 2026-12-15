@@ -119,6 +119,16 @@
   max-inline-size: 62ch;
 }
 
+/* A landed storyboard view takes the feature's row as a full split
+   (ProductView); the hairline rhythm of the list carries through. */
+.featureView {
+  padding-block: var(--space-7);
+  border-block-start: var(--border-hairline) solid var(--color-border-subtle);
+}
+
+.featureView:first-child { padding-block-start: 0; border-block-start: none; }
+.featureView:last-child { padding-block-end: 0; }
+
 /* -------------------------------------------------------------- PRIVACY -- */
 .privacyHead {
   display: flex;
@@ -147,6 +157,21 @@
 .getItBody {
   color: var(--color-text-secondary);
   max-inline-size: 62ch;
+}
+
+/* V6, the sign-in screen: a supporting authenticity view, kept small —
+   it proves the product is real and reachable; it is never the hero. */
+.signInView {
+  margin: 0;
+  inline-size: 100%;
+  max-inline-size: 30rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.signInCaption {
+  color: var(--color-text-muted);
 }
 
 /* -------------------------------------------------------------- COMPANY -- */
@@ -184,9 +209,13 @@
 }
 
 @media (min-width: 600px) { .moreList { grid-template-columns: repeat(2, 1fr); } }
-@media (min-width: 1000px) { .moreList { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 900px) { .moreList { grid-template-columns: repeat(3, 1fr); } }
 
 .moreItem {
   padding-block-start: var(--space-4);
   border-block-start: var(--border-hairline) solid var(--color-border-medium);
 }
+
+/* Section eyebrow layout: the single shared module —
+   components/ui/Eyebrow/eyebrow.module.css (CR-F-030). The Phase 2
+   sentence-case `label` treatment (P-I1) is composed in the JSX. */

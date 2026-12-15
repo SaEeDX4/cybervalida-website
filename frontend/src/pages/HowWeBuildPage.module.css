@@ -76,7 +76,7 @@
   padding-block-end: 0;
 }
 
-@media (min-width: 700px) {
+@media (min-width: 900px) {
   .recordRow {
     grid-template-columns: 11rem 1fr;
     gap: var(--space-8);
@@ -88,6 +88,18 @@
   letter-spacing: var(--tracking-micro);
   color: var(--color-text-muted);
   padding-block-start: 0.35em;
+}
+
+/* W-2 residue: in the document records (the hero's identity card and
+   the sign-off record — both live in .documentBlock panels), a label
+   is one phrase and never wraps mid-phrase inside its cell
+   ("Applies / to"). The treatment is scoped to those panels on
+   purpose: the gates panel's labels are long ("Checks on every pull
+   request") and must keep wrapping inside the 11 rem column — an
+   unscoped nowrap there overflowed the label over its statement
+   (measured in the Step 7 captures, fixed by this scoping). */
+.documentBlock .recordLabel {
+  white-space: nowrap;
 }
 
 .recordStatement {
@@ -203,10 +215,37 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-1);
 }
 
-.contentsLink { color: var(--color-text-secondary); }
+/* A-06 (first half): clause-nav links meet the programme's 44 px
+   target floor — the row is a full-height flex row, not a line of
+   text. The negative inline margin keeps the text on the page's left
+   edge while the target box extends around it. */
+.contentsLink {
+  color: var(--color-text-secondary);
+  display: flex;
+  align-items: center;
+  min-block-size: var(--touch-target-min);
+  padding-inline: var(--space-3);
+  margin-inline-start: calc(var(--space-3) * -1);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+}
+
+.contentsLink:hover {
+  color: var(--color-text-primary);
+  background: var(--color-surface);
+}
+
+/* A-06 (second half): the scrollspy's current clause — the state the
+   aria-current="location" exposes is also visible: primary text on
+   the raised surface with the accent bar at the inline start. */
+.contentsLink[aria-current='location'] {
+  color: var(--color-text-primary);
+  background: var(--color-surface);
+  box-shadow: inset 2px 0 0 var(--color-accent);
+}
 
 /* ------------------------------------------------------------- PRINCIPLE -- */
 .principle {
@@ -251,7 +290,7 @@
   gap: var(--space-4);
 }
 
-@media (min-width: 700px) {
+@media (min-width: 900px) {
   .stage {
     grid-template-columns: 4rem 1fr;
     gap: var(--space-8);

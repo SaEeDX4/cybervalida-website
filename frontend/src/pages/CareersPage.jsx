@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import Container from '../components/layout/Container/Container.jsx';
-import Section, { SectionEyebrow, SectionHeader } from '../components/layout/Section/Section.jsx';
+import Section from '../components/layout/Section/Section.jsx';
+import HeroTask from '../components/heroes/HeroTask.jsx';
 import Button from '../components/ui/Button/Button.jsx';
 import TextLink from '../components/ui/TextLink/TextLink.jsx';
 import Field from '../components/ui/Field/Field.jsx';
@@ -206,14 +207,11 @@ export default function CareersPage() {
     <>
       <PageMeta {...STATIC_HEADS.CAREERS} />
 
-      <section className={styles.hero} aria-labelledby="careers-hero-heading">
+      {/* T-Hero-Task (§7.8): compact — title-2 maximum, one standfirst. */}
+      <section className={styles.hero}>
         <Container width="wide">
-          <div className={styles.heroInner}>
-            <p className="t-eyebrow">{CAREERS_HERO.eyebrow}</p>
-            <h1 id="careers-hero-heading" className="t-h1">{CAREERS_HERO.heading}</h1>
-            <span className={styles.heroRule} aria-hidden="true" />
-            <p className={`t-body-lg ${styles.heroBody}`}>{CAREERS_HERO.body}</p>
-          </div>
+          <p className={`t-label ${styles.eyebrow}`}>{CAREERS_HERO.eyebrow}</p>
+          <HeroTask title={CAREERS_HERO.heading} standfirst={CAREERS_HERO.body} />
         </Container>
       </section>
 
@@ -221,8 +219,10 @@ export default function CareersPage() {
         <Container width="wide">
           <div className={styles.contextGrid}>
             <div>
-              <SectionEyebrow>{WORK_CONTEXT.eyebrow}</SectionEyebrow>
-              <h2 id="careers-context-heading" className="t-h2">
+              <p className={`t-label ${styles.eyebrow}`}>{WORK_CONTEXT.eyebrow}</p>
+              {/* VIS K-2 closure: the section title steps down to title-3
+                  so the page carries one hero, then a section. */}
+              <h2 id="careers-context-heading" className="t-title3">
                 {WORK_CONTEXT.heading}
               </h2>
             </div>
@@ -238,7 +238,7 @@ export default function CareersPage() {
       <Section spacing="lg" surface="secondary" aria-labelledby="careers-roles-heading">
         <Container width="wide">
           <div className={styles.rolesHeader}>
-            <h2 id="careers-roles-heading" className="t-h2" {...FOCUS_LANDING}>{OPEN_ROLES.heading}</h2>
+            <h2 id="careers-roles-heading" className="t-title2" {...FOCUS_LANDING}>{OPEN_ROLES.heading}</h2>
             <p className={`t-body-lg ${styles.rolesIntro}`}>{OPEN_ROLES.intro}</p>
           </div>
 
@@ -297,6 +297,7 @@ export default function CareersPage() {
                       {(props) => (
                         <Select
                           {...props}
+                          name="arrangement"
                           value={arrangement}
                           onChange={(event) => updateFilters({ arrangement: event.target.value })}
                         >
@@ -316,6 +317,7 @@ export default function CareersPage() {
                       {(props) => (
                         <Select
                           {...props}
+                          name="type"
                           value={employmentType}
                           onChange={(event) => updateFilters({ type: event.target.value })}
                         >
@@ -335,6 +337,7 @@ export default function CareersPage() {
                       {(props) => (
                         <Select
                           {...props}
+                          name="location"
                           value={location}
                           onChange={(event) => updateFilters({ location: event.target.value })}
                         >
@@ -428,7 +431,7 @@ export default function CareersPage() {
       <Section spacing="lg" aria-labelledby="careers-process-heading">
         <Container width="wide">
           <div className={styles.processGrid}>
-            <h2 id="careers-process-heading" className="t-h2">{RECRUITMENT_PROCESS.heading}</h2>
+            <h2 id="careers-process-heading" className="t-title2">{RECRUITMENT_PROCESS.heading}</h2>
             <div className={styles.contextBody}>
               {RECRUITMENT_PROCESS.paragraphs.map((paragraph) => (
                 <p key={paragraph} className={`t-body-lg ${styles.contextParagraph}`}>{paragraph}</p>

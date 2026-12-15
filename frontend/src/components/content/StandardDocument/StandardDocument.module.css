@@ -1,0 +1,179 @@
+/* StandardDocument — the prototype's composed-document treatment
+   (phase3-home/direction-B.html .doc) ported to the v2 tokens:
+   raised surface, medium border, --radius-md, the large elevation,
+   and the .6deg composed tilt (a static transform — the document is
+   placed, not animated; PERF-06's property law governs animation). */
+
+.root {
+  min-inline-size: 0;
+}
+
+.doc {
+  background-color: var(--color-surface-raised);
+  border: var(--border-hairline) solid var(--color-border-medium);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  padding: var(--space-7) var(--space-7) var(--space-6);
+  transform: rotate(0.6deg);
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-4);
+  border-block-end: var(--border-hairline) solid var(--color-border-subtle);
+  padding-block-end: var(--space-4);
+}
+
+.kicker {
+  color: var(--color-accent);
+}
+
+.version {
+  color: var(--color-text-muted);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-weight: var(--weight-semibold);
+  /* The document's internal scale is tokenised (--text-doc-*): fixed
+     sizes for a fixed-scale artefact, single-sourced in tokens.css —
+     no font-size literals in the component (CR-F-012). */
+  font-size: var(--text-doc-title);
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  color: var(--color-text-primary);
+  margin-block-start: var(--space-5);
+}
+
+.rows {
+  margin-block-start: var(--space-6);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: var(--space-4);
+  padding-block: var(--space-4);
+  border-block-start: var(--border-hairline) solid var(--color-border-subtle);
+  align-items: baseline;
+}
+
+.row:first-child {
+  border-block-start: none;
+  padding-block-start: 0;
+}
+
+.num {
+  color: var(--color-accent);
+}
+
+.clauseTitle {
+  font-size: var(--text-doc-clause);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.01em;
+  color: var(--color-text-primary);
+}
+
+.clauseText {
+  color: var(--color-text-secondary);
+  margin-block-start: var(--space-1);
+}
+
+.foot {
+  margin-block-start: var(--space-6);
+  border-block-start: var(--border-hairline) solid var(--color-border-subtle);
+  padding-block-start: var(--space-4);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.limits {
+  color: var(--color-text-muted);
+  min-inline-size: 0;
+}
+
+.readLink {
+  color: var(--color-accent);
+  font-size: var(--text-doc-link);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.readLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.caption {
+  margin-block-start: var(--space-4);
+  color: var(--color-text-muted);
+  text-align: end;
+}
+
+/* T-DOCFOOT-STACK + the stacked-presentation measure: below the hero
+   split the document caps at the prototype's 640px and its foot stacks
+   through the stacked band (900 up to the split). The values are the
+   gate's own: 900 is frozen; 1120 is the named --hero-split container
+   value. The split rule restates the row at and above the split (it is
+   later in source order at equal specificity, so exactly-1120 takes
+   the row — the prototype's behaviour at the split point). */
+@container (max-width: 1120px) {
+  .doc { max-inline-size: 640px; }
+  .caption { max-inline-size: 640px; }
+}
+
+/* HB-5 (Step 2 visual finding, MODERATE): in the upper stacked band
+   (container 900 up to the split) the 640px cap left the right ~40% of
+   the hero empty black at small-laptop / tablet-landscape widths — the
+   capped column read as a hollow, not a measure. In that band the
+   document and its caption take the full content measure, as the
+   sibling heroes' stacked treatment does; below 900 the cap stands
+   (at 900 it is ~78% and reads as an editorial measure; at phone
+   widths the column is effectively full width either way). The split
+   threshold itself is untouched. */
+@container (min-width: 900px) and (max-width: 1120px) {
+  .doc { max-inline-size: none; }
+  .caption { max-inline-size: none; }
+}
+
+@container (min-width: 900px) {
+  .foot {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+}
+
+@container (min-width: 1120px) {
+  .foot {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-4);
+  }
+}
+
+/* Phones: the foot stacks at the frozen small band as well. */
+@media (max-width: 599.98px) {
+  .foot {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+  .doc {
+    padding: var(--space-6) var(--space-5) var(--space-5);
+    /* The composed tilt stands down on phones (C5-12): here the
+       document spans the full measure, so its rotated corners extend
+       the page's scrollable width by (height × sin 0.6°) — invisible
+       while the document is short, but at 200% text it grows tall
+       enough to push the Home page 9 px past a 390 px viewport. The
+       tilt is a wide-measure treatment; on the phone measure the
+       document stands straight. */
+    transform: none;
+  }
+}

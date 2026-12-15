@@ -1,5 +1,15 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { clickEventForAnchor, measurementOptedOut, pageviewRouteForPathname, sendMeasurementEvent } from './beacon.js';
+import {
+  clickEventForAnchor,
+  isMeasurementPayload,
+  MEASUREMENT_EVENTS,
+  measurementOptedOut,
+  pageviewRouteForPathname,
+  REFERRAL_SOURCES,
+  sendMeasurementEvent,
+  trackJourneyEvent,
+  vitalsRoute,
+} from './beacon.js';
 
 /**
  * D3 — the measurement beacon's pure contract.
@@ -29,6 +39,7 @@ describe('pageviewRouteForPathname', () => {
     '/legal',
     '/how-we-build',
     '/disclosure',
+    '/under-attack',
   ])('counts %s as itself', (pathname) => {
     expect(pageviewRouteForPathname(pathname)).toBe(pathname);
   });
@@ -51,7 +62,7 @@ describe('clickEventForAnchor', () => {
   const anchor = (href) => ({ getAttribute: (name) => (name === 'href' ? href : null) });
 
   it('counts the general-enquiries mailto as the enquiry step, on /contact', () => {
-    expect(clickEventForAnchor(anchor('mailto:info@cybervalida.com'))).toEqual({
+    expect(clickEventForAnchor(anchor('mailto:enquiries@cybervalida.com'))).toEqual({
       event: 'enquiry_mailto_click',
       route: '/contact',
     });
@@ -145,5 +156,88 @@ describe('sendMeasurementEvent', () => {
     vi.stubGlobal('fetch', fetchMock);
     sendMeasurementEvent(null, {});
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('the Step 0 allowlist extension (Phase 1 §4.5)', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('mirrors the server event list exactly', () => {
+    expect(MEASUREMENT_EVENTS).toEqual([
+      'pageview',
+      'enquiry_mailto_click',
+      'product_outbound_click',
+      'service_cta_click',
+      'product_cta_click',
+      'enquiry_start',
+      'enquiry_submit',
+      'emergency_door_click',
+      'how_we_build_referral',
+      'vitals_lcp',
+      'vitals_inp',
+      'vitals_cls',
+    ]);
+    expect(REFERRAL_SOURCES).toEqual(['nav', 'home-band', 'service-link']);
+  });
+
+  it.each([
+    { event: 'service_cta_click', route: '/services/security-engineering' },
+    { event: 'product_cta_click', route: '/products' },
+    { event: 'product_cta_click', route: '/products/eagergo' },
+    { event: 'enquiry_start', route: '/contact' },
+    { event: 'enquiry_submit', route: '/contact' },
+    { event: 'emergency_door_click', route: '/services/cloud-infrastructure-security' },
+    { event: 'how_we_build_referral', route: 'nav' },
+    { event: 'vitals_lcp', route: '/|mobile|good' },
+    { event: 'vitals_cls', route: '/careers|desktop|poor' },
+  ])('accepts %j', (payload) => {
+    expect(isMeasurementPayload(payload)).toBe(true);
+  });
+
+  it.each([
+    { event: 'service_cta_click', route: '/services' },
+    { event: 'product_cta_click', route: 'eagergo.com' },
+    { event: 'enquiry_start', route: '/' },
+    { event: 'how_we_build_referral', route: 'footer' },
+    { event: 'vitals_lcp', route: '/|mobile|1730' },
+    { event: 'vitals_inp', route: '/|tablet|good' },
+    { event: 'vitals_lcp', route: '/admin|mobile|good' },
+    { event: 'scroll_depth', route: '/' },
+  ])('refuses %j', (payload) => {
+    expect(isMeasurementPayload(payload)).toBe(false);
+  });
+
+  it('builds a vitals route in the contract shape', () => {
+    expect(vitalsRoute('/', 'mobile', 'good')).toBe('/|mobile|good');
+  });
+
+  it('sends a valid journey event and drops an invalid one', () => {
+    const fetchMock = vi.fn(() => Promise.resolve({}));
+    vi.stubGlobal('fetch', fetchMock);
+    trackJourneyEvent('enquiry_start', '/contact');
+    trackJourneyEvent('enquiry_start', '/careers');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
+      event: 'enquiry_start',
+      route: '/contact',
+    });
+  });
+
+  it('honours an explicit measurement mark on an anchor, and refuses a bad one', () => {
+    const anchor = (attrs) => ({
+      getAttribute: (name) => attrs[name] ?? null,
+    });
+    expect(
+      clickEventForAnchor(
+        anchor({ href: '/how-we-build', 'data-measure-event': 'how_we_build_referral', 'data-measure-route': 'nav' }),
+      ),
+    ).toEqual({ event: 'how_we_build_referral', route: 'nav' });
+    expect(
+      clickEventForAnchor(
+        anchor({ href: '/how-we-build', 'data-measure-event': 'how_we_build_referral', 'data-measure-route': 'footer' }),
+      ),
+    ).toBeNull();
   });
 });

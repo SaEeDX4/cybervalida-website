@@ -6,31 +6,18 @@
  */
 
 /* ---------------------------------------------------------------- HERO -- */
+/* T-Hero-Split (Phase 4 Step 5; CR-F-025 at the central merge): the
+   hero consumes the shared HeroSplit component, as the Services pages
+   do — Step 5's hand-rolled split that lived here is retired. Only
+   the section wrapper stays page-local (padding + hairline); the
+   split itself, its container query and the D-3 height bands are the
+   component's. Delta D-1 (merge plan §3): the component's root sits
+   inside the wide Container, so the split engages at CONTAINER
+   1120px — a higher viewport threshold than the full-bleed section
+   container this page used before — exactly how Services behaves. */
 .hero {
   padding-block: var(--space-12) var(--space-10);
   border-block-end: var(--border-hairline) solid var(--color-border-subtle);
-}
-
-.heroInner {
-  display: grid;
-  gap: var(--space-6);
-  grid-template-columns: 1fr;
-  max-inline-size: 62rem;
-}
-
-.heroHeading { color: var(--color-text-primary); }
-
-.heroBody {
-  color: var(--color-text-secondary);
-  max-inline-size: 60ch;
-}
-
-/* A single thin accent rule is the only ornament in the hero. */
-.heroRule {
-  inline-size: var(--space-10);
-  block-size: 2px;
-  background: linear-gradient(90deg, var(--color-accent), transparent);
-  border-radius: var(--radius-pill);
 }
 
 /* -------------------------------------------------------------- FEATURE -- */
@@ -124,3 +111,19 @@
 
 .ctaHeading { color: var(--color-text-primary); }
 .ctaBody { color: var(--color-text-secondary); }
+
+/* Section eyebrow layout: the single shared module —
+   components/ui/Eyebrow/eyebrow.module.css (CR-F-030). The Phase 2
+   sentence-case `label` treatment (P-I1) is composed in the JSX. */
+
+/* The standard CTA's label is the longest in the Button family: at
+   phone widths the nowrap pill ran ~10px past the content column
+   (measured 21→400 at 390 — Step 5 capture probe). The pill keeps
+   its shape but wraps its label inside the measure instead. */
+@media (max-width: 599.98px) {
+  .standardCta {
+    max-inline-size: 100%;
+    white-space: normal;
+    text-align: center;
+  }
+}

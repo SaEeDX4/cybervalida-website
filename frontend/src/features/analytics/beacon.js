@@ -57,6 +57,7 @@ const STATIC_PAGEVIEW_ROUTES = new Set([
   '/legal',
   '/how-we-build',
   '/disclosure',
+  '/under-attack',
 ]);
 
 /** A public slug: lowercase words joined by single hyphens (as the server checks). */
@@ -86,7 +87,7 @@ export function pageviewRouteForPathname(pathname) {
  * it. The click on it is funnel step 1.4 — the one enquiry action the site
  * offers that leaves no record of its own, which is why it is counted.
  */
-const GENERAL_ENQUIRIES_MAILTO = 'mailto:info@cybervalida.com';
+const GENERAL_ENQUIRIES_MAILTO = 'mailto:enquiries@cybervalida.com';
 
 /**
  * The funnel-click event for an anchor, or null when the anchor is not one
@@ -95,6 +96,17 @@ const GENERAL_ENQUIRIES_MAILTO = 'mailto:info@cybervalida.com';
  * fixed set the server allows, never the full href.
  */
 export function clickEventForAnchor(anchor) {
+  /*
+   * Explicit measurement marks (Phase 4 Step 0): a component that is a
+   * counted conversion point carries the event and route it counts. The
+   * pair is honoured only when it is inside the allowlist mirror, so a
+   * stale or mistyped mark counts nothing rather than something wrong.
+   */
+  const measuredEvent = anchor?.getAttribute?.('data-measure-event');
+  if (measuredEvent) {
+    const payload = { event: measuredEvent, route: anchor.getAttribute('data-measure-route') };
+    return isMeasurementPayload(payload) ? payload : null;
+  }
   const href = anchor?.getAttribute?.('href') ?? '';
   if (href === GENERAL_ENQUIRIES_MAILTO) return { event: 'enquiry_mailto_click', route: '/contact' };
   let url;
@@ -112,6 +124,82 @@ export function clickEventForAnchor(anchor) {
 /** True when the browser signals that measurement should not happen. */
 export function measurementOptedOut(nav = globalThis.navigator) {
   return nav?.doNotTrack === '1' || nav?.globalPrivacyControl === true;
+}
+
+/*
+ * The Step 0 extension (Phase 1 §4.5) — the journey's conversion points,
+ * mirrored from the server allowlist (backend analyticsEvents.js). The
+ * mirror exists so a component can ask for a counted event and be refused
+ * locally when the pair is outside the contract, instead of sending a
+ * payload the server would drop silently. The server remains the
+ * authority; this is the same list, stated once per side, and the two are
+ * pinned against each other by this module's tests.
+ */
+
+/** A service detail route: the only route a service CTA click may carry. */
+const SERVICE_ROUTE_PATTERN = new RegExp(`^/services/${SLUG_PATTERN}$`);
+/** A product detail route: the index or one product page. */
+const PRODUCT_ROUTE_PATTERN = new RegExp(`^/products/${SLUG_PATTERN}$`);
+
+/** The three placements a How We Build referral can come from. */
+export const REFERRAL_SOURCES = Object.freeze(['nav', 'home-band', 'service-link']);
+
+/**
+ * The vitals route for one rating: "<page>|<form factor>|<rating>". The
+ * rating thresholds are web.dev's (applied in vitals.js); the server
+ * validates the shape and the sets, never a raw timing.
+ */
+export function vitalsRoute(pageRoute, formFactor, rating) {
+  return `${pageRoute}|${formFactor}|${rating}`;
+}
+
+const EVENT_ROUTE_VALIDATORS = Object.freeze({
+  pageview: (route) => pageviewRouteForPathname(route) === route,
+  enquiry_mailto_click: (route) => route === '/contact',
+  product_outbound_click: (route) => route === 'eagergo.com' || route === 'eagergo.com/privacy',
+  service_cta_click: (route) => SERVICE_ROUTE_PATTERN.test(route ?? ''),
+  product_cta_click: (route) => route === '/products' || PRODUCT_ROUTE_PATTERN.test(route ?? ''),
+  enquiry_start: (route) => route === '/contact',
+  enquiry_submit: (route) => route === '/contact',
+  emergency_door_click: (route) => pageviewRouteForPathname(route) === route,
+  how_we_build_referral: (route) => REFERRAL_SOURCES.includes(route),
+  vitals_lcp: (route) => isVitalsRoute(route),
+  vitals_inp: (route) => isVitalsRoute(route),
+  vitals_cls: (route) => isVitalsRoute(route),
+});
+
+function isVitalsRoute(route) {
+  if (typeof route !== 'string') return false;
+  const parts = route.split('|');
+  if (parts.length !== 3) return false;
+  const [page, formFactor, rating] = parts;
+  return (
+    pageviewRouteForPathname(page) === page &&
+    (formFactor === 'mobile' || formFactor === 'desktop') &&
+    (rating === 'good' || rating === 'needs-improvement' || rating === 'poor')
+  );
+}
+
+/** The event names the beacon may send — the server list, mirrored. */
+export const MEASUREMENT_EVENTS = Object.freeze(Object.keys(EVENT_ROUTE_VALIDATORS));
+
+/** True when a payload is inside the allowlist this module mirrors. */
+export function isMeasurementPayload(payload) {
+  if (!payload || typeof payload !== 'object') return false;
+  const validate = EVENT_ROUTE_VALIDATORS[payload.event];
+  return typeof validate === 'function' && validate(payload.route) === true;
+}
+
+/**
+ * Counts one journey event (a CTA click, a form start/submit, a referral,
+ * a vital rating) when the pair is inside the allowlist, and nothing when
+ * it is not. Components call this; they never build payloads for the
+ * transport directly, so the contract has one door.
+ */
+export function trackJourneyEvent(event, route) {
+  const payload = { event, route };
+  if (!isMeasurementPayload(payload)) return;
+  sendMeasurementEvent(payload);
 }
 
 /**

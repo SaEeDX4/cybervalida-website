@@ -1,7 +1,7 @@
 /** Canonical Apply copy — Doc 06 sections 109-153. Verbatim. */
 export const APPLY = {
   backLink: 'Back to Role', // s110
-  eyebrow: 'APPLICATION', // s111
+  eyebrow: 'Application', // s111 (v2 sentence-case label, §2.3)
   intro:
     'Submit the information requested below to apply for this position. Review your details before sending your application.', // s113
   jobContextLabel: "You're applying for", // s114
@@ -77,6 +77,23 @@ export const APPLY = {
     secondary: 'Go to Home', // s152
   },
   loadingStatus: 'Loading role details…',
+  /*
+   * P-10 (Phase 1 Persona D fix; Phase 4 Step 8) — build copy, not Doc 06:
+   * the progress cue's accessible summary and the unsaved-data warning.
+   * The cue names the form's own section headings (above); the warning
+   * states exactly what leaving costs — the entered information, which
+   * lives in memory only and is never stored or transmitted by the
+   * warning itself.
+   */
+  progress: {
+    label: 'Progress',
+    complete: 'complete',
+    summary: (done, total) => `Application progress: ${done} of ${total} sections complete`,
+  },
+  unsavedWarning: {
+    confirm:
+      'You have unsaved changes. If you leave now, the information you entered will be lost.',
+  },
 };
 
 /** s109 / s112 / s110 — populated from real runtime Job data only. */

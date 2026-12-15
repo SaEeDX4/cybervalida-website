@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router';
 import Container from '../components/layout/Container/Container.jsx';
-import Section, { SectionEyebrow } from '../components/layout/Section/Section.jsx';
+import Section from '../components/layout/Section/Section.jsx';
 import Button from '../components/ui/Button/Button.jsx';
 import Icon from '../components/ui/Icon/Icon.jsx';
 import StatusChip from '../components/ui/StatusChip/StatusChip.jsx';
@@ -19,8 +19,13 @@ import {
 } from './ProductsPage.content.js';
 import ProductBadge from '../features/products/components/ProductBadge.jsx';
 import ProductMedia from '../features/products/components/ProductMedia.jsx';
+import ProductView from '../features/products/components/ProductView.jsx';
 import PrivacyFacts from '../features/products/components/PrivacyFacts.jsx';
+import ResponsiveImage, {
+  ScreenshotFrame,
+} from '../components/ui/ResponsiveImage/ResponsiveImage.jsx';
 import styles from './ProductDetailPage.module.css';
+import eyebrowStyles from '../components/ui/Eyebrow/eyebrow.module.css';
 
 /**
  * Product Detail — Proposal 4 (roadmap item B1), owner approval
@@ -39,12 +44,29 @@ import styles from './ProductDetailPage.module.css';
  * The products are fixed content, so an unknown slug is simply a page
  * that does not exist: the application's own 404 state here, and a real
  * 404 from the document server (server/renderDocument.js).
+ *
+ * Phase 4 Step 5 (GA-3 §2): the hero media is the storyboard's V1 in
+ * the §5.5 frame; the "What you can do with it" section carries the
+ * V2–V5 sequence — each feature whose treated capture has landed
+ * renders as an alternating ProductView split in journey order, the
+ * rest keep the plain list item (the slot rule); the sign-in view
+ * (V6) supports the "Get Eagergo" section only, when it lands. The
+ * privacy & security summary is untouched in substance.
  */
 export default function ProductDetailPage() {
   const { productSlug } = useParams();
   const product = PRODUCT_BY_SLUG[productSlug];
 
   if (!product) return <NotFoundPage />;
+
+  // The sequence's media side alternates between landed views only.
+  let viewCount = 0;
+  const featureViews = product.features.map((feature) => {
+    if (!feature.view) return null;
+    const flip = viewCount % 2 === 1;
+    viewCount += 1;
+    return flip;
+  });
 
   const others = PRODUCTS.filter(
     (candidate) => candidate.slug !== product.slug && candidate.status === 'live',
@@ -63,7 +85,7 @@ export default function ProductDetailPage() {
             </TextLink>
           </p>
           <div className={styles.heroInner}>
-            <SectionEyebrow>{PRODUCT_GROUPS[product.group]}</SectionEyebrow>
+            <p className={`t-label ${eyebrowStyles.eyebrow}`}>{PRODUCT_GROUPS[product.group]}</p>
             <h1 id="product-heading" className={`t-h1 ${styles.heroHeading}`}>
               {product.name}
             </h1>
@@ -82,7 +104,7 @@ export default function ProductDetailPage() {
             </div>
           </div>
           <div className={styles.heroMedia}>
-            <ProductMedia media={product.media} />
+            <ProductMedia media={product.media} priority />
           </div>
         </Container>
       </section>
@@ -116,15 +138,21 @@ export default function ProductDetailPage() {
               {product.featuresHeading}
             </h2>
             <ul className={styles.features}>
-              {product.features.map((feature) => (
-                <li key={feature.name} className={styles.feature}>
-                  <h3 className={`t-h3 ${styles.featureName}`}>
-                    <Icon name="check" size="sm" className={styles.featureIcon} />
-                    {feature.name}
-                  </h3>
-                  <p className={`t-body ${styles.featureBody}`}>{feature.description}</p>
-                </li>
-              ))}
+              {product.features.map((feature, index) =>
+                feature.view ? (
+                  <li key={feature.name} className={styles.featureView}>
+                    <ProductView feature={feature} flip={featureViews[index]} />
+                  </li>
+                ) : (
+                  <li key={feature.name} className={styles.feature}>
+                    <h3 className={`t-h3 ${styles.featureName}`}>
+                      <Icon name="check" size="sm" className={styles.featureIcon} />
+                      {feature.name}
+                    </h3>
+                    <p className={`t-body ${styles.featureBody}`}>{feature.description}</p>
+                  </li>
+                ),
+              )}
             </ul>
           </div>
         </Container>
@@ -157,7 +185,7 @@ export default function ProductDetailPage() {
       >
         <Container width="wide">
           <div className={styles.privacyHead}>
-            <SectionEyebrow>{product.privacyEyebrow}</SectionEyebrow>
+            <p className={`t-label ${eyebrowStyles.eyebrow}`}>{product.privacyEyebrow}</p>
             <h2 id="product-privacy-heading" className={`t-h2 ${styles.splitHeading}`}>
               {product.privacyHeading}
             </h2>
@@ -182,6 +210,24 @@ export default function ProductDetailPage() {
             <PrivacyFacts facts={product.availability} />
             <p className={`t-body ${styles.getItBody}`}>{product.getItExpectation}</p>
             <p className={`t-body ${styles.getItBody}`}>{product.getItNotHappens}</p>
+            {product.media.signIn ? (
+              <figure className={styles.signInView}>
+                <ScreenshotFrame>
+                  <ResponsiveImage
+                    avifSrcSet={product.media.signIn.avifSrcSet}
+                    webpSrcSet={product.media.signIn.webpSrcSet}
+                    fallbackSrc={product.media.signIn.src}
+                    sizes="(max-width: 599.98px) 100vw, 480px"
+                    alt={product.media.signIn.alt}
+                    width={product.media.signIn.width}
+                    height={product.media.signIn.height}
+                  />
+                </ScreenshotFrame>
+                <figcaption className={`t-caption ${styles.signInCaption}`}>
+                  {product.media.signIn.caption}
+                </figcaption>
+              </figure>
+            ) : null}
             <div>
               <Button href={product.getIt.href} external variant="primary" size="large">
                 {product.getIt.label}
@@ -195,7 +241,7 @@ export default function ProductDetailPage() {
       <Section spacing="lg" surface="secondary" aria-labelledby="product-company-heading">
         <Container width="wide">
           <div className={styles.company}>
-            <SectionEyebrow>BUILT BY VALIDA</SectionEyebrow>
+            <p className={`t-label ${eyebrowStyles.eyebrow}`}>Built by Valida</p>
             <h2 id="product-company-heading" className={`t-h2 ${styles.splitHeading}`}>
               {product.companyHeading}
             </h2>

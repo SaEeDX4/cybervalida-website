@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import Container from '../components/layout/Container/Container.jsx';
 import Section, { SectionEyebrow } from '../components/layout/Section/Section.jsx';
 import TextLink from '../components/ui/TextLink/TextLink.jsx';
+import ScrollWitness from '../components/motion/ScrollWitness.jsx';
 import PageMeta from '../components/seo/PageMeta.jsx';
 import { STATIC_HEADS } from '../seo/routeHeads.js';
 import { ROUTES } from '../routes/paths.js';
@@ -57,10 +58,21 @@ function PlainList({ items }) {
   );
 }
 
+/* The address renders with a single sanctioned break opportunity after
+   the "@" (D-5): one unbroken line where it fits, the "@" break where
+   it does not — never a mid-domain break. The parts derive from the
+   pinned constant so the rendered text and the mailto href can never
+   drift apart. */
+const [EMAIL_LOCAL, EMAIL_DOMAIN] = DISCLOSURE_EMAIL.split('@');
+
 export default function DisclosurePage() {
   return (
     <>
       <PageMeta {...STATIC_HEADS.DISCLOSURE} />
+
+      {/* P3 Scroll Witness (§8.3): the reading-progress line under the
+          header, wired to real scroll position. */}
+      <ScrollWitness />
 
       {/* PAGE HEAD: the route, and the address itself — one click from landing */}
       <section className={styles.hero} aria-labelledby="disclosure-heading">
@@ -76,7 +88,10 @@ export default function DisclosurePage() {
               <h2 className={`t-h3 ${styles.addressHeading}`}>{ADDRESS.heading}</h2>
               <p className={`t-body ${styles.addressLead}`}>{ADDRESS.lead}</p>
               <p className={`t-h3 ${styles.addressEmail}`}>
-                <TextLink href={`mailto:${DISCLOSURE_EMAIL}`}>{DISCLOSURE_EMAIL}</TextLink>
+                <TextLink href={`mailto:${DISCLOSURE_EMAIL}`}>
+                  {EMAIL_LOCAL}@<wbr />
+                  {EMAIL_DOMAIN}
+                </TextLink>
               </p>
               <p className={`t-body ${styles.addressFollow}`}>{ADDRESS.follow}</p>
               <p>

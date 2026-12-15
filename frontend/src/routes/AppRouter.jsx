@@ -1,18 +1,11 @@
-import { lazy, Suspense } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router';
 import PublicLayout from '../layouts/PublicLayout.jsx';
 import ApplyLayout from '../layouts/ApplyLayout.jsx';
 import RouteChangeHandler from './RouteChangeHandler.jsx';
 import AnalyticsBeacon from '../features/analytics/AnalyticsBeacon.jsx';
-import HomePage from '../pages/HomePage.jsx';
-import AboutPage from '../pages/AboutPage.jsx';
-import CareersPage from '../pages/CareersPage.jsx';
-import JobDetailPage from '../pages/JobDetailPage.jsx';
-import ApplyPage from '../pages/ApplyPage.jsx';
-import PrivacyPage from '../pages/PrivacyPage.jsx';
-import LegalPage from '../pages/LegalPage.jsx';
-import ContactPage from '../pages/ContactPage.jsx';
-import NotFoundPage from '../pages/NotFoundPage.jsx';
+import VitalsReporter from '../features/analytics/VitalsReporter.jsx';
 import { ROUTES } from './paths.js';
 
 /*
@@ -28,10 +21,10 @@ export const ADMIN_ROUTE = '/admin/*';
  * since the single-bundle decision below, and they follow the route-
  * splitting rule that decision anticipated: NEW public pages are lazy-
  * loaded, so a visitor who never opens the client path never downloads it.
- * The fallback is the same status pattern the Admin route uses. The six
- * original public routes stay eager — splitting them now would churn every
- * route transition for a saving no budget requires; the revisit trigger in
- * the comment below is unchanged.
+ * The fallback is the same status pattern the Admin route uses. (The six
+ * original public routes stayed eager under that decision at the time;
+ * Phase 4 Step 1 brought them onto the same rule — see the Phase 4 note
+ * at the lazy declarations below.)
  */
 const ServicesPage = lazy(() => import('../pages/ServicesPage.jsx'));
 const ServiceDetailPage = lazy(() => import('../pages/ServiceDetailPage.jsx'));
@@ -58,9 +51,60 @@ const HowWeBuildPage = lazy(() => import('../pages/HowWeBuildPage.jsx'));
  */
 const DisclosurePage = lazy(() => import('../pages/DisclosurePage.jsx'));
 
-function lazyPage(Page) {
+/*
+ * Phase 4 Step 6 (GA-1) — the incident route follows the same P-17
+ * rule: lazy-loaded, so a visitor who never opens it never downloads
+ * it. The emergency door and this route ship in the same landing item.
+ */
+const IncidentPage = lazy(() => import('../pages/IncidentPage.jsx'));
+
+/*
+ * Phase 4 Step 1 (PERF-07 build half) — the original public routes join
+ * the same rule. A6's single-bundle decision (see the note in the
+ * AppRoutes comment) was taken when the whole application was one small
+ * bundle; the Phase 2 system budgets PER ROUTE (220 KiB gz entry, §5),
+ * which is only measurable — and only honest — when routes ship as
+ * chunks. Every public page is therefore lazy-loaded through the same
+ * lazyPage() boundary, and the budget script reports both bases
+ * (raw + gzip) per route.
+ */
+const HomePage = lazy(() => import('../pages/HomePage.jsx'));
+const AboutPage = lazy(() => import('../pages/AboutPage.jsx'));
+const CareersPage = lazy(() => import('../pages/CareersPage.jsx'));
+const JobDetailPage = lazy(() => import('../pages/JobDetailPage.jsx'));
+const ApplyPage = lazy(() => import('../pages/ApplyPage.jsx'));
+const PrivacyPage = lazy(() => import('../pages/PrivacyPage.jsx'));
+const LegalPage = lazy(() => import('../pages/LegalPage.jsx'));
+const ContactPage = lazy(() => import('../pages/ContactPage.jsx'));
+const NotFoundPage = lazy(() => import('../pages/NotFoundPage.jsx'));
+
+function lazyPage(Page, { holdFooter = false } = {}) {
   return (
-    <Suspense fallback={<p role="status">Loading page…</p>}>
+    <Suspense
+      fallback={
+        /* The fallback carries the data-content-pending marker ONLY on the
+           routes whose page asserts that same marker itself when its chunk
+           lands (Job Detail, Apply — the two pages with a data-pending
+           loading state). On those routes the layouts' F4 rule then holds
+           the footer unpainted from the shell's first commit, instead of
+           painting it, hiding it when the chunk lands, and returning it
+           when the data arrives: a visible->hidden->visible double flip
+           the C5-14 motion observation reads as a repeated visibility
+           cascade (18 frames against a 6-level nesting bound). Every other
+           route is single-stage — the chunk lands and the content renders,
+           nothing ever asserts pending, the footer never flips — so its
+           fallback must NOT hold the footer: the shell's landmarks are
+           present from the first render (the AppRouter landmark test pins
+           exactly that), and a hold there would remove contentinfo from
+           the accessibility tree for the whole chunk load for no benefit. */
+        <div
+          className="route-loading"
+          {...(holdFooter ? { 'data-content-pending': '' } : {})}
+        >
+          <p role="status">Loading page…</p>
+        </div>
+      }
+    >
       <Page />
     </Suspense>
   );
@@ -92,20 +136,58 @@ function lazyPage(Page) {
  * fallback, and production hosting fallback is finalised in Release C
  * (Doc 18 section 58).
  *
- * The original routes are NOT lazy-loaded. A6 measured the real production
- * build against the Doc 16 budgets: the whole application is 105.4 KiB of
- * compressed JS against a PERF-009 budget of 220 KiB. Splitting it would add
- * suspense boundaries and a loading state to every route transition for a
- * saving that no budget requires, so A6 deliberately kept a single bundle.
- * Revisit if `npm run verify:budgets` approaches the limit. Pages added
- * after that decision are lazy-loaded instead (Proposal 1 / P-17, above):
- * the splitting rule for new public pages is set when they are built, not
- * after the budget alarms.
+ * The original routes were NOT lazy-loaded under A6: it measured the
+ * real production build against the Doc 16 budgets (the whole
+ * application was 105.4 KiB of compressed JS against a PERF-009 budget
+ * of 220 KiB) and deliberately kept a single bundle. Phase 4 Step 1
+ * supersedes that posture (PERF-07 build half): the v2 budgets are per
+ * route, so every public route now ships as its own chunk through the
+ * lazyPage() boundary below — see the Phase 4 note at the lazy
+ * declarations.
  *
  * `basename` is intentionally omitted: the site is served from the domain
  * root, which is the canonical URL style.
  */
 export function AppRoutes() {
+  /*
+   * P8 Route Veil (Phase 2 §8.3, Phase 4 Step 2): the Routes render a
+   * DISPLAYED location that lags the real one by exactly one view
+   * transition. On navigation, when the View Transitions API exists and
+   * reduced motion is off, the displayed location swaps inside
+   * startViewTransition so the browser crossfades the main content
+   * (base.css: the main pair runs 240ms, old fades, new fades + rises
+   * 8px; the root pair is silenced so header/footer never flash).
+   * Otherwise the swap is instant — the API does not self-gate on
+   * reduced motion, so the gate is here in code, and the §11.5 pin in
+   * qualityGuards names it. The beacons keep reading the REAL location
+   * above this lag, unchanged. The route-change handler is handed the
+   * DISPLAYED location below: its scroll and focus act on the displayed
+   * DOM, and following the real location focused the outgoing page's
+   * <main> a commit before the swap unmounted it (Step 2 fix — the
+   * ApplyLayout boundary failures; see RouteChangeHandler).
+   */
+  const location = useLocation();
+  const [displayLocation, setDisplayLocation] = useState(location);
+  const firstRender = useRef(true);
+
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      setDisplayLocation(location);
+      return;
+    }
+    const reduced =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (typeof document.startViewTransition === 'function' && !reduced) {
+      document.startViewTransition(() => {
+        flushSync(() => setDisplayLocation(location));
+      });
+    } else {
+      setDisplayLocation(location);
+    }
+  }, [location]);
+
   return (
     <>
       {/*
@@ -120,7 +202,7 @@ export function AppRoutes() {
         focus fell to <body>. A single instance keeps its first-render guard
         across layout switches, so every navigation is handled the same way.
       */}
-      <RouteChangeHandler />
+      <RouteChangeHandler location={displayLocation} />
       {/*
         D3 — the measurement beacon, mounted beside the route-change handler
         for the same reason: one instance above both layouts, so every
@@ -129,26 +211,30 @@ export function AppRoutes() {
         feature's own module comments.
       */}
       <AnalyticsBeacon />
-      <Routes>
+      {/* Phase 4 Step 0.3 — the Web-Vitals reporter, mounted with the
+          beacon for the same reason: one instance above both layouts. */}
+      <VitalsReporter />
+      <Routes location={displayLocation}>
       <Route element={<PublicLayout />}>
-        <Route path={ROUTES.HOME} element={<HomePage />} />
-        <Route path={ROUTES.ABOUT} element={<AboutPage />} />
+        <Route path={ROUTES.HOME} element={lazyPage(HomePage)} />
+        <Route path={ROUTES.ABOUT} element={lazyPage(AboutPage)} />
         <Route path={ROUTES.SERVICES} element={lazyPage(ServicesPage)} />
         <Route path={ROUTES.SERVICE_DETAIL} element={lazyPage(ServiceDetailPage)} />
         <Route path={ROUTES.PRODUCTS} element={lazyPage(ProductsPage)} />
         <Route path={ROUTES.PRODUCT_DETAIL} element={lazyPage(ProductDetailPage)} />
         <Route path={ROUTES.HOW_WE_BUILD} element={lazyPage(HowWeBuildPage)} />
         <Route path={ROUTES.DISCLOSURE} element={lazyPage(DisclosurePage)} />
-        <Route path={ROUTES.CAREERS} element={<CareersPage />} />
-        <Route path={ROUTES.JOB_DETAIL} element={<JobDetailPage />} />
-        <Route path={ROUTES.PRIVACY} element={<PrivacyPage />} />
-        <Route path={ROUTES.LEGAL} element={<LegalPage />} />
-        <Route path={ROUTES.CONTACT} element={<ContactPage />} />
-        <Route path={ROUTES.NOT_FOUND} element={<NotFoundPage />} />
+        <Route path={ROUTES.UNDER_ATTACK} element={lazyPage(IncidentPage)} />
+        <Route path={ROUTES.CAREERS} element={lazyPage(CareersPage)} />
+        <Route path={ROUTES.JOB_DETAIL} element={lazyPage(JobDetailPage, { holdFooter: true })} />
+        <Route path={ROUTES.PRIVACY} element={lazyPage(PrivacyPage)} />
+        <Route path={ROUTES.LEGAL} element={lazyPage(LegalPage)} />
+        <Route path={ROUTES.CONTACT} element={lazyPage(ContactPage)} />
+        <Route path={ROUTES.NOT_FOUND} element={lazyPage(NotFoundPage)} />
       </Route>
 
       <Route element={<ApplyLayout />}>
-        <Route path={ROUTES.APPLY} element={<ApplyPage />} />
+        <Route path={ROUTES.APPLY} element={lazyPage(ApplyPage, { holdFooter: true })} />
       </Route>
 
       <Route

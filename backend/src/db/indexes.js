@@ -66,6 +66,25 @@ export const REQUIRED_INDEXES = [
     options: { unique: true },
     reason: 'Doc 10 section 97 — one stored resume object belongs to one Application.',
   },
+  // Phase 4 Step 3 — website enquiries (modules/enquiries).
+  {
+    collection: 'enquiries',
+    name: 'enquiry_idempotency_keyHash_unique',
+    key: { 'idempotency.keyHash': 1 },
+    options: { unique: true },
+    reason:
+      'Phase 4 Step 3 — the database-level final protection against two ' +
+      'concurrent requests creating duplicate Enquiries from one submission.',
+  },
+  {
+    collection: 'enquiries',
+    name: 'enquiry_retention_retainUntil',
+    key: { 'retention.retainUntil': 1 },
+    options: {},
+    reason:
+      'Phase 4 Step 3 (owner decision D7) — supports the one-year retention ' +
+      'purge scan: records whose retainUntil has passed, oldest first.',
+  },
   // B7 — recipient suppression (RECIPIENT_SUPPRESSION_DESIGN.md rev 8 §3.1; OD-2026-11-04-02).
   {
     collection: 'recipient_suppressions',

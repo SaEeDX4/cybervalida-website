@@ -3,8 +3,8 @@
   inline-size: 100%;
   block-size: var(--input-height);
   padding-inline: var(--space-4);
-  background-color: var(--color-surface);
-  border: var(--border-hairline) solid var(--color-control-border);
+  background-color: var(--cmp-input-bg);
+  border: var(--border-hairline) solid var(--cmp-input-border);
   border-radius: var(--radius-sm);
   color: var(--color-text-primary);
   font-size: var(--text-body);
@@ -15,7 +15,7 @@
 
 .input::placeholder { color: var(--color-text-muted); }
 
-.input:hover:not(:disabled) { border-color: var(--color-control-border-hover); }
+.input:hover:not(:disabled) { border-color: var(--cmp-input-border-hover); }
 
 .input:focus { border-color: var(--color-accent); background-color: var(--color-surface-raised); }
 
@@ -35,4 +35,33 @@
   padding-block: var(--space-3);
   line-height: var(--leading-body);
   resize: vertical;
+}
+
+/* A-12 CSS half (Phase 4 Step 1) — forced colours. Author colours are
+   stripped in this mode, so the control boundary is restated in system
+   colours (ButtonBorder on Canvas) and the invalid state keeps a
+   non-colour carrier (the Field icon + text do that job; the border here
+   stays distinguishable by the system highlight). The select keeps its
+   NATIVE appearance — the browser's own chevron, rendered in system
+   colours, is the affordance; nothing in this sheet may suppress it. */
+@media (forced-colors: active) {
+  .input {
+    background-color: Canvas;
+    color: CanvasText;
+    border-color: ButtonBorder;
+  }
+
+  .input:focus {
+    border-color: Highlight;
+  }
+
+  select.input {
+    appearance: auto;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .input {
+    border-color: var(--color-control-border-hover);
+  }
 }

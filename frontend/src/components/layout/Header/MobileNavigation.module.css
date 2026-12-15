@@ -46,6 +46,28 @@
   overflow-y: auto;
   /* The panel spans the header exactly; it must never widen the page. */
   overflow-x: clip;
+  /* P7 (mobile half): the panel enters — slide at --dur-panel.
+     Enter only: the unmount-on-close discipline (A-09) is untouched, so
+     there is no exit state to animate. Slide only, no fade (C5 fix
+     round, 2026-12-14): a fade would render every link in the panel
+     below WCAG AA contrast for the animation's 320 ms — the served
+     stack's axe observation (C5-06, mobile-menu-open) measured exactly
+     that. The panel's text is at its end-state contrast at every
+     instant; the slide is the motion. */
+  animation: panel-enter var(--dur-panel) var(--ease-out);
+}
+
+@keyframes panel-enter {
+  from {
+    transform: translateY(-8px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel { animation: none; }
 }
 
 .panelNav { inline-size: 100%; }
@@ -65,7 +87,8 @@
   color: var(--color-text-secondary);
   text-decoration: none;
   border-radius: var(--radius-xs);
-  transition: color var(--duration-standard) var(--ease-standard);
+  /* v2 motion tokens (Phase 2 §8) — MO-STEP2-02, as on the desktop nav. */
+  transition: color var(--dur-micro) var(--ease-out);
 }
 
 .panelLink:hover { color: var(--color-text-primary); }

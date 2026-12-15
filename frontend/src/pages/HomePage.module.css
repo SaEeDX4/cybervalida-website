@@ -1,316 +1,395 @@
 /*
- * Home — 05_UX_UI_SPECIFICATION.md sections 36-58.
- * Every value comes from the A2 token system; no new colour, radius, shadow
- * or type family is introduced.
+ * Home — Phase 4 Step 2, Direction B ("The Standard, Composed").
+ * Every value comes from the v2 token system; no new colour, radius,
+ * shadow or type family is introduced. Band surfaces and rhythm follow
+ * §7.9 (standard/proof bands on bg-secondary via the Section surface
+ * prop; rhythm via its spacing prop).
  */
 
 /* ---------------------------------------------------------------- HERO -- */
 .hero {
-  position: relative;
-  /* Doc 05 section 37: roughly 75-90vh of impression without pushing the CTA
-     below the fold. min() keeps short laptop viewports usable. */
-  min-block-size: min(86vh, 52rem);
-  display: flex;
-  align-items: center;
-  padding-block: var(--space-11) var(--space-12);
-  overflow: hidden;
+  padding-block: var(--section-space-lg) var(--section-space-md);
 }
 
-/*
- * A single wide, very low-opacity accent wash anchored behind the visual
- * column. Doc 03 section 14 allows localised luminosity; this is one gradient,
- * not a glow on every element.
- */
-.hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    60% 55% at 78% 38%,
-    var(--color-glow-accent-soft),
-    transparent 70%
-  );
-  pointer-events: none;
+/* D-3's page half: at short heights the hero's own padding tightens
+   with the template's internal tightening, so the primary CTA holds
+   the first viewport (the 800×600 legacy band included). */
+@media (max-height: 740px) {
+  .hero { padding-block-start: var(--section-space-md); }
 }
 
-.heroGrid {
-  position: relative;
-  display: grid;
-  gap: var(--space-10);
-  grid-template-columns: 1fr;
-  align-items: center;
+@media (max-height: 640px) {
+  .hero { padding-block-start: var(--section-space-sm); }
 }
 
-/* Doc 05 section 37: text columns 1-7, Security Field columns 8-12. */
-@media (min-width: 1000px) {
-  .heroGrid {
-    grid-template-columns: repeat(12, 1fr);
-    gap: var(--space-9);
-  }
-  .heroText { grid-column: 1 / span 7; }
-  .heroVisual { grid-column: 8 / span 5; }
+.factsWrap {
+  padding-block-end: var(--space-4);
 }
 
-/* Tablet moves toward 5/3 with a tighter gap (Doc 05 section 38). */
-@media (min-width: 768px) and (max-width: 999.98px) {
-  .heroGrid { grid-template-columns: 5fr 3fr; gap: var(--space-8); }
+/* ------------------------------------------------------------ BAND HEADS -- */
+.bandLabel {
+  color: var(--color-text-muted);
+  margin-block-end: var(--space-3);
 }
 
-.heroText {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-6);
+.bandHeading {
+  margin-block-end: var(--space-7);
 }
 
-/* The canonical H1 is two lines; each renders as its own block so the break is
-   intentional rather than a wrapping accident. */
-.heroHeading { display: flex; flex-direction: column; }
-.heroLine { display: block; }
-
-/* The second line carries the accent, so the headline has a focal point
-   without colouring the whole thing. */
-.heroLineAccent {
-  color: var(--color-silver);
-}
-
-.heroBody { color: var(--color-text-secondary); }
-
-.ctaGroup {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4);
-  margin-block-start: var(--space-2);
-}
-
-/*
- * Mobile recomposition (Doc 05 section 39): eyebrow, H1, copy, CTAs, then a
- * simplified visual. The visual is ordered last and capped so it never pushes
- * the CTAs off screen.
- */
-.heroVisual {
-  inline-size: 100%;
-  max-inline-size: 22rem;
-  margin-inline: auto;
-  order: 2;
-}
-
-@media (min-width: 768px) {
-  .heroVisual { max-inline-size: none; order: 0; }
-}
-
-/* --------------------------------------------------------- POSITIONING -- */
-/* Doc 05 section 44: roughly 7/5, statement left, explanation right. */
-.positioningGrid {
-  display: grid;
-  gap: var(--space-7);
-  grid-template-columns: 1fr;
-}
-
-@media (min-width: 900px) {
-  .positioningGrid {
-    grid-template-columns: 7fr 5fr;
-    gap: var(--space-11);
-    align-items: start;
-  }
+.bandIntro {
+  margin-block-end: var(--space-8);
 }
 
 .positioningHeading {
-  color: var(--color-text-primary);
-  margin-block-start: var(--space-5);
+  margin-block-end: var(--space-5);
+  max-inline-size: 22ch;
 }
 
 .positioningBody {
   color: var(--color-text-secondary);
-  /* A hairline rule ties the explanation to the statement without a card. */
-  padding-inline-start: var(--space-6);
-  border-inline-start: var(--border-hairline) solid var(--color-border-subtle);
 }
 
-@media (max-width: 899.98px) {
-  .positioningBody { padding-inline-start: 0; border-inline-start: none; }
-}
-
-/* -------------------------------------------------------- CAPABILITIES -- */
-/*
- * Doc 05 section 47: avoid a generic 3x2 card grid. One dominant statement
- * plus an indexed technical list. The list was informational only under
- * Doc 05 section 48 while /services did not exist; Proposal 1 built it, so
- * the entries are now links — still with no hover lift and no card
- * affordance, so the list reads exactly as it did.
- */
-.capabilityGrid {
-  display: grid;
-  gap: var(--space-9);
-  grid-template-columns: 1fr;
-}
-
-@media (min-width: 1000px) {
-  .capabilityGrid {
-    grid-template-columns: 5fr 7fr;
-    gap: var(--space-11);
-    align-items: start;
-  }
-  /* The statement stays in view while the list scrolls past it. */
-  .capabilityLead { position: sticky; inset-block-start: 8rem; }
-}
-
-.capabilityLead { display: flex; flex-direction: column; gap: var(--space-5); }
-.capabilityIntro { color: var(--color-text-secondary); }
-
-.capabilityList {
+/* -------------------------------------------------------------- SERVICES -- */
+/* The prototype's index rows: whole-row links, hairline-separated,
+   the arrow riding the title line (H-3, accepted as recorded). */
+.svcList {
   list-style: none;
-  display: flex;
-  flex-direction: column;
+}
+
+.svcItem {
   border-block-start: var(--border-hairline) solid var(--color-border-subtle);
 }
 
-.capabilityItem {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: var(--space-4) var(--space-5);
-  padding-block: var(--space-6);
+.svcItem:last-child {
   border-block-end: var(--border-hairline) solid var(--color-border-subtle);
 }
 
-@media (min-width: 600px) {
-  .capabilityItem { grid-template-columns: 3rem 1fr; gap: var(--space-6); }
-}
-
-.capabilityIndex {
-  color: var(--color-accent);
-  font-variant-numeric: tabular-nums;
-  padding-block-start: 0.25em;
-}
-
-.capabilityTitle {
-  color: var(--color-text-primary);
-  margin-block-end: var(--space-2);
-}
-
-/* The title link keeps the heading's own colour; the accent and underline
-   arrive on hover/focus, as on the Services index. */
-.capabilityLink {
-  color: inherit;
+.svcRow {
+  display: grid;
+  /* minmax(0, 1fr): a bare 1fr track floors at the title's min-content,
+     which at 200% text is the unbreakable word "Infrastructure" at
+     headline size — the row then needs ≈399 px inside a 310 px column
+     and widens the whole page (C5-12, Home at 390 px / 200% text). The
+     floored track lets the title wrap instead; at ordinary sizes the
+     track behaves exactly as 1fr did. */
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  gap: var(--space-4);
+  align-items: start;
+  padding-block: var(--space-5);
   text-decoration: none;
+  transition: background-color var(--dur-micro) var(--ease-out);
 }
 
-.capabilityLink:hover {
+.svcRow:hover {
+  background-color: var(--color-surface);
+}
+
+.svcIndex {
   color: var(--color-accent);
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
+  padding-block-start: var(--space-1);
 }
 
-.capabilityBody { color: var(--color-text-secondary); }
+.svcTitle {
+  color: var(--color-text-primary);
+}
 
-.capabilityCta { display: inline-block; margin-block-start: var(--space-3); }
+.svcBody {
+  color: var(--color-text-secondary);
+  margin-block-start: var(--space-1);
+  max-inline-size: 62ch;
+}
 
-/* ---------------------------------------------------------- PHILOSOPHY -- */
-/* Doc 05 section 51: 5-column narrative, 7-column principle structure. */
-.philosophyGrid {
+/* H-3: the arrow sits on the title line, not centred on the row.
+   Its size is the --text-body-lg token, not a literal (CR-F-012). */
+.svcArrow {
+  color: var(--color-accent);
+  font-size: var(--text-body-lg);
+  line-height: 1.35;
+  transition: transform var(--dur-micro) var(--ease-out);
+}
+
+.svcRow:hover .svcArrow {
+  transform: translateX(4px);
+}
+
+.viewAll {
+  margin-block-start: var(--space-7);
+}
+
+/* ------------------------------------------------------ STANDARD BAND -- */
+.countsCaption {
+  color: var(--color-text-muted);
+  text-align: end;
+  margin-block-start: var(--space-3);
+}
+
+/* --------------------------------------------------- WORKED EXAMPLE -- */
+/* HB-4: stacked, the head runs over the timeline (the state the visual
+   pass judged at ≤900). At the wide breakpoint the band takes the
+   page's two-column grammar — head left, timeline right — so no
+   full-height dead field stands beside the artefact. */
+.workedGrid {
   display: grid;
-  gap: var(--space-9);
   grid-template-columns: 1fr;
+  gap: var(--space-8);
 }
 
-@media (min-width: 1000px) {
-  .philosophyGrid {
+@media (min-width: 1240px) {
+  .workedGrid {
     grid-template-columns: 5fr 7fr;
-    gap: var(--space-11);
-    align-items: start;
+    gap: var(--space-10);
+  }
+  /* In the side-head composition the intro's bottom margin is the
+     grid's business, not the paragraph's. */
+  .workedGrid .bandIntro {
+    margin-block-end: 0;
   }
 }
 
-.philosophyNarrative { display: flex; flex-direction: column; gap: var(--space-5); }
-.philosophyBody { color: var(--color-text-secondary); }
-
-.philosophyList {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-7);
-}
-
-.philosophyItem {
-  padding-inline-start: var(--space-6);
-  border-inline-start: 2px solid var(--color-accent-deep);
-}
-
-.philosophyTitle { color: var(--color-text-primary); margin-block-end: var(--space-2); }
-.philosophyItemBody { color: var(--color-text-secondary); max-inline-size: 56ch; }
-
-/* --------------------------------------------------- OPERATING PRINCIPLES */
-/* Doc 05 section 52: concise, not a values wall. */
-.operatingGrid {
-  /* C5: like every other structured list here, no default markers (they hung
-     outside the column, into the page gutter at 360 CSS px). */
-  list-style: none;
-  display: grid;
-  gap: var(--space-7);
-  grid-template-columns: 1fr;
-  margin-block-start: var(--space-9);
-}
-
-@media (min-width: 600px) { .operatingGrid { grid-template-columns: repeat(2, 1fr); } }
-@media (min-width: 1000px) {
-  .operatingGrid { grid-template-columns: repeat(4, 1fr); gap: var(--space-6); }
-}
-
-.operatingItem {
-  padding-block-start: var(--space-5);
-  border-block-start: var(--border-hairline) solid var(--color-border-medium);
-}
-
-.operatingTitle { color: var(--color-text-primary); margin-block-end: var(--space-3); }
-.operatingBody { color: var(--color-text-secondary); }
-
-/* ------------------------------------------------------------- CAREERS -- */
-.careersGrid {
-  display: grid;
-  gap: var(--space-7);
-  grid-template-columns: 1fr;
-}
-
-@media (min-width: 900px) {
-  .careersGrid {
-    grid-template-columns: 6fr 5fr;
-    gap: var(--space-11);
-    align-items: end;
-  }
-}
-
-.careersHeading { margin-block: var(--space-5); }
-.careersBody { color: var(--color-text-secondary); }
-.careersAction { display: flex; }
-
-@media (min-width: 900px) { .careersAction { justify-content: flex-end; } }
-
-/* ----------------------------------------------------------- FINAL CTA -- */
-.final {
+/* -------------------------------------------------------------- PRODUCTS -- */
+/* P5 Card Assurance (§8.3): hover / focus-within lifts the card 4px
+   with the elevation step; on coarse pointers and under reduced motion
+   the assurance is the border-colour change only.
+   The elevation itself is an opacity-faded PRE-RENDERED shadow layer
+   (MO-STEP2-03): the .productLift wrapper carries a ::after whose
+   box-shadow is fully formed at all times and only its OPACITY
+   transitions — the paint law admits shadow colour/opacity, never an
+   animated blur radius. The layer sits behind the card (z-index -1 on
+   a wrapper that creates its own stacking context) and lifts with it,
+   so the shadow tracks the card exactly. */
+.productLift {
   position: relative;
-  text-align: start;
-  overflow: hidden;
+  z-index: 0;
+  transition: transform var(--dur-micro) var(--ease-out);
 }
 
-.final::before {
+.productLift::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(
-    70% 120% at 50% 110%,
-    var(--color-glow-accent-soft),
-    transparent 70%
-  );
+  z-index: -1;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  opacity: 0;
   pointer-events: none;
+  transition: opacity var(--dur-micro) var(--ease-out);
 }
 
-.finalInner {
-  position: relative;
+.productLift:hover,
+.productLift:focus-within {
+  transform: translateY(-4px);
+}
+
+.productLift:hover::after,
+.productLift:focus-within::after {
+  opacity: 1;
+}
+
+.productCard {
+  display: grid;
+  grid-template-columns: 1fr;
+  background-color: var(--color-surface-raised);
+  border: var(--border-hairline) solid var(--color-border-medium);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: border-color var(--dur-micro) var(--ease-out);
+}
+
+.productCard:hover,
+.productCard:focus-within {
+  border-color: var(--color-border-strong);
+}
+
+@media (min-width: 900px) {
+  .productCard { grid-template-columns: 1.1fr 0.9fr; }
+
+  /* HB-3: inside the card, the media figure is inset on the card's own
+     spacing, so its caption clears the card's borders on every side —
+     the caption no longer sits in the seam between the inner frame's
+     border and the card's, flush against the card's left border. Below
+     900 the stacked treatment was judged clean and stands. */
+  .productCard > figure {
+    padding: var(--space-5) 0 var(--space-5) var(--space-5);
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .productLift:hover,
+  .productLift:focus-within {
+    transform: none;
+  }
+  .productLift:hover::after,
+  .productLift:focus-within::after {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .productLift {
+    transition: none;
+  }
+  .productLift::after {
+    transition: none;
+  }
+  .productLift:hover,
+  .productLift:focus-within {
+    transform: none;
+  }
+  .productLift:hover::after,
+  .productLift:focus-within::after {
+    opacity: 0;
+  }
+  .productCard {
+    transition: border-color var(--dur-micro) var(--ease-out);
+  }
+  .svcRow,
+  .svcArrow {
+    transition: none;
+  }
+  .svcRow:hover .svcArrow {
+    transform: none;
+  }
+}
+
+.productBody {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-5);
-  max-inline-size: 48rem;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-7);
 }
 
-.finalBody { color: var(--color-text-secondary); }
+.productCategory {
+  color: var(--color-text-muted);
+}
+
+.productLead {
+  color: var(--color-text-secondary);
+}
+
+/* ------------------------------------------------------------ PHILOSOPHY -- */
+.philosophyGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-8);
+}
+
+@media (min-width: 900px) {
+  .philosophyGrid { grid-template-columns: 1fr 1fr; gap: var(--space-10); }
+}
+
+.philosophyBody {
+  color: var(--color-text-secondary);
+  margin-block-start: var(--space-4);
+}
+
+.principleList {
+  list-style: none;
+}
+
+.principleItem {
+  padding-block: var(--space-4);
+  border-block-start: var(--border-hairline) solid var(--color-border-subtle);
+}
+
+.principleItem:first-child {
+  border-block-start: none;
+  padding-block-start: 0;
+}
+
+.principleBody {
+  color: var(--color-text-secondary);
+  margin-block-start: var(--space-1);
+}
+
+.operatingBlock {
+  margin-block-start: var(--space-9);
+  border-block-start: var(--border-hairline) solid var(--color-border-subtle);
+  padding-block-start: var(--space-7);
+}
+
+.operatingHeading {
+  margin-block-end: var(--space-6);
+}
+
+.operatingGrid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-6);
+}
+
+@media (min-width: 600px) {
+  .operatingGrid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (min-width: 900px) {
+  .operatingGrid { grid-template-columns: repeat(4, 1fr); }
+}
+
+.operatingTitle {
+  color: var(--color-silver);
+}
+
+.operatingBody {
+  color: var(--color-text-secondary);
+  margin-block-start: var(--space-2);
+}
+
+/* --------------------------------------------------------------- CAREERS -- */
+.careersGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-6);
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .careersGrid { grid-template-columns: 1fr auto; gap: var(--space-10); }
+}
+
+.careersBody {
+  color: var(--color-text-secondary);
+}
+
+.careersAction {
+  justify-self: start;
+}
+
+@media (min-width: 900px) {
+  .careersAction { justify-self: end; }
+}
+
+/* ------------------------------------------------------------- EMERGENCY -- */
+/* Step 6 (GA-1 §6.2): the door beside its sentence — the careers
+   band's grid grammar, the door's own calm treatment (§7.3). */
+.emergencyGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-6);
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .emergencyGrid { grid-template-columns: auto 1fr; gap: var(--space-10); }
+}
+
+.emergencyBody {
+  color: var(--color-text-secondary);
+}
+
+/* --------------------------------------------------------------- CLOSING -- */
+/* §7.9: centred title-2 + one line + CTA-Primary. */
+.closingInner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-5);
+}
+
+.closingLine {
+  color: var(--color-text-secondary);
+  max-inline-size: 56ch;
+}

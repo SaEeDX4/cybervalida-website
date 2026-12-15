@@ -1,0 +1,32 @@
+/* M-Facts (Phase 2 §7.6.2): a surface band with border-medium top and
+   bottom; facts separated by hairlines. No motion. */
+.strip {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
+  padding-block: var(--space-6);
+  background-color: var(--color-surface);
+  border-block: var(--border-hairline) solid var(--color-border-medium);
+}
+
+@media (min-width: 600px) {
+  .strip { grid-template-columns: 1fr 1fr; }
+}
+
+@media (min-width: 900px) {
+  .strip { grid-template-columns: repeat(4, 1fr); }
+}
+
+.fact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.label {
+  color: var(--color-text-muted);
+}
+
+.value {
+  color: var(--color-text-primary);
+}

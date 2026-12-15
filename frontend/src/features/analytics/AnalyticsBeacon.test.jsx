@@ -20,7 +20,7 @@ let fetchMock;
 function ContactStub() {
   return (
     <p>
-      <a href="mailto:info@cybervalida.com">Email Valida</a>
+      <a href="mailto:enquiries@cybervalida.com">Email Valida</a>
       <a href="mailto:careers@cybervalida.com">Email recruitment</a>
       <a href="https://eagergo.com">
         <span>Visit the product</span>

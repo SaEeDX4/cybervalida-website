@@ -5,6 +5,50 @@
 .heading { overflow-wrap: anywhere; }
 .intro { color: var(--color-text-secondary); }
 
+/*
+ * P-10 progress cue (Phase 4 Step 8): the form's sections in order, each
+ * with a numbered mark that becomes a check when the section is
+ * complete. State swaps are instant — no transition (§8.4).
+ */
+.progress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-7);
+  list-style: none;
+  margin-block-start: var(--space-7);
+  padding-block-start: var(--space-6);
+  border-block-start: var(--border-hairline) solid var(--color-border-subtle);
+  max-inline-size: 52rem;
+}
+
+.progressItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+.progressDone { color: var(--color-text-primary); }
+
+.progressMark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border-radius: var(--radius-pill);
+  border: var(--border-hairline) solid var(--color-border-medium);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-muted);
+  flex: none;
+}
+
+.progressDone .progressMark {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
 .context { margin-block: var(--space-8); max-inline-size: 52rem; }
 .contextLabel { color: var(--color-text-muted); }
 .contextValue { color: var(--color-text-primary); margin-block-start: var(--space-2); overflow-wrap: anywhere; }

@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import Container from '../components/layout/Container/Container.jsx';
-import Section, { SectionEyebrow } from '../components/layout/Section/Section.jsx';
+import Section from '../components/layout/Section/Section.jsx';
 import Button from '../components/ui/Button/Button.jsx';
 import TextLink from '../components/ui/TextLink/TextLink.jsx';
 import Surface from '../components/ui/Surface/Surface.jsx';
 import Field from '../components/ui/Field/Field.jsx';
 import TextInput from '../components/ui/TextInput/TextInput.jsx';
+import Icon from '../components/ui/Icon/Icon.jsx';
 import TextArea from '../components/ui/TextArea/TextArea.jsx';
 import Alert from '../components/ui/Alert/Alert.jsx';
 import StatusMessage from '../components/ui/StatusMessage/StatusMessage.jsx';
@@ -56,6 +57,40 @@ import styles from './ApplyPage.module.css';
  */
 /** The submission outcomes that replace the form, after which focus would otherwise fall to <body>. */
 const OUTCOMES_REPLACING_FORM = [SUBMIT_STATUS.SUCCESS, SUBMIT_STATUS.JOB_UNAVAILABLE, SUBMIT_STATUS.JOB_CLOSED];
+
+/**
+ * P-10 progress cue (Phase 1 Persona D fix; Phase 2 §7.7/§8.3; Phase 4
+ * Step 8). It names the form's own sections and marks each complete when
+ * its required data is present and error-free. It is a presentational
+ * mirror of the form's state — it holds nothing, stores nothing and
+ * changes no behaviour; swaps are instant (§8.4's P10 end-state).
+ */
+function ApplyProgress({ sections }) {
+  const done = sections.filter((section) => section.complete).length;
+  return (
+    <ol
+      className={styles.progress}
+      aria-label={APPLY.progress.summary(done, sections.length)}
+    >
+      {sections.map((section, index) => (
+        <li
+          key={section.id}
+          className={section.complete ? `${styles.progressItem} ${styles.progressDone}` : styles.progressItem}
+        >
+          <span className={styles.progressMark} aria-hidden="true">
+            {section.complete ? <Icon name="check" size="sm" /> : index + 1}
+          </span>
+          <span className="t-body-sm">
+            {section.label}
+            {section.complete ? (
+              <span className="visually-hidden"> ({APPLY.progress.complete})</span>
+            ) : null}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
 
 /**
  * Route wrapper.
@@ -139,6 +174,39 @@ function ApplyFlow({ jobSlug }) {
   useEffect(() => {
     if (summaryVisible) summaryRef.current?.focus();
   }, [summaryVisible]);
+
+  /*
+   * P-10 unsaved-data warning (Phase 4 Step 8), inside the privacy design
+   * that motivated its absence: the form's data lives in memory only, so
+   * leaving loses it — the warning exists to say so before that happens.
+   * It stores nothing and transmits nothing: while the form is dirty and
+   * still on screen, a beforeunload listener arms the browser's own
+   * leave prompt for closes, refreshes and external navigation; the
+   * page's own Back to Role link asks the same question directly. Once
+   * an outcome replaces the form there is nothing left to lose.
+   */
+  const formDirty =
+    values.fullName !== '' ||
+    values.email !== '' ||
+    values.phone !== '' ||
+    values.message !== '' ||
+    Object.values(values.screeningAnswers).some(
+      (answer) => (answer ?? '').toString().trim() !== '',
+    ) ||
+    resumeFile !== null;
+  const warnOnLeave =
+    formDirty &&
+    jobStatus === RESOURCE_STATUS.SUCCESS &&
+    !OUTCOMES_REPLACING_FORM.includes(submission.status);
+
+  useEffect(() => {
+    if (!warnOnLeave) return undefined;
+    const handler = (event) => {
+      event.preventDefault();
+    };
+    window.addEventListener('beforeunload', handler);
+    return () => window.removeEventListener('beforeunload', handler);
+  }, [warnOnLeave]);
 
   /*
    * C3 (D-C3-01, D-C3-02): changing a field replaces every earlier answer
@@ -248,7 +316,7 @@ function ApplyFlow({ jobSlug }) {
         <Section spacing="lg">
           <Container width="standard">
             <div className={styles.stateBlock} data-testid="apply-unavailable">
-              <h1 {...FOCUS_LANDING} className="t-h2">{APPLY.unavailable.heading}</h1>
+              <h1 {...FOCUS_LANDING} className="t-title2">{APPLY.unavailable.heading}</h1>
               <p className="t-body-lg">{APPLY.unavailable.body}</p>
               <Button as={Link} href={withRegion(ROUTES.CAREERS)} variant="primary" size="large">
                 {APPLY.unavailable.cta}
@@ -269,7 +337,7 @@ function ApplyFlow({ jobSlug }) {
         <Section spacing="lg">
           <Container width="standard">
             <div className={styles.stateBlock} data-testid="apply-job-error">
-              <h1 {...FOCUS_LANDING} className="t-h2">{JOB_DETAIL.error.heading}</h1>
+              <h1 {...FOCUS_LANDING} className="t-title2">{JOB_DETAIL.error.heading}</h1>
               <p className="t-body-lg">{JOB_DETAIL.error.body}</p>
               <div className={styles.actions}>
                 <Button variant="primary" size="large" onClick={retryJob}>
@@ -294,8 +362,8 @@ function ApplyFlow({ jobSlug }) {
         <Section spacing="lg">
           <Container width="standard">
             <div className={styles.stateBlock} data-testid="apply-success">
-              <SectionEyebrow>{APPLY.success.eyebrow}</SectionEyebrow>
-              <h1 {...FOCUS_LANDING} className="t-h1">{APPLY.success.heading}</h1>
+              <p className="t-label">{APPLY.success.eyebrow}</p>
+              <h1 {...FOCUS_LANDING} className="t-title2">{APPLY.success.heading}</h1>
               {/* Announced politely rather than by stealing focus. */}
               <StatusMessage>{successBody(job.title)}</StatusMessage>
               <p className={`t-body-lg ${styles.successBody}`}>{APPLY.success.bodySuffix}</p>
@@ -327,7 +395,7 @@ function ApplyFlow({ jobSlug }) {
         <Section spacing="lg">
           <Container width="standard">
             <div className={styles.stateBlock} data-testid="apply-unavailable">
-              <h1 {...FOCUS_LANDING} className="t-h2">{APPLY.unavailable.heading}</h1>
+              <h1 {...FOCUS_LANDING} className="t-title2">{APPLY.unavailable.heading}</h1>
               <p className="t-body-lg">{APPLY.unavailable.body}</p>
               <Button as={Link} href={withRegion(ROUTES.CAREERS)} variant="primary" size="large">
                 {APPLY.unavailable.cta}
@@ -347,7 +415,7 @@ function ApplyFlow({ jobSlug }) {
         <Section spacing="lg">
           <Container width="standard">
             <div className={styles.stateBlock} data-testid="apply-closed-during">
-              <h1 {...FOCUS_LANDING} className="t-h2">{APPLY.closedDuringApplication.heading}</h1>
+              <h1 {...FOCUS_LANDING} className="t-title2">{APPLY.closedDuringApplication.heading}</h1>
               <p className="t-body-lg">{APPLY.closedDuringApplication.body}</p>
               <Button as={Link} href={withRegion(ROUTES.CAREERS)} variant="primary" size="large">
                 {APPLY.closedDuringApplication.cta}
@@ -367,7 +435,7 @@ function ApplyFlow({ jobSlug }) {
         <Section spacing="lg">
           <Container width="standard">
             <div className={styles.stateBlock} data-testid="apply-not-accepting">
-              <h1 {...FOCUS_LANDING} className="t-h2">{APPLY.closedDuringApplication.heading}</h1>
+              <h1 {...FOCUS_LANDING} className="t-title2">{APPLY.closedDuringApplication.heading}</h1>
               <p className="t-body-lg">{APPLY.unavailable.body}</p>
               <Button as={Link} href={withRegion(ROUTES.CAREERS)} variant="primary" size="large">
                 {APPLY.unavailable.cta}
@@ -408,6 +476,64 @@ function ApplyFlow({ jobSlug }) {
     return { id: `apply-${key}`, message };
   });
 
+  /*
+   * P-10 progress cue sections — exactly the groups the form below
+   * renders, in the same order. A section is complete when its required
+   * data is present and carries no error; an optional section completes
+   * when it is filled. The cue derives from state the form already
+   * holds; it adds no field, no validation and no submission behaviour.
+   */
+  const answered = (value) => (value ?? '').toString().trim() !== '';
+  const screeningQuestions = Array.isArray(applicationForm.screeningQuestions)
+    ? applicationForm.screeningQuestions
+    : [];
+  const progressSections = [
+    {
+      id: 'information',
+      label: APPLY.yourInformation.heading,
+      complete:
+        answered(values.fullName) &&
+        answered(values.email) &&
+        (!applicationForm.phone?.enabled ||
+          !applicationForm.phone?.required ||
+          answered(values.phone)) &&
+        !errors.fullName &&
+        !errors.email &&
+        !errors.phone,
+    },
+    {
+      id: 'resume',
+      label: APPLY.resume.heading,
+      complete: Boolean(resumeFile) && !errors.resume && !resumeError,
+    },
+    ...(applicationForm.message?.enabled
+      ? [
+          {
+            id: 'message',
+            label: APPLY.message.heading,
+            complete: answered(values.message) && !errors.message,
+          },
+        ]
+      : []),
+    ...(screeningQuestions.length > 0
+      ? [
+          {
+            id: 'screening',
+            label: APPLY.screening.heading,
+            complete:
+              screeningQuestions
+                .filter((question) => question.required)
+                .every((question) => answered(values.screeningAnswers[question.id])) &&
+              !Object.keys(errors).some((key) => key.startsWith('screening:')) &&
+              (screeningQuestions.some((question) => question.required) ||
+                screeningQuestions.some((question) =>
+                  answered(values.screeningAnswers[question.id]),
+                )),
+          },
+        ]
+      : []),
+  ];
+
   return (
     <>
       {/* An application form has no search value and must not be indexed. */}
@@ -415,16 +541,31 @@ function ApplyFlow({ jobSlug }) {
       <div className={styles.page}>
         <Container width="standard">
           <p className={styles.backRow}>
-            <TextLink as={Link} to={withRegion(jobRoute(job.slug))} variant="quiet" aria-label={backToRoleLabel(job.title)}>
+            <TextLink
+              as={Link}
+              to={withRegion(jobRoute(job.slug))}
+              variant="quiet"
+              aria-label={backToRoleLabel(job.title)}
+              onClick={(event) => {
+                // P-10: the page's own exit asks before discarding input.
+                if (formDirty && !window.confirm(APPLY.unsavedWarning.confirm)) {
+                  event.preventDefault();
+                }
+              }}
+            >
               {APPLY.backLink}
             </TextLink>
           </p>
 
           <div className={styles.header}>
-            <SectionEyebrow>{APPLY.eyebrow}</SectionEyebrow>
-            <h1 {...FOCUS_LANDING} className={`t-h1 ${styles.heading}`}>{applyHeading(job.title)}</h1>
+            <p className="t-label">{APPLY.eyebrow}</p>
+            <h1 {...FOCUS_LANDING} className={`t-title2 ${styles.heading}`}>{applyHeading(job.title)}</h1>
             <p className={`t-body-lg ${styles.intro}`}>{APPLY.intro}</p>
           </div>
+
+          {/* P-10 progress cue (Phase 4 Step 8) — the hero slot the
+              T-Hero-Task spec reserves for it (§7.8). */}
+          <ApplyProgress sections={progressSections} />
 
           {/*
             Job context summary (Doc 04 Apply IA, Doc 05 section 118).
@@ -438,7 +579,7 @@ function ApplyFlow({ jobSlug }) {
           */}
           <Surface className={styles.context}>
             <p className={`t-label ${styles.contextLabel}`}>{APPLY.jobContextLabel}</p>
-            <p className={`t-h4 ${styles.contextValue}`}>{job.title}</p>
+            <p className={`t-headline ${styles.contextValue}`}>{job.title}</p>
             <p className={`t-body-sm ${styles.contextLabel}`}>Valida</p>
             {contextFacts.length > 0 ? (
               <ul className={`t-body-sm ${styles.contextFacts}`} data-testid="apply-context-facts">
@@ -475,7 +616,7 @@ function ApplyFlow({ jobSlug }) {
 
           <form className={styles.form} onSubmit={handleSubmit} noValidate>
             <fieldset className={`${styles.group} ${styles.fieldset}`}>
-              <legend className={`t-h3 ${styles.groupHeading}`}>{APPLY.yourInformation.heading}</legend>
+              <legend className={`t-title3 ${styles.groupHeading}`}>{APPLY.yourInformation.heading}</legend>
               <p className={`t-body ${styles.groupIntro}`}>{APPLY.yourInformation.body}</p>
 
               <div className={styles.fields}>
@@ -541,7 +682,7 @@ function ApplyFlow({ jobSlug }) {
             </fieldset>
 
             <fieldset className={`${styles.group} ${styles.fieldset}`}>
-              <legend className={`t-h3 ${styles.groupHeading}`}>{APPLY.resume.heading}</legend>
+              <legend className={`t-title3 ${styles.groupHeading}`}>{APPLY.resume.heading}</legend>
               <p className={`t-body ${styles.groupIntro}`}>{APPLY.resume.intro}</p>
               {/*
                 FINDING 8 — the error is rendered by ResumeField itself, which
@@ -565,7 +706,7 @@ function ApplyFlow({ jobSlug }) {
 
             {applicationForm.message?.enabled ? (
               <fieldset className={`${styles.group} ${styles.fieldset}`}>
-                <legend className={`t-h3 ${styles.groupHeading}`}>{APPLY.message.heading}</legend>
+                <legend className={`t-title3 ${styles.groupHeading}`}>{APPLY.message.heading}</legend>
                 <Field
                   id="apply-message"
                   label={APPLY.message.label}
@@ -589,7 +730,7 @@ function ApplyFlow({ jobSlug }) {
 
             {Array.isArray(applicationForm.screeningQuestions) && applicationForm.screeningQuestions.length > 0 ? (
               <fieldset className={`${styles.group} ${styles.fieldset}`}>
-                <legend className={`t-h3 ${styles.groupHeading}`}>{APPLY.screening.heading}</legend>
+                <legend className={`t-title3 ${styles.groupHeading}`}>{APPLY.screening.heading}</legend>
                 <p className={`t-body ${styles.groupIntro}`}>{APPLY.screening.intro}</p>
                 <div className={styles.fields}>
                   <ScreeningQuestions

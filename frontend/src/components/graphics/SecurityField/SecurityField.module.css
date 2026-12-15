@@ -90,6 +90,6 @@
 /* 768px is a structural breakpoint from Doc 03 section 80. It cannot be a
    custom property: CSS does not resolve var() inside a media query condition.
    This is a platform limitation, not an untokenised design value. */
-@media (min-width: 768px) {
+@media (min-width: 900px) {
   .detailOnly { display: inline; }
 }

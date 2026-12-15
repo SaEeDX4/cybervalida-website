@@ -35,5 +35,29 @@
 .select:hover { border-color: var(--color-control-border-hover); }
 .select:focus { border-color: var(--color-accent); }
 
+/*
+ * A-21 (Phase 4 Step 8) — preference-treatment parity with the shared
+ * input sheet (TextInput.module.css, A-12's CSS half). This select lives
+ * in its own module sheet, so it carries the same two rules itself: under
+ * prefers-contrast the border strengthens to the shared sheet's value
+ * (--color-control-border-hover), and under forced colours the boundary
+ * is restated in system colours with the native chevron kept as the
+ * affordance (appearance is never suppressed).
+ */
+@media (prefers-contrast: more) {
+  .select { border-color: var(--color-control-border-hover); }
+}
+
+@media (forced-colors: active) {
+  .select {
+    background-color: Canvas;
+    color: CanvasText;
+    border-color: ButtonBorder;
+    appearance: auto;
+  }
+
+  .select:focus { border-color: Highlight; }
+}
+
 /* Standalone placement, e.g. above the Careers role list. */
 .standalone { margin-block-end: var(--space-6); padding-block-end: var(--space-4); }

@@ -61,6 +61,30 @@
   margin: 0;
 }
 
+/* D-5 — the address is the page's main object and must never break
+   mid-domain. The t-h3 role carries overflow-wrap: anywhere (the C5
+   safeguard for oversized heading words); for this one artefact the
+   sanctioned treatments are exactly two — one unbroken line, or a
+   break at the "@" — so anywhere-breaking is switched off here and
+   the JSX offers a single <wbr> opportunity after the "@". At the
+   t-h3 size the full address cannot fit a phone-width panel (measured
+   on the build: 361 px of text against a 267 px measure at 390), so
+   at phone widths it takes the "@" break; at desktop it is one line. */
+.addressBlock .addressEmail {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+/* Below 600 the panel's inline padding steps down one token so the
+   longer half of the "@" break (the domain — 218 px at 320 against a
+   198 px measure under space-8) still fits the measure instead of
+   pressing into the panel's padding. Block padding is unchanged. */
+@media (max-width: 599.98px) {
+  .addressBlock {
+    padding-inline: var(--space-6);
+  }
+}
+
 .addressFollow {
   color: var(--color-text-secondary);
   max-inline-size: 62ch;

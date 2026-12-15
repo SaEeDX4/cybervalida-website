@@ -1,4 +1,5 @@
 import styles from './Section.module.css';
+import eyebrowStyles from '../../ui/Eyebrow/eyebrow.module.css';
 
 const SPACING = { sm: styles.sm, md: styles.md, lg: styles.lg };
 const SURFACES = {
@@ -47,7 +48,7 @@ export default function Section({
  */
 export function SectionEyebrow({ children, className = '', ...rest }) {
   return (
-    <p className={`t-eyebrow ${styles.eyebrow} ${className}`.trim()} {...rest}>
+    <p className={`t-eyebrow ${eyebrowStyles.eyebrow} ${className}`.trim()} {...rest}>
       {children}
     </p>
   );

@@ -373,6 +373,33 @@ export const applicationRateLimited = () =>
     closeConnection: true,
   });
 
+/*
+ * Phase 4 Step 3 — the Enquiry route's 503 / 429 wording. Same canonical
+ * codes as every other 503 / 429; the message never claims success or
+ * failure of an uncertain operation.
+ */
+export const ENQUIRY_UNAVAILABLE_MESSAGE = "We couldn't send your enquiry right now. Please try again.";
+
+export const enquiryUnavailable = (cause, { reason, closeConnection } = {}) =>
+  new AppError({
+    status: 503,
+    code: ERROR_CODES.SERVICE_UNAVAILABLE,
+    message: ENQUIRY_UNAVAILABLE_MESSAGE,
+    cause,
+    reason,
+    closeConnection,
+  });
+
+/** The Enquiry-specific limit. The body is unread. */
+export const enquiryRateLimited = () =>
+  new AppError({
+    status: 429,
+    code: ERROR_CODES.RATE_LIMITED,
+    message: 'Too many attempts were received in a short period. Please wait and try again.',
+    reason: 'ENQUIRY_RATE_LIMIT',
+    closeConnection: true,
+  });
+
 /**
  * C6-T3 — the answer to every request a private environment does not admit,
  * whatever the route: the canonical 403 envelope, with Doc 06 section 188's

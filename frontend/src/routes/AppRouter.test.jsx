@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { AppRoutes } from './AppRouter.jsx';
@@ -65,12 +65,18 @@ describe('application shell', () => {
     );
   });
 
-  it('gives every route exactly one H1', () => {
-    ['/', '/about', '/careers', '/privacy', '/legal', '/contact', '/nope'].forEach((path) => {
+  it('gives every route exactly one H1', async () => {
+    // Phase 4 Step 1: every public route is lazy-loaded (PERF-07), so the
+    // H1 arrives with the route chunk — await it before counting.
+    for (const path of ['/', '/about', '/careers', '/privacy', '/legal', '/contact', '/nope']) {
       const view = renderAt(path);
+      // The wait budget is the harness's central asyncUtilTimeout (20s,
+      // src/test/setup.js): under full-suite parallel load the lazy chunk
+      // can take longer than the library's 1s default to arrive.
+      await screen.findByRole('heading', { level: 1 });
       expect(view.container.querySelectorAll('h1')).toHaveLength(1);
       view.unmount();
-    });
+    }
   });
 });
 
@@ -83,10 +89,12 @@ describe('routing', () => {
     ['/careers', /Work on technology that is built to be trusted\./],
     ['/privacy', /Privacy Notice/],
     ['/legal', /Legal Information/],
-    ['/contact', /^Contact$/],
-  ])('renders %s directly (Doc 04 section 44)', (path, heading) => {
+    // Phase 4 Step 3 (COPY-04): Contact's H1 is the task headline.
+    ['/contact', /^Tell us about your system\.$/],
+  ])('renders %s directly (Doc 04 section 44)', async (path, heading) => {
     renderAt(path);
-    expect(screen.getByRole('heading', { level: 1, name: heading })).toBeTruthy();
+    // Lazy-loaded routes (Phase 4 Step 1, PERF-07): the H1 arrives with the chunk.
+    expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeTruthy();
   });
 
   it('resolves the dynamic job slug segment', () => {
@@ -107,7 +115,8 @@ describe('routing', () => {
 
   it('sets the canonical document title on each route (Doc 05 section 20)', async () => {
     renderAt('/about');
-    expect(document.title).toBe('About Valida | Security-First Technology');
+    // The title is set by the route's meta once its chunk has loaded.
+    await waitFor(() => expect(document.title).toBe('About Valida | Security-First Technology'));
   });
 });
 
@@ -116,7 +125,7 @@ describe('header navigation', () => {
     renderAt('/about');
     const logo = screen.getByRole('link', { name: 'Valida — Home' });
     await userEvent.click(logo);
-    expect(screen.getByRole('heading', { level: 1, name: /Secure systems\./ })).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 1, name: /Secure systems\./ })).toBeTruthy();
   });
 
   it('navigates to About and Careers from the primary navigation', async () => {
@@ -125,11 +134,13 @@ describe('header navigation', () => {
 
     await userEvent.click(within(nav).getByRole('link', { name: 'About' }));
     expect(
-      screen.getByRole('heading', { level: 1, name: /Building technology with security/ }),
+      await screen.findByRole('heading', { level: 1, name: /Building technology with security/ }),
     ).toBeTruthy();
 
     await userEvent.click(within(nav).getByRole('link', { name: 'Careers' }));
-    expect(screen.getByRole('heading', { level: 1, name: /Work on technology that is built to be trusted\./ })).toBeTruthy();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /Work on technology that is built to be trusted\./ }),
+    ).toBeTruthy();
   });
 
   it('navigates to Services from the primary navigation (Proposal 1)', async () => {
@@ -138,7 +149,10 @@ describe('header navigation', () => {
     await userEvent.click(within(nav).getByRole('link', { name: 'Services' }));
     // The Services route is lazy-loaded (P-17); its H1 arrives with the chunk.
     expect(
-      await screen.findByRole('heading', { level: 1, name: /Engineering with security in the system\./ }),
+      await screen.findByRole(
+        'heading',
+        { level: 1, name: /Engineering with security in the system\./ },
+      ),
     ).toBeTruthy();
   });
 
@@ -165,13 +179,13 @@ describe('header navigation', () => {
     expect(within(nav).getByRole('link', { name: 'Home' }).getAttribute('aria-current')).toBeNull();
   });
 
-  it('omits Job Detail, Apply, Privacy, Legal and Contact from primary navigation (Doc 04 section 8; Services added by Proposal 1, Products by Proposal 4)', () => {
+  it('contains exactly the seven primary items (Doc 04 section 8 as superseded: Services by Proposal 1, Products by Proposal 4, How We Build + Contact by Phase 1 §3.1 at Phase 4 Step 1; Job Detail, Apply, Privacy and Legal stay out)', () => {
     renderAt('/');
     const nav = screen.getByRole('navigation', { name: 'Primary' });
     const labels = within(nav)
       .getAllByRole('link')
       .map((link) => link.textContent.trim());
-    expect(labels).toEqual(['Home', 'About', 'Services', 'Products', 'Careers']);
+    expect(labels).toEqual(['Home', 'About', 'Services', 'Products', 'How We Build', 'Careers', 'Contact']);
   });
 
   it('navigates to Products from the primary navigation (Proposal 4)', async () => {
@@ -180,11 +194,14 @@ describe('header navigation', () => {
     await userEvent.click(within(nav).getByRole('link', { name: 'Products' }));
     // The Products route is lazy-loaded (P-17); its H1 arrives with the chunk.
     expect(
-      await screen.findByRole('heading', { level: 1, name: /Software built by a security company\./ }),
+      await screen.findByRole(
+        'heading',
+        { level: 1, name: /Software built by a security company\./ },
+      ),
     ).toBeTruthy();
   });
 
-  it('renders How We Build at its route, with no primary item active (Proposal 5, HWB-01, HWB-02)', async () => {
+  it('renders How We Build at its route, marked active in the primary navigation (Proposal 5, HWB-01, HWB-02; nav membership added by Phase 1 §3.1 at Phase 4 Step 1)', async () => {
     renderAt('/how-we-build');
     // The route is lazy-loaded (P-17); its H1 arrives with the chunk.
     expect(
@@ -194,7 +211,11 @@ describe('header navigation', () => {
     const nav = screen.getByRole('navigation', { name: 'Primary' });
     within(nav)
       .getAllByRole('link')
-      .forEach((link) => expect(link.getAttribute('aria-current')).toBeNull());
+      .forEach((link) =>
+        expect(link.getAttribute('aria-current')).toBe(
+          link.textContent.trim() === 'How We Build' ? 'page' : null,
+        ),
+      );
   });
 
   it('renders Disclosure at its route, with no primary item active (Proposal 6, roadmap item C1)', async () => {
@@ -220,8 +241,10 @@ describe('header navigation', () => {
     );
   });
 
-  it('uses truthful CTA wording while no role is published (Doc 05 section 12)', () => {
+  it('uses truthful CTA wording while no role is published (Doc 05 section 12)', async () => {
     renderAt('/');
+    // Home is lazy-loaded now; wait for its content before reading its CTAs.
+    await screen.findByRole('heading', { level: 1, name: /Secure systems\./ });
     expect(screen.getAllByRole('link', { name: 'Explore Careers' }).length).toBeGreaterThan(0);
     expect(screen.queryByRole('link', { name: /Apply Now/i })).toBeNull();
     expect(screen.queryByRole('link', { name: /View Open Roles/i })).toBeNull();
@@ -229,16 +252,20 @@ describe('header navigation', () => {
 
   it('gives the header a client CTA, distinct from the Careers entry (P-02)', () => {
     renderAt('/');
-    const cta = screen.getByRole('link', { name: 'Talk to us' });
+    // Scoped to the banner since Phase 4 Step 2: the Home page itself now
+    // carries "Talk to us" CTAs (hero + closing band), so the name is no
+    // longer unique to the header. The substance is unchanged — the
+    // header's own CTA and its enquiries-anchor target.
+    const cta = within(screen.getByRole('banner')).getByRole('link', { name: 'Talk to us' });
     expect(cta.getAttribute('href')).toBe('/contact#general-enquiries');
   });
 
   it('navigates with the header CTA without a full page load', async () => {
     renderAt('/');
-    const cta = screen.getByRole('link', { name: 'Talk to us' });
+    const cta = within(screen.getByRole('banner')).getByRole('link', { name: 'Talk to us' });
     // A router Link has no literal href-driven reload; it resolves in-app.
     await userEvent.click(cta);
-    expect(screen.getByRole('heading', { level: 1, name: /^Contact$/ })).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 1, name: /^Tell us about your system\.$/ })).toBeTruthy();
   });
 
   it('renders the approved brand asset, not a redrawn mark', () => {
@@ -254,10 +281,12 @@ describe('header navigation', () => {
 describe('footer', () => {
   it('navigates to Privacy and Legal (Doc 04 section 9)', async () => {
     renderAt('/');
-    const footer = screen.getByRole('contentinfo');
+    // Phase 4 Step 1 footer: Privacy/Legal live in the Trust & Legal group
+    // and again in the bottom row — scope the click to the group.
+    const trust = screen.getByRole('navigation', { name: 'Trust and legal' });
 
-    await userEvent.click(within(footer).getByRole('link', { name: 'Privacy' }));
-    expect(screen.getByRole('heading', { level: 1, name: /Privacy Notice/ })).toBeTruthy();
+    await userEvent.click(within(trust).getByRole('link', { name: 'Privacy' }));
+    expect(await screen.findByRole('heading', { level: 1, name: /Privacy Notice/ })).toBeTruthy();
   });
 
   it('navigates to About and Careers from the Company group', async () => {
@@ -265,7 +294,7 @@ describe('footer', () => {
     const company = screen.getByRole('navigation', { name: 'Company' });
     await userEvent.click(within(company).getByRole('link', { name: 'About' }));
     expect(
-      screen.getByRole('heading', { level: 1, name: /Building technology with security/ }),
+      await screen.findByRole('heading', { level: 1, name: /Building technology with security/ }),
     ).toBeTruthy();
   });
 
@@ -278,7 +307,9 @@ describe('footer', () => {
       ),
     ).toBeTruthy();
     expect(
-      within(footer).getByText(`© ${new Date().getFullYear()} Valida MB. All rights reserved.`),
+      within(footer).getByText(
+        `© ${new Date().getFullYear()} Valida MB · Company code 308123132. All rights reserved.`,
+      ),
     ).toBeTruthy();
   });
 
@@ -304,14 +335,18 @@ describe('footer', () => {
 });
 
 describe('404', () => {
-  it('renders for an unknown route (Doc 08 section 21)', () => {
+  it('renders for an unknown route (Doc 08 section 21)', async () => {
     renderAt('/this-route-does-not-exist');
-    expect(screen.getByRole('heading', { level: 1, name: 'This page doesn’t exist.' })).toBeTruthy();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'This page doesn’t exist.' }),
+    ).toBeTruthy();
   });
 
-  it('renders for a deep unknown route', () => {
+  it('renders for a deep unknown route', async () => {
     renderAt('/careers/slug/apply/extra/segments');
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('This page doesn’t exist.');
+    expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe(
+      'This page doesn’t exist.',
+    );
   });
 
   it('keeps the shell so the visitor is not trapped (Doc 04 section 43)', () => {
@@ -323,32 +358,38 @@ describe('404', () => {
   it('offers working Home and Careers recovery actions (Doc 06 sections 183-184)', async () => {
     renderAt('/nope');
     const main = screen.getByRole('main');
+    await within(main).findByRole('link', { name: 'Go to Home' });
     await userEvent.click(within(main).getByRole('link', { name: 'Go to Home' }));
-    expect(screen.getByRole('heading', { level: 1, name: /Secure systems\./ })).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 1, name: /Secure systems\./ })).toBeTruthy();
   });
 
   it('recovers to Careers', async () => {
     renderAt('/nope');
     const main = screen.getByRole('main');
+    await within(main).findByRole('link', { name: 'View Careers' });
     await userEvent.click(within(main).getByRole('link', { name: 'View Careers' }));
-    expect(screen.getByRole('heading', { level: 1, name: /Work on technology that is built to be trusted\./ })).toBeTruthy();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /Work on technology that is built to be trusted\./ }),
+    ).toBeTruthy();
   });
 
-  it('exposes no technical or server detail (Doc 04 section 43)', () => {
+  it('exposes no technical or server detail (Doc 04 section 43)', async () => {
     renderAt('/nope');
+    await screen.findByRole('heading', { level: 1 });
     const text = screen.getByRole('main').textContent;
     [/stack/i, /exception/i, /express/i, /node/i, /\bat \//, /Error:/].forEach((pattern) =>
       expect(text).not.toMatch(pattern),
     );
   });
 
-  it('sets the canonical 404 title (Doc 06 section 179)', () => {
+  it('sets the canonical 404 title (Doc 06 section 179)', async () => {
     renderAt('/nope');
-    expect(document.title).toBe('Page Not Found | Valida');
+    await waitFor(() => expect(document.title).toBe('Page Not Found | Valida'));
   });
 
   it('has no axe violations', async () => {
     const { container } = renderAt('/nope');
+    await screen.findByRole('heading', { level: 1 });
     expect(await findAccessibilityViolations(container)).toEqual([]);
   });
 });
@@ -356,6 +397,7 @@ describe('404', () => {
 describe('accessibility of the shell', () => {
   it('has no axe violations on a public route', async () => {
     const { container } = renderAt('/');
+    await screen.findByRole('heading', { level: 1 });
     expect(await findAccessibilityViolations(container)).toEqual([]);
   });
 

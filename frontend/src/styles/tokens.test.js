@@ -27,7 +27,7 @@ const REQUIRED_COLOR_TOKENS = [
   ['--color-surface-hover', '#16212d'],
   ['--color-text-primary', '#f4f7fa'],
   ['--color-text-secondary', '#b6c0cc'],
-  ['--color-text-muted', '#7e8997'],
+  ['--color-text-muted', '#8b98a8'],
   ['--color-silver', '#c9d1da'],
   ['--color-accent', '#328fff'],
   ['--color-accent-bright', '#66b3ff'],

@@ -37,4 +37,5 @@ export function resolveService(name, realImplementation) {
 export const SERVICE = {
   JOBS: 'jobs',
   APPLICATIONS: 'applications',
+  ENQUIRIES: 'enquiries',
 };

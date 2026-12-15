@@ -19,18 +19,5 @@
   margin-block-end: var(--space-9);
 }
 
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--color-text-muted);
-}
-
-/* Short accent rule — one of the few deliberate uses of the accent colour
-   outside interactive elements (Doc 03 section 9). */
-.eyebrow::before {
-  content: "";
-  inline-size: var(--space-6);
-  block-size: 1px;
-  background: linear-gradient(90deg, var(--color-accent), transparent);
-}
+/* Section eyebrow layout: the single shared module —
+   components/ui/Eyebrow/eyebrow.module.css (CR-F-030). */

@@ -1,0 +1,34 @@
+/* M-Expect (Phase 2 §7.7): three label + body-sm rows on the form's
+   surface; the compressed variant is a single line. */
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  background-color: var(--color-surface);
+  border: var(--border-hairline) solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.label {
+  color: var(--color-text-primary);
+}
+
+.text {
+  color: var(--color-text-secondary);
+}
+
+.compressed {
+  color: var(--color-text-secondary);
+}
+
+.inlineLabel {
+  color: var(--color-text-primary);
+  font-weight: var(--weight-semibold);
+}

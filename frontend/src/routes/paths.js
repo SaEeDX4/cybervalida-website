@@ -17,6 +17,7 @@ export const ROUTES = {
   PRODUCT_DETAIL: '/products/:productSlug',
   HOW_WE_BUILD: '/how-we-build',
   DISCLOSURE: '/disclosure',
+  UNDER_ATTACK: '/under-attack',
   CAREERS: '/careers',
   JOB_DETAIL: '/careers/:jobSlug',
   APPLY: '/careers/:jobSlug/apply',

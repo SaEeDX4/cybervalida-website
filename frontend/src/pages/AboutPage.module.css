@@ -1,112 +1,151 @@
 /*
- * About — Doc 05 sections 60-70.
- * Quieter and more editorial than Home: no Security Field, no full-height
- * hero, and alternating asymmetry instead of repeated cards.
+ * About — Doc 05 sections 60-70; Phase 4 Step 8 composition per the
+ * gate-passed Phase 3 prototype: the facts strip is the page's spine,
+ * editorial split-heads carry the narrative bands, the record is a
+ * two-column instrument that stacks below 600 (VIS A-1 closure), and
+ * the principles are cards inside the Engineering band.
  */
 
 /* ---------------------------------------------------------------- HERO -- */
-/* Doc 05 section 64: smaller, quieter, editorial. Deliberately no large
-   graphic, so About never reads as a second copy of the Home hero. */
 .hero {
   padding-block: var(--space-12) var(--space-10);
-  border-block-end: var(--border-hairline) solid var(--color-border-subtle);
 }
 
-.heroInner {
-  display: grid;
-  gap: var(--space-6);
-  grid-template-columns: 1fr;
-  max-inline-size: 62rem;
-}
+.eyebrow { color: var(--color-text-muted); margin-block-end: var(--space-4); }
 
-.heroHeading { color: var(--color-text-primary); }
+.heroHeading { color: var(--color-text-primary); max-inline-size: 52rem; }
 
-.heroBody {
-  color: var(--color-text-secondary);
-  max-inline-size: 60ch;
-}
+.heroBody { color: var(--color-text-secondary); max-inline-size: 60ch; margin-block-start: var(--space-6); }
 
-/* A single thin accent rule is the only ornament in the hero. */
-.heroRule {
-  inline-size: var(--space-10);
-  block-size: 2px;
-  background: linear-gradient(90deg, var(--color-accent), transparent);
-  border-radius: var(--radius-pill);
-}
+/* ------------------------------------------------------------- FACTS ---- */
+.factsWrap { margin-block-end: var(--space-2); }
 
-/* ---------------------------------------------------- EDITORIAL SECTIONS */
-/*
- * Doc 05 section 66: large idea left, explanation right, or alternating
- * asymmetry. Alternating is used so the page has rhythm rather than three
- * identical rows.
- */
+/* ---------------------------------------------------- EDITORIAL BANDS --- */
 .editorial {
-  display: grid;
-  gap: var(--space-7);
-  grid-template-columns: 1fr;
   padding-block: var(--space-11);
   border-block-end: var(--border-hairline) solid var(--color-border-subtle);
 }
 
-@media (min-width: 900px) {
-  .editorial { grid-template-columns: 5fr 7fr; gap: var(--space-11); align-items: start; }
-
-  /* Every second section flips the column order, keeping the reading order in
-     the DOM unchanged so the outline stays correct for assistive technology. */
-  .editorialAlt .editorialLead { order: 2; }
-  .editorialAlt .editorialBody { order: 1; }
-  .editorialAlt { grid-template-columns: 7fr 5fr; }
+.editorialGrid {
+  display: grid;
+  gap: var(--space-7);
+  grid-template-columns: minmax(0, 1fr);
 }
 
-.editorialLead { display: flex; flex-direction: column; gap: var(--space-4); }
+@media (min-width: 900px) {
+  .editorialGrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-11); align-items: start; }
+}
+
+.editorialLead { display: flex; flex-direction: column; }
 .editorialHeading { color: var(--color-text-primary); }
 
 .editorialBody { display: flex; flex-direction: column; gap: var(--space-5); }
 .editorialParagraph { color: var(--color-text-secondary); max-inline-size: 64ch; }
 
-/* ------------------------------------------------------------ PRINCIPLES */
-.principles {
-  display: grid;
-  gap: var(--space-8) var(--space-7);
-  grid-template-columns: 1fr;
+/* VIS A-4 closure: the R&D band's ghost CTA follows the band's paragraph
+   in the same column, so the button's own inline padding (standard size:
+   --space-6) plus its hairline border would hang its label ≈25 px off the
+   column's left edge. The negative margin pulls the button box back by
+   exactly that inset, landing the label flush with the paragraph; the
+   hover surface extends into the gutter, the standard ghost treatment.
+   C5 fix round (2026-12-14): the pull is capped at the gutter itself —
+   below a ~660 px viewport the gutter is narrower than the inset, and
+   the uncapped pull hung the button's border off the screen edge while
+   its nowrap box (≈350 px) overflowed the narrow column to the right,
+   inflating the page's scrollable width (C5-03/C5-13: About alone
+   failed at 320-340 px). The label then sits at most a few px off
+   flush; the border is never clipped by the screen edge. */
+.rndCta { margin-inline-start: max(calc(-1 * (var(--space-6) + var(--border-hairline))), calc(-1 * var(--gutter))); }
+
+/* Below 600 the band is one narrow column (the record stacks here too,
+   VIS A-1): the CTA's single-line box cannot fit it at any margin, so
+   the label wraps inside the button instead of widening the page. */
+@media (max-width: 599.98px) {
+  .rndCta {
+    white-space: normal;
+    text-align: center;
+    max-inline-size: 100%;
+  }
+}
+
+/* --------------------------------------------------------- FACT RECORD -- */
+.record {
+  inline-size: 100%;
+  max-inline-size: 52rem;
+  border-collapse: collapse;
   margin-block-start: var(--space-9);
 }
 
-@media (min-width: 700px) { .principles { grid-template-columns: repeat(2, 1fr); } }
-
-.principle {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: var(--space-5);
-  align-items: start;
+.record th,
+.record td {
+  text-align: start;
+  vertical-align: top;
+  padding: var(--space-4) var(--space-4) var(--space-4) 0;
+  border-block-start: var(--border-hairline) solid var(--color-border-subtle);
 }
 
-.principleIndex {
-  color: var(--color-accent);
-  font-variant-numeric: tabular-nums;
-  padding-block-start: 0.3em;
+.record tr:first-child th,
+.record tr:first-child td { border-block-start: none; }
+
+.record th {
+  inline-size: 34%;
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-muted);
+}
+
+.recordValue { color: var(--color-text-primary); font-size: var(--text-body-sm); line-height: var(--leading-body-sm); }
+
+/* VIS A-1 closure: below 600 the record stacks — label above value. */
+@media (max-width: 599.98px) {
+  .record tr { display: block; padding-block: var(--space-3); border-block-start: var(--border-hairline) solid var(--color-border-subtle); }
+  .record tr:first-child { border-block-start: none; padding-block-start: 0; }
+  .record th, .record td { display: block; inline-size: auto; border-block-start: none; padding: 0; }
+  .record td { padding-block-start: var(--space-1); }
+}
+
+.recordNote {
+  color: var(--color-text-muted);
+  max-inline-size: 46rem;
+  margin-block-start: var(--space-6);
+}
+
+/* ------------------------------------------------------------ PRINCIPLES */
+.principles {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
+  list-style: none;
+  margin-block-start: var(--space-10);
+}
+
+@media (min-width: 600px) { .principles { grid-template-columns: 1fr 1fr; } }
+
+.principle {
+  background-color: var(--color-surface);
+  border: var(--border-hairline) solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-7);
 }
 
 .principleTitle { color: var(--color-text-primary); margin-block-end: var(--space-2); }
 .principleBody { color: var(--color-text-secondary); }
 
-/* ------------------------------------------------------------------ R&D */
-.rnd {
-  display: grid;
-  gap: var(--space-6);
-  grid-template-columns: 1fr;
-  max-inline-size: 58rem;
-}
-
-.rndBody { color: var(--color-text-secondary); }
-
-/* --------------------------------------------------------- CAREERS CTA -- */
+/* --------------------------------------------------------- CAREERS BAND - */
 .careers {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  text-align: center;
   gap: var(--space-5);
-  max-inline-size: 46rem;
 }
 
-.careersBody { color: var(--color-text-secondary); }
+.careersBody { color: var(--color-text-secondary); max-inline-size: 36rem; }
+
+.careersActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  margin-block-start: var(--space-2);
+}

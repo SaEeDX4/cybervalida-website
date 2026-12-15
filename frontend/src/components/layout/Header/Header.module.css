@@ -4,25 +4,59 @@
   inset-block-start: 0;
   z-index: var(--z-sticky);
   /* Doc 05 section 7: approximately 72-80px; must not dominate the viewport. */
-  min-block-size: var(--header-block-size);
+  /* Step 6: the one-row height, stated as a literal ON PURPOSE. The
+     --header-block-size token is overridden in the wrapped bands
+     below so its layout consumers (scroll-padding, the Scroll
+     Witness, the Job Detail rail) track the wrapped header — but the
+     header's own minimum must stay the one-row height, or the
+     override would inflate the bar itself across 1100–1240px, where
+     the content is one row again. If the token's one-row value ever
+     changes in tokens.css, this literal moves with it. */
+  min-block-size: 72px;
   display: flex;
   align-items: center;
-  background-color: color-mix(in srgb, var(--color-bg-primary) 88%, transparent);
-  border-block-end: var(--border-hairline) solid var(--color-border-subtle);
-  /* Doc 05 section 8: near-black translucent surface with moderate blur. */
-  backdrop-filter: blur(12px);
+  background-color: var(--cmp-header-bg);
+  border-block-end: var(--border-hairline) solid var(--cmp-header-border);
+  /* Doc 05 section 8: near-black translucent surface with moderate blur.
+     v2 (Phase 2 §7.1): the composite is the --cmp-header-bg token (92%),
+     blur 16px with a saturation lift, so the §11.1 contrast pairs have a
+     single source. */
+  backdrop-filter: blur(16px) saturate(1.4);
 }
 
-/* Where color-mix is unsupported the header stays fully opaque rather than
-   transparent, so header text never sits on page content. */
-@supports not (background-color: color-mix(in srgb, red 50%, transparent)) {
-  .header { background-color: var(--color-bg-primary); }
+/* A-12 CSS half (Phase 4 Step 1) — the header under the visitor's own
+   display preferences. Reduced transparency: the composite resolves to
+   the opaque page background and the blur goes away. Forced colours: the
+   system palette takes over and the active indicator survives as a
+   system colour. More contrast: opaque background, stronger boundary. */
+@media (prefers-reduced-transparency: reduce) {
+  .header {
+    background-color: var(--color-bg-primary);
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .header {
+    background-color: var(--color-bg-primary);
+    border-block-end-color: var(--color-border-strong);
+  }
+}
+
+@media (forced-colors: active) {
+  .header {
+    background-color: Canvas;
+    color: CanvasText;
+    border-block-end-color: CanvasText;
+    backdrop-filter: none;
+  }
 }
 
 .inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: var(--space-6);
   inline-size: 100%;
   padding-block: var(--space-3);
@@ -31,8 +65,77 @@
 .right {
   display: flex;
   align-items: center;
-  gap: var(--space-7);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  column-gap: var(--space-7);
+  row-gap: var(--space-2);
 }
+
+/*
+ * Step 6 — the door's fit law. The brand mark and the door NEVER
+ * shrink: the approved mark must not be distorted (brand pack rule 1),
+ * and a squeezed door is an unreadable door. Both are flex-none; the
+ * composition wraps instead. Where the full row fits (wide desktop)
+ * nothing wraps and the bar is unchanged; where it does not — the
+ * tight desktop band and phone widths — the door takes the next line
+ * of the right group, right-aligned, and at phone widths the right
+ * group takes a full second row (door left, menu right), so the mark
+ * keeps its full measure at every width. Measured on the Step 6 build:
+ * without this law the mark rendered at 84px of its 149px measure at
+ * 403px wide and 3px at 320px.
+ */
+.brand {
+  flex: none;
+}
+
+.door {
+  flex: none;
+}
+
+/*
+ * The header's height token tracks the wrapped heights, so every
+ * consumer of --header-block-size (the root scroll-padding, the
+ * Scroll Witness's top, the Job Detail rail's inset) stays truthful
+ * in the wrapped bands. Measured on the Step 6 build: the phone
+ * two-row header is 119px; the tight-desktop wrapped header is 139px.
+ * The wrap itself flips between 1090px and 1100px viewport width, but
+ * the frozen breakpoint set (Phase 2 §3.2) admits no 1099.98
+ * companion, so the desktop override below runs to the frozen
+ * 1239.98 boundary: in the sub-band past the flip (≈1096–1240),
+ * where the header is one row again, this static value overstates
+ * it by 67px. The header's own min-block-size is exempted (the
+ * literal in the .header rule above), so the bar itself is never
+ * inflated by its own tracking token. (The rejected reading —
+ * no override — buries the Scroll Witness under the wrapped header
+ * and lets anchored headings land beneath it at 900–1100px.) The
+ * gate's breakpoint guard is the authority that forced this shape.
+ *
+ * S6-2 supersedes the surplus's standing as an accepted price:
+ * WS-VIS measured it visible — the witness floating 67px below the
+ * header's edge, anchor landings dropping 133px as the two stacked
+ * consumers each carried the surplus. These overrides now stand as
+ * the static fallback only (no-JS, pre-measurement): since S6-2 the
+ * header measures its own rendered height and writes it to the
+ * token (Header.jsx, the measured-geometry idiom), so in the live
+ * page every consumer tracks the real header at every width and the
+ * surplus never renders. The fallback's worst case remains the
+ * pre-S6-2 behaviour — a gap, never coverage.
+ * `html:root` outranks the token sheet's `:root` definition
+ * regardless of bundle order; the header owns its height, so the
+ * override lives here.
+ */
+@media (max-width: 599.98px) {
+  html:root {
+    --header-block-size: 119px;
+  }
+}
+
+@media (min-width: 900px) and (max-width: 1239.98px) {
+  html:root {
+    --header-block-size: 139px;
+  }
+}
+
 
 /*
  * Responsive visibility for the two navigation modes.
@@ -59,19 +162,94 @@
 }
 
 .navList {
+  position: relative;
   list-style: none;
   display: flex;
   align-items: center;
   gap: var(--space-7);
 }
 
+/* P7 Thread Nav: the travelling indicator. Geometry arrives as custom
+   properties from DesktopNavigation's measurement (never guessed);
+   travel is transform + inline-size at --dur-state / --ease-inout.
+   Until the first measurement primes it, no transition applies, so the
+   indicator never sweeps in from the list's origin on first paint. */
+.traveller {
+  position: absolute;
+  inset-inline-start: 0;
+  top: var(--traveller-top, auto);
+  inline-size: var(--traveller-w, 0);
+  block-size: 2px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-accent);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(var(--traveller-x, 0));
+}
+
+.traveller[data-primed="true"] {
+  transition:
+    transform var(--dur-state) var(--ease-inout),
+    inline-size var(--dur-state) var(--ease-inout),
+    opacity var(--dur-micro) var(--ease-out);
+}
+
+/* While the traveller is live it IS the indicator; the per-link ::after
+   retires so the state is never drawn twice. The ::after remains the
+   end-state: reduced motion (the traveller never activates) and forced
+   colours (below). */
+.navList[data-traveller="on"] .navLinkActive::after {
+  opacity: 0;
+}
+
 .navLink {
   position: relative;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  /* FDN-1: a nav label is one line, always — wrapping the longest item
+     ("How We Build") to three lines through the 900–1119 band was the
+     defect; the band's spacing below absorbs the width instead. */
+  white-space: nowrap;
+  /* A-20: the programme's 44px floor for nav links (charter territory
+     5) — the 72px header bar has the room; the box grows, the bar does
+     not. Closure is WS-A11Y's re-measurement. */
+  min-block-size: var(--touch-target-min);
   padding-block: var(--space-2);
   color: var(--color-text-secondary);
   text-decoration: none;
-  transition: color var(--duration-standard) var(--ease-standard);
+  /* v2 motion tokens (Phase 2 §8) — the retired Doc 03 pair does not
+     survive on the global chrome (MO-STEP2-02). */
+  transition: color var(--dur-micro) var(--ease-out);
+}
+
+/* FDN-1: below the wide breakpoint (an existing frozen companion —
+   1239.98 — not a new breakpoint) the seven-item nav tightens its gaps
+   so every label holds one line and the header holds its 72px height
+   across 900–1240. At 1240 and above the generous spacing returns. */
+@media (max-width: 1239.98px) {
+  /* Step 6: the tightening is column-only now — the shorthand would
+     also reset the wrap row-gap the door's fit law relies on. */
+  .inner { column-gap: var(--space-5); }
+  .right { column-gap: var(--space-5); }
+  .navList { gap: var(--space-4); }
+}
+
+/* Step 6 — the phone-width second row (see the fit law above). This
+   block must stay AFTER the 1240 tightening: at 320px both match, and
+   the second row's gap budget is decided here, not there. */
+@media (max-width: 599.98px) {
+  .inner {
+    row-gap: var(--space-2);
+  }
+
+  .right {
+    flex-basis: 100%;
+    justify-content: space-between;
+    /* The second row's whole budget at 320px is 280px: door 149 +
+       menu 115 + this gap must hold it, or the menu wraps to a
+       third row (measured on the Step 6 build). */
+    column-gap: var(--space-3);
+  }
 }
 
 /* Doc 05 section 14: subtle brightness increase, restrained accent indicator. */
@@ -94,4 +272,21 @@
   block-size: 2px;
   background-color: var(--color-accent);
   border-radius: var(--radius-pill);
+}
+
+/* A-12: in forced colours the accent underline would be dropped with the
+   rest of the author palette; restate it in the system highlight colour
+   so the active state is never colour-alone NOR absent. The P7
+   traveller hides and the ::after returns, whatever the traveller's
+   last measured state was. */
+@media (forced-colors: active) {
+  .navLinkActive::after {
+    background-color: Highlight;
+  }
+  .navList[data-traveller="on"] .navLinkActive::after {
+    opacity: 1;
+  }
+  .traveller {
+    display: none;
+  }
 }

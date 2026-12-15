@@ -1,0 +1,339 @@
+/* Contact — Phase 4 Step 3.
+ *
+ * Layout: the enquiry grid (form card + rail) under the task hero.
+ * Breakpoints are the frozen set {600, 900, 1240} (Phase 2 §3.5);
+ * the RC-1 band treatment (900–1199: capped form column + 320px rail)
+ * is carried from the Phase 3 screening fix loop — at 1240 the grid
+ * takes its full measure.
+ */
+
+.enquirySection {
+  margin-block-start: var(--space-9);
+}
+
+/* The incident block (Step 6 addendum, GA-1 §6.5): a raised surface
+ * above the enquiry section — visually distinct from the form card
+ * below it, calm by the door's rule (§7.3): no red, no alarm. */
+.incidentSection {
+  margin-block-start: var(--space-9);
+}
+
+.incidentCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  align-items: flex-start;
+}
+
+/* A-27: the block's door action is a standalone link — the A-25
+   closure treatment (the footer's A-18 pattern) carried
+   page-locally: the padding grows the link's own box to ~30px while
+   the compensating negative margin leaves the card's rhythm exactly
+   where it was. The shared TextLink is untouched. Closure is
+   WS-A11Y's re-measurement. */
+.incidentLink {
+  padding-block: 5px;
+  margin-block: -5px;
+}
+
+/* Below 900: one column — form first, then the rail. */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.formCard {
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-inline-size: 0;
+}
+
+.lede {
+  color: var(--color-text-muted);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+/* A-10: the honeypot leaves the visual and tab order entirely. */
+.honeypot {
+  display: none;
+}
+
+.privacy {
+  color: var(--color-text-muted);
+}
+
+/* C-6 — the crafted reply-route radio. The native input stays
+   focusable (visually hidden, never display:none); the pill and the
+   drawn dot are pure presentation over it. */
+.replyGroup {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.required {
+  color: var(--color-accent);
+}
+
+.replyOptions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.replyOption {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 48px;
+  padding-inline: var(--space-4);
+  border: var(--border-hairline) solid var(--cmp-input-border);
+  border-radius: var(--radius-pill);
+  background-color: var(--cmp-input-bg);
+  color: var(--color-text-primary);
+  cursor: pointer;
+  transition:
+    border-color var(--dur-state) var(--ease-out),
+    background-color var(--dur-state) var(--ease-out);
+}
+
+.replyOption:hover {
+  border-color: var(--cmp-input-border-hover);
+}
+
+.replyOption[data-checked] {
+  border-color: var(--color-accent);
+  background-color: var(--color-surface-raised);
+}
+
+.replyOption:focus-within {
+  outline: var(--focus-ring-width, 2px) solid var(--color-focus, var(--color-accent));
+  outline-offset: 2px;
+}
+
+.replyOption input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.replyDot {
+  inline-size: 18px;
+  block-size: 18px;
+  flex: none;
+  border-radius: 50%;
+  border: 2px solid var(--color-text-muted);
+  transition: border-color var(--dur-state) var(--ease-out);
+}
+
+.replyOption[data-checked] .replyDot {
+  border-color: var(--color-accent);
+  background: radial-gradient(circle, var(--color-accent) 0 5px, transparent 6px);
+}
+
+.replyError {
+  color: var(--color-error);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.magneticWrap {
+  display: inline-block;
+  will-change: transform;
+}
+
+.submit {
+  inline-size: 100%;
+}
+
+/* The rail: expectation block, the permanent mailto, recruitment. */
+.rail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-inline-size: 0;
+}
+
+.railCard {
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* CT-1: in the success state the grid stretches, so the form card
+   takes the rail's full height and the success panel centres in it —
+   the payoff state no longer leaves the focal column hollow beneath
+   a short panel. Single-column widths are unaffected (the row is the
+   card's own height there). */
+.gridSuccess {
+  align-items: stretch;
+}
+
+/* Success (A-11 / P10): the panel replaces the form inside the card. */
+.successPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  align-items: flex-start;
+  flex: 1;
+  justify-content: center;
+}
+
+.checkSvg {
+  inline-size: 52px;
+  block-size: 52px;
+}
+
+.checkCircle {
+  stroke: var(--color-accent);
+  stroke-width: 2;
+}
+
+.checkMark {
+  stroke: var(--color-accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .checkCircle {
+    stroke-dasharray: 151;
+    stroke-dashoffset: 151;
+    animation: contact-check-ring var(--dur-check) var(--ease-out) forwards;
+  }
+
+  .checkMark {
+    stroke-dasharray: 36;
+    stroke-dashoffset: 36;
+    animation: contact-check-mark var(--dur-check) var(--ease-out) var(--dur-check-delay) forwards;
+  }
+}
+
+@keyframes contact-check-ring {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes contact-check-mark {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* §8.4 end-state, declared in the sheet's own words: under reduced
+   motion nothing on this page animates — the check stands fully drawn
+   (no dash offset is ever set outside the no-preference block above)
+   and state changes swap instantly. */
+@media (prefers-reduced-motion: reduce) {
+  .checkCircle,
+  .checkMark {
+    animation: none;
+  }
+
+  .replyOption,
+  .replyDot {
+    transition: none;
+  }
+}
+
+.facts {
+  margin-block-start: var(--space-10);
+}
+
+.belowSection {
+  margin-block-start: var(--space-10);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.address {
+  font-style: normal;
+  display: flex;
+  flex-direction: column;
+}
+
+/* RC-1 band (900–1199): the form column is capped and the rail holds
+   320px, so no width in the band can overflow. */
+@media (min-width: 900px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 320px);
+  }
+
+  .formCard {
+    max-inline-size: var(--width-reading);
+  }
+}
+
+@media (min-width: 1240px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr) 360px;
+  }
+
+  .formCard {
+    max-inline-size: none;
+  }
+}
+
+/* Full-width submit on small screens (§7.7). */
+@media (max-width: 599.98px) {
+  .actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .magneticWrap {
+    display: block;
+  }
+}
+
+@media (forced-colors: active) {
+  .replyOption {
+    border-color: ButtonBorder;
+  }
+
+  .replyOption[data-checked] {
+    border-color: Highlight;
+  }
+
+  .replyDot {
+    border-color: CanvasText;
+  }
+
+  .replyOption[data-checked] .replyDot {
+    border-color: Highlight;
+    background: radial-gradient(circle, Highlight 0 5px, transparent 6px);
+  }
+
+  .checkCircle,
+  .checkMark {
+    stroke: CanvasText;
+  }
+}

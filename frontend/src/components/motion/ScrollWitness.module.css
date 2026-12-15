@@ -1,0 +1,28 @@
+/* P3 Scroll Witness — a 2 px line under the sticky header; the fill is
+   driven by transform only (PERF-06 property law). The track is the
+   subtle border tone; the fill is the accent, at the document
+   register's restraint. */
+.witness {
+  position: sticky;
+  top: var(--header-block-size);
+  z-index: var(--z-raised);
+  block-size: 2px;
+  background: var(--color-border-subtle);
+}
+
+.fill {
+  display: block;
+  block-size: 100%;
+  inline-size: 100%;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+/* §8.4 end-state, stated in the pattern's own sheet (Phase 2 §11.5):
+   the progress line is removed — progress is non-essential motion. */
+@media (prefers-reduced-motion: reduce) {
+  .witness {
+    display: none;
+  }
+}

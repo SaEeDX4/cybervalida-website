@@ -1,0 +1,52 @@
+/* CTA-Emergency (Phase 2 §7.3): surface-raised, medium border, card
+   radius, silver label. Hover strengthens the border only. The one
+   transition is --dur-micro; there is no other motion on this component,
+   and no error/warning colour may appear here — it is a door, not an
+   alarm. */
+.door {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  background-color: var(--cmp-door-bg);
+  border: var(--border-hairline) solid var(--cmp-door-border);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  transition: border-color var(--dur-micro) var(--ease-out);
+}
+
+.door:hover {
+  border-color: var(--color-border-strong);
+}
+
+.icon {
+  color: var(--cmp-door-label);
+  flex: none;
+}
+
+.lockup {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.label {
+  color: var(--cmp-door-label);
+}
+
+.sub {
+  color: var(--color-text-muted);
+}
+
+.compact {
+  padding: var(--space-2) var(--space-3);
+  /* A-26: the programme's 44px floor for header actions (the
+     A-19/A-20 standard) — the compact door is a header action, so
+     its box carries the same minimum the header's nav links carry.
+     The growth is the door's own box only: at 44px it still sits
+     inside the 72px one-row header and beside the 44px Menu trigger
+     and CTA in the wrapped bands, so the header fit law's rendered
+     heights (72 / 139 / 119) do not move and the brand mark's
+     measure is untouched. */
+  min-block-size: var(--touch-target-min);
+}

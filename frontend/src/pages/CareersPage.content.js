@@ -10,13 +10,13 @@ export const CAREERS_META = {
 };
 
 export const CAREERS_HERO = {
-  eyebrow: 'CAREERS AT VALIDA', // s79
+  eyebrow: 'Careers at Valida', // s79 (v2 sentence-case label, §2.3)
   heading: 'Work on technology that is built to be trusted.', // s80
   body: 'Valida is building a security-focused technology platform and the engineering foundations around it. Current opportunities are published here with the role information candidates need to make an informed decision.', // s81
 };
 
 export const WORK_CONTEXT = {
-  eyebrow: 'WORKING AT VALIDA', // s82
+  eyebrow: 'Working at Valida', // s82 (v2 sentence-case label, §2.3)
   heading: 'Deliberate work. Real systems.', // s83
   paragraphs: [
     'Our technical direction values clear architecture, security-conscious engineering, maintainable implementation, and evidence that systems actually work.',

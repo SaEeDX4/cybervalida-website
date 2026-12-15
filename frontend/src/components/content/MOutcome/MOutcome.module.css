@@ -1,0 +1,23 @@
+/* M-Outcome (Phase 2 §7.6.6): figure + context + source note. Styles
+   exist for the day real permitted material lands; with no outcome the
+   component renders nothing and none of this reaches the page. */
+.outcome {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.figure {
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary);
+}
+
+.context {
+  color: var(--color-text-secondary);
+  max-inline-size: 66ch;
+}
+
+.source {
+  color: var(--color-text-muted);
+  margin-block-start: var(--space-2);
+}

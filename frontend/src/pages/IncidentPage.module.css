@@ -1,0 +1,191 @@
+/*
+ * Incident route — Phase 4 Step 6.
+ * The Disclosure sibling's grammar throughout: the quiet editorial
+ * hero, the bordered panel for the bounded artefact (here, the
+ * response statement), hairline-ruled lists. Calm by rule (Phase 2
+ * §7.3): no red, no alarm treatment anywhere on this page. Every value
+ * comes from the token system.
+ */
+
+/* ---------------------------------------------------------------- HERO -- */
+.hero {
+  padding-block: var(--space-12) var(--space-10);
+  border-block-end: var(--border-hairline) solid var(--color-border-subtle);
+}
+
+.heroInner {
+  display: grid;
+  gap: var(--space-6);
+  grid-template-columns: 1fr;
+  max-inline-size: 62rem;
+}
+
+.heroHeading {
+  color: var(--color-text-primary);
+}
+
+.heroBody {
+  color: var(--color-text-secondary);
+  max-inline-size: 60ch;
+}
+
+/* A single thin accent rule is the only ornament in the hero. */
+.heroRule {
+  inline-size: var(--space-10);
+  block-size: 2px;
+  background: linear-gradient(90deg, var(--color-accent), transparent);
+  border-radius: var(--radius-pill);
+}
+
+/* The response statement — the page's honesty core, in the bordered
+   panel the site uses for a bounded artefact. */
+.statementPanel {
+  margin-block-start: var(--space-6);
+  padding: var(--space-8);
+  border: var(--border-hairline) solid var(--color-control-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  max-inline-size: 62rem;
+}
+
+.statement {
+  color: var(--color-text-primary);
+  max-inline-size: 62ch;
+}
+
+@media (max-width: 599.98px) {
+  .statementPanel {
+    padding-inline: var(--space-6);
+  }
+}
+
+/* Section eyebrow layout: the single shared module —
+   components/ui/Eyebrow/eyebrow.module.css (CR-F-030 — the merge
+   unification CR-F-031's page-local mirror anticipated). The Phase 2
+   sentence-case `label` treatment (CR-F-031) is composed in the JSX;
+   the retired t-eyebrow uppercase tracked style does not ship on
+   new pages. */
+
+/* -------------------------------------------------------------- SECTIONS -- */
+.sectionHead {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-5);
+  max-inline-size: 48rem;
+  margin-block-end: var(--space-8);
+}
+
+.sectionHeading {
+  color: var(--color-text-primary);
+}
+
+.summary {
+  color: var(--color-text-secondary);
+  max-inline-size: 60ch;
+  margin-block-end: var(--space-6);
+}
+
+.paragraph {
+  color: var(--color-text-secondary);
+  max-inline-size: 62ch;
+  margin-block-start: var(--space-4);
+}
+
+.note {
+  color: var(--color-text-secondary);
+  max-inline-size: 62ch;
+  margin-block-start: var(--space-8);
+}
+
+.closing {
+  color: var(--color-text-secondary);
+  max-inline-size: 60ch;
+}
+
+/* --------------------------------------------------------------- GUIDANCE -- */
+.listHeading {
+  color: var(--color-text-primary);
+  margin-block: var(--space-8) var(--space-4);
+}
+
+/* Numbered, hairline-ruled rows — the document record's grammar. The
+   number is the step's order, which the guidance itself instructs
+   ("work through these in order"). */
+.steps {
+  list-style: none;
+  counter-reset: incident-step;
+  margin: 0;
+  padding: 0;
+  max-inline-size: 62rem;
+}
+
+.step {
+  counter-increment: incident-step;
+  color: var(--color-text-secondary);
+  padding-block: var(--space-4);
+  padding-inline-start: var(--space-8);
+  position: relative;
+  border-block-start: var(--border-hairline) solid var(--color-border-subtle);
+}
+
+.step:first-child {
+  border-block-start: none;
+  padding-block-start: 0;
+}
+
+.step:last-child {
+  padding-block-end: 0;
+}
+
+.step::before {
+  content: counter(incident-step);
+  position: absolute;
+  inset-inline-start: 0;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.stepLead {
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+
+/* The unnumbered variant (the do-not list): no counter, no indent. */
+.stepsPlain .step {
+  padding-inline-start: 0;
+}
+
+.stepsPlain .step::before {
+  content: none;
+}
+
+/* ------------------------------------------------------------------ FORM -- */
+.formCard {
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-inline-size: 0;
+}
+
+/* The form section is the action button's anchor target: land it
+   below the sticky header, as the root scroll-padding does for the
+   summary landing (A-05). */
+.formSection {
+  scroll-margin-block-start: var(--space-10);
+}
+
+.actionCta {
+  margin-block-end: var(--space-6);
+}
+
+@media (forced-colors: active) {
+  .step::before {
+    color: CanvasText;
+  }
+
+  .heroRule {
+    background: CanvasText;
+  }
+}
