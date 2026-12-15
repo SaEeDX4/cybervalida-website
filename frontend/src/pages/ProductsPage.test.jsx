@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, within, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { AppRoutes } from '../routes/AppRouter.jsx';
@@ -36,6 +36,15 @@ function renderAt(path) {
     </MemoryRouter>,
   );
 }
+
+async function renderAtReady(path) {
+  const view = renderAt(path);
+  // Phase 4 Step 1: public routes are lazy-loaded (PERF-07); page content
+  // arrives with the route chunk, replacing the Suspense fallback.
+  await waitFor(() => expect(screen.queryByText('Loading page\u2026')).toBeNull());
+  return view;
+}
+
 
 beforeEach(() => {
   window.scrollTo = vi.fn();
@@ -83,7 +92,7 @@ const PRIVACY_LABELS = [
 ];
 
 describe('Products — content integrity', () => {
-  it('lists exactly the confirmed products, in index order', () => {
+  it('lists exactly the confirmed products, in index order', async () => {
     expect(PRODUCTS.map((product) => product.slug)).toEqual(['eagergo']);
     const eagergo = PRODUCT_BY_SLUG.eagergo;
     expect(eagergo.group).toBe('more');
@@ -91,7 +100,7 @@ describe('Products — content integrity', () => {
     expect(eagergo.badge).toBe(true);
   });
 
-  it('uses unique, canonical-form slugs (Doc 04 sections 47-49)', () => {
+  it('uses unique, canonical-form slugs (Doc 04 sections 47-49)', async () => {
     const slugs = PRODUCTS.map((product) => product.slug);
     expect(new Set(slugs).size).toBe(slugs.length);
     slugs.forEach((slug) => {
@@ -100,7 +109,7 @@ describe('Products — content integrity', () => {
     });
   });
 
-  it('gives every product the full template record (UX-08, UX-35)', () => {
+  it('gives every product the full template record (UX-08, UX-35)', async () => {
     PRODUCTS.forEach((product) => {
       expect(product.name.length, product.slug).toBeGreaterThan(0);
       expect(product.description.length, product.slug).toBeGreaterThan(20);
@@ -134,7 +143,7 @@ describe('Products — content integrity', () => {
     });
   });
 
-  it('carries the mandatory privacy & security summary, complete, in the fixed vocabulary (UX-10)', () => {
+  it('carries the mandatory privacy & security summary, complete, in the fixed vocabulary (UX-10)', async () => {
     PRODUCTS.forEach((product) => {
       expect(product.privacyFacts.map((fact) => fact.label), product.slug).toEqual(PRIVACY_LABELS);
       product.privacyFacts.forEach((fact) => {
@@ -144,29 +153,50 @@ describe('Products — content integrity', () => {
     });
   });
 
-  it('points the get-it action only at the product’s canonical home (UX-21)', () => {
+  it('points the get-it action only at the product’s canonical home (UX-21)', async () => {
     PRODUCTS.forEach((product) => {
       expect(product.getIt.href).toBe('https://eagergo.com');
       expect(product.getIt.href).not.toMatch(/[?&]/);
     });
   });
 
-  it('gives every product real media: its own mark, its module names, an honest caption', () => {
+  it('gives every product real media: its own mark, its module names, an honest caption', async () => {
     PRODUCTS.forEach((product) => {
       expect(product.media.mark).toMatch(/^\/products\//);
       expect(product.media.markAlt.length, product.slug).toBeGreaterThan(0);
       expect(product.media.modules.length, product.slug).toBeGreaterThanOrEqual(2);
       expect(product.media.caption.length, product.slug).toBeGreaterThan(10);
-      // A screenshot is either absent (null) or a complete, real asset
-      // description — never a partial or invented one.
-      if (product.media.screenshot !== null) {
-        expect(product.media.screenshot.src).toMatch(/^\/products\//);
-        expect(product.media.alt.length, product.slug).toBeGreaterThan(10);
+      // GA-3 slot rule (Phase 4 Step 5 — supersedes the Proposal-4
+      // single-screenshot pin at greater strength): every storyboard
+      // view slot is either absent (null) or a COMPLETE treated set —
+      // AVIF + WebP srcsets under the product's own media folder, the
+      // capture master's exact dimensions, and a real alt text. Never
+      // a partial or invented asset.
+      const expectTreatedSet = (set, width, height, slug) => {
+        if (set === null) return;
+        expect(set.avifSrcSet, slug).toContain('/products/eagergo/');
+        expect(set.webpSrcSet, slug).toContain('/products/eagergo/');
+        expect(set.src, slug).toMatch(/^\/products\//);
+        expect(set.width, slug).toBe(width);
+        expect(set.height, slug).toBe(height);
+        expect(set.alt.length, slug).toBeGreaterThan(10);
+      };
+      expectTreatedSet(product.media.hero, 3200, 2000, product.slug);
+      expectTreatedSet(product.media.heroMobile, 780, 1688, product.slug);
+      expectTreatedSet(product.media.signIn, 3200, 2000, product.slug);
+      if (product.media.hero !== null) {
+        expect(product.media.hero.caption.length, product.slug).toBeGreaterThan(10);
       }
+      if (product.media.signIn !== null) {
+        expect(product.media.signIn.caption.length, product.slug).toBeGreaterThan(10);
+      }
+      product.features.forEach((feature) => {
+        if ('view' in feature) expectTreatedSet(feature.view, 3200, 2000, product.slug);
+      });
     });
   });
 
-  it('states the badge standard with real iconography only', () => {
+  it('states the badge standard with real iconography only', async () => {
     expect(HOW_WE_BUILD.certifies).toHaveLength(3);
     HOW_WE_BUILD.principles.forEach((principle) => {
       expect(ICON_NAMES).toContain(principle.icon);
@@ -183,17 +213,17 @@ describe('Products — content integrity', () => {
 });
 
 describe('Products — claim control (Doc 02)', () => {
-  it('the products copy makes no customer, certification, metric, rating or price claim', () => {
+  it('the products copy makes no customer, certification, metric, rating or price claim', async () => {
     [...CLAIM_PATTERNS, ...PRODUCT_CLAIM_PATTERNS].forEach((pattern) =>
       expect(ALL_PRODUCTS_COPY).not.toMatch(pattern),
     );
   });
 
-  it('publishes no email address in the products copy — enquiries route through Contact', () => {
+  it('publishes no email address in the products copy — enquiries route through Contact', async () => {
     expect(ALL_PRODUCTS_COPY).not.toMatch(/[\w.+-]+@[\w-]+\.[\w.]+/);
   });
 
-  it('names no future security product, feature or date (roadmap B3 honesty)', () => {
+  it('names no future security product, feature or date (roadmap B3 honesty)', async () => {
     expect(SECURITY_PRODUCTS_PANEL.body).toMatch(/No names or dates are announced/);
     expect(PRODUCTS.filter((product) => product.group === 'security')).toEqual([]);
   });
@@ -201,7 +231,7 @@ describe('Products — claim control (Doc 02)', () => {
 
 describe('Products index — rendering', () => {
   it('renders the statement hero as its H1, with the two-group intro', async () => {
-    renderAt('/products');
+    await renderAtReady('/products');
     expect(
       await screen.findByRole('heading', { level: 1, name: PRODUCTS_INDEX.heading }),
     ).toBeTruthy();
@@ -209,7 +239,7 @@ describe('Products index — rendering', () => {
   });
 
   it('renders exactly one H1 and a linear heading outline', async () => {
-    const { container } = renderAt('/products');
+    const { container } = await renderAtReady('/products');
     await screen.findByRole('heading', { level: 1 });
     expect(container.querySelectorAll('h1')).toHaveLength(1);
     const levels = [...container.querySelectorAll('main h1, main h2')].map((h) =>
@@ -221,21 +251,47 @@ describe('Products index — rendering', () => {
   });
 
   it('features the live product: name, lead, lifecycle chip, badge and the internal action', async () => {
-    renderAt('/products');
+    const { container } = await renderAtReady('/products');
     await screen.findByRole('heading', { level: 1 });
     const product = PRODUCT_BY_SLUG.eagergo;
     expect(screen.getByRole('heading', { level: 2, name: product.name })).toBeTruthy();
     expect(screen.getByText(product.lead)).toBeTruthy();
     expect(screen.getByText(product.statusLabel)).toBeTruthy();
     expect(screen.getByText(product.trustLine)).toBeTruthy();
+    // The product's own slogan and its category honesty, on the index
+    // as on the detail (Phase 4 Step 5, the prototype's feature order).
+    expect(screen.getByText(product.slogan)).toBeTruthy();
+    expect(screen.getByText(product.categoryLine)).toBeTruthy();
     const badge = screen.getByRole('link', { name: /Built by Valida/ });
     expect(badge.getAttribute('href')).toBe(BADGE_EXPLAINER_PATH);
-    const cta = screen.getByRole('link', { name: PRODUCTS_INDEX.featureCta });
+    // The feature's own action (the hero carries a same-named anchor
+    // action to this section — the query is scoped to the shelf).
+    const shelf = container.querySelector('section[aria-label="Featured products"]');
+    const cta = within(shelf).getByRole('link', { name: PRODUCTS_INDEX.featureCta });
     expect(cta.getAttribute('href')).toBe(productRoute(product.slug));
+    // The shelf's sign-off stands beneath it, one click from the claim
+    // (Phase 1 §3.5): the standard, published in full.
+    const signoff = within(shelf).getByRole('link', { name: /published in full/ });
+    expect(signoff.getAttribute('href')).toBe(BADGE_EXPLAINER_PATH);
+  });
+
+  it('gives the hero its split actions: the product anchor and the standard (Phase 4 Step 5)', async () => {
+    const { container } = await renderAtReady('/products');
+    await screen.findByRole('heading', { level: 1 });
+    const hero = container.querySelector('section[aria-labelledby="products-heading"]');
+    const primary = within(hero).getByRole('link', { name: PRODUCTS_INDEX.featureCta });
+    expect(primary.getAttribute('href')).toBe('#eagergo');
+    expect(primary.getAttribute('data-measure-event')).toBe('product_cta_click');
+    expect(primary.getAttribute('data-measure-route')).toBe('/products');
+    const ghost = within(hero).getByRole('link', { name: new RegExp(PRODUCTS_INDEX.buildCta) });
+    expect(ghost.getAttribute('href')).toBe(`#${BADGE_SECTION_ID}`);
+    // The hero's media slot is present in the hero, holding the
+    // mark-and-index panel while the GA-3 capture is outstanding.
+    expect(within(hero).getByText(PRODUCT_BY_SLUG.eagergo.media.panelHeading)).toBeTruthy();
   });
 
   it('carries no outbound link anywhere on the index (UX-15)', async () => {
-    const { container } = renderAt('/products');
+    const { container } = await renderAtReady('/products');
     await screen.findByRole('heading', { level: 1 });
     const main = container.querySelector('main');
     const external = [...main.querySelectorAll('a[href^="http"]')];
@@ -244,7 +300,7 @@ describe('Products index — rendering', () => {
   });
 
   it('renders the security panel honestly: in development, bridged to Services, badgeless (UX-19, UX-23)', async () => {
-    const { container } = renderAt('/products');
+    const { container } = await renderAtReady('/products');
     await screen.findByRole('heading', { level: 1 });
     const section = container.querySelector('section[aria-label="Security products"]');
     expect(section).toBeTruthy();
@@ -259,7 +315,7 @@ describe('Products index — rendering', () => {
   });
 
   it('summarises the badge at the retained anchor and defers to the full standard (UX-18, HWB-07)', async () => {
-    const { container } = renderAt('/products');
+    const { container } = await renderAtReady('/products');
     await screen.findByRole('heading', { level: 1 });
     const section = container.querySelector(`#${BADGE_SECTION_ID}`);
     expect(section).toBeTruthy();
@@ -280,7 +336,7 @@ describe('Products index — rendering', () => {
   });
 
   it('points its enquiry CTA at the Contact page’s General Enquiries section', async () => {
-    renderAt('/products');
+    await renderAtReady('/products');
     await screen.findByRole('heading', { level: 1 });
     const ctas = screen.getAllByRole('link', { name: 'Talk to us' });
     expect(ctas).toHaveLength(2);
@@ -288,13 +344,13 @@ describe('Products index — rendering', () => {
   });
 
   it('sets the Products title and description', async () => {
-    renderAt('/products');
+    await renderAtReady('/products');
     await screen.findByRole('heading', { level: 1 });
     expect(document.title).toBe('Products | Valida');
   });
 
   it('makes no unapproved claim anywhere in main', async () => {
-    const { container } = renderAt('/products');
+    const { container } = await renderAtReady('/products');
     await screen.findByRole('heading', { level: 1 });
     const text = container.querySelector('main').textContent;
     [...CLAIM_PATTERNS, ...PRODUCT_CLAIM_PATTERNS].forEach((pattern) =>
@@ -303,14 +359,15 @@ describe('Products index — rendering', () => {
   });
 
   it('navigates from the feature action to the product page', async () => {
-    renderAt('/products');
-    const link = await screen.findByRole('link', { name: PRODUCTS_INDEX.featureCta });
+    const { container } = await renderAtReady('/products');
+    const shelf = container.querySelector('section[aria-label="Featured products"]');
+    const link = await within(shelf).findByRole('link', { name: PRODUCTS_INDEX.featureCta });
     await userEvent.click(link);
     expect(await screen.findByRole('heading', { level: 1, name: 'Eagergo' })).toBeTruthy();
   });
 
   it('has no axe violations', async () => {
-    const { container } = renderAt('/products');
+    const { container } = await renderAtReady('/products');
     await screen.findByRole('heading', { level: 1 });
     expect(await findAccessibilityViolations(container)).toEqual([]);
   });
@@ -320,7 +377,7 @@ describe('Product Detail — rendering', () => {
   const product = PRODUCT_BY_SLUG.eagergo;
 
   it('renders the identity header: name, category honesty, lifecycle chip and badge', async () => {
-    renderAt(productRoute(product.slug));
+    await renderAtReady(productRoute(product.slug));
     expect(await screen.findByRole('heading', { level: 1, name: product.name })).toBeTruthy();
     expect(screen.getByText(product.categoryLine)).toBeTruthy();
     expect(screen.getByText(product.heroLead)).toBeTruthy();
@@ -331,7 +388,7 @@ describe('Product Detail — rendering', () => {
   });
 
   it('renders exactly one H1 and a linear heading outline', async () => {
-    const { container } = renderAt(productRoute(product.slug));
+    const { container } = await renderAtReady(productRoute(product.slug));
     await screen.findByRole('heading', { level: 1 });
     expect(container.querySelectorAll('h1')).toHaveLength(1);
     const levels = [...container.querySelectorAll('main h1, main h2, main h3')].map((h) =>
@@ -343,7 +400,7 @@ describe('Product Detail — rendering', () => {
   });
 
   it('renders the story, every feature and the build statements from the record', async () => {
-    renderAt(productRoute(product.slug));
+    await renderAtReady(productRoute(product.slug));
     await screen.findByRole('heading', { level: 1 });
     product.story.forEach((paragraph) => expect(screen.getByText(paragraph)).toBeTruthy());
     product.features.forEach((feature) => {
@@ -355,7 +412,7 @@ describe('Product Detail — rendering', () => {
   });
 
   it('renders the privacy & security summary complete, anchored, before the handoff (UX-10, UX-11)', async () => {
-    const { container } = renderAt(productRoute(product.slug));
+    const { container } = await renderAtReady(productRoute(product.slug));
     await screen.findByRole('heading', { level: 1 });
     const section = container.querySelector(`#${PRIVACY_SECTION_ID}`);
     expect(section).toBeTruthy();
@@ -373,7 +430,7 @@ describe('Product Detail — rendering', () => {
   });
 
   it('confines every outbound link on the site to this page, named before the click (UX-15, UX-20)', async () => {
-    const { container } = renderAt(productRoute(product.slug));
+    const { container } = await renderAtReady(productRoute(product.slug));
     await screen.findByRole('heading', { level: 1 });
     const main = container.querySelector('main');
     const external = [...main.querySelectorAll('a[href^="http"]')];
@@ -397,7 +454,7 @@ describe('Product Detail — rendering', () => {
   });
 
   it('links back to the index and across to Services and About, never to itself', async () => {
-    renderAt(productRoute(product.slug));
+    await renderAtReady(productRoute(product.slug));
     await screen.findByRole('heading', { level: 1 });
     const main = screen.getByRole('main');
     const allProducts = within(main)
@@ -417,7 +474,7 @@ describe('Product Detail — rendering', () => {
   });
 
   it('makes no unapproved claim anywhere in main', async () => {
-    const { container } = renderAt(productRoute(product.slug));
+    const { container } = await renderAtReady(productRoute(product.slug));
     await screen.findByRole('heading', { level: 1 });
     const text = container.querySelector('main').textContent;
     [...CLAIM_PATTERNS, ...PRODUCT_CLAIM_PATTERNS].forEach((pattern) =>
@@ -426,13 +483,13 @@ describe('Product Detail — rendering', () => {
   });
 
   it('has no axe violations', async () => {
-    const { container } = renderAt(productRoute(product.slug));
+    const { container } = await renderAtReady(productRoute(product.slug));
     await screen.findByRole('heading', { level: 1 });
     expect(await findAccessibilityViolations(container)).toEqual([]);
   });
 
   it('renders the application 404 for an unknown product slug', async () => {
-    renderAt('/products/not-a-product');
+    await renderAtReady('/products/not-a-product');
     expect(
       await screen.findByRole('heading', { level: 1, name: 'This page doesn’t exist.' }),
     ).toBeTruthy();
@@ -445,7 +502,7 @@ describe('the outbound confinement holds on the older pages too (UX-15)', () => 
     ['/', 'Home'],
     ['/services', 'Services'],
   ])('%s carries no link to eagergo.com', async (path) => {
-    const { container } = renderAt(path);
+    const { container } = await renderAtReady(path);
     await screen.findByRole('heading', { level: 1 });
     const eagergoLinks = [...container.querySelectorAll('a[href*="eagergo.com"]')];
     expect(eagergoLinks).toEqual([]);

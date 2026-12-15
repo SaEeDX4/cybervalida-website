@@ -1,0 +1,66 @@
+/* M-Worked-example (Phase 2 §7.6.3): a vertical staged timeline on
+   bg-primary, stages joined by a hairline rail. */
+.timeline {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.stage {
+  position: relative;
+  padding-inline-start: var(--space-7);
+  padding-block-end: var(--space-8);
+}
+
+.stage::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: var(--space-2);
+  inline-size: 9px;
+  block-size: 9px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-accent);
+}
+
+.stage::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 4px;
+  inset-block-start: calc(var(--space-2) + 13px);
+  inset-block-end: 0;
+  inline-size: var(--border-hairline);
+  background-color: var(--color-border-subtle);
+}
+
+.stage:last-child {
+  padding-block-end: 0;
+}
+
+.stage:last-child::after {
+  display: none;
+}
+
+.stageLabel {
+  color: var(--color-text-primary);
+  margin-block-end: var(--space-2);
+}
+
+.stageText {
+  color: var(--color-text-secondary);
+  max-inline-size: 66ch;
+}
+
+.artefactRow {
+  margin-block-start: var(--space-3);
+}
+
+.artefact {
+  display: inline-block;
+  padding: var(--space-1) var(--space-3);
+  background-color: var(--color-surface);
+  border: var(--border-hairline) solid var(--color-border-medium);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-primary);
+  overflow-wrap: anywhere;
+}

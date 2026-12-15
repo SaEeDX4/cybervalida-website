@@ -36,7 +36,7 @@ export default function JobRow({ job, region, toJobHref = jobRoute }) {
         aria-label={`View Role: ${job.title}`}
       >
         <div>
-          <h3 className={`t-h4 ${styles.title}`}>{job.title}</h3>
+          <h3 className={`t-headline ${styles.title}`}>{job.title}</h3>
           {facts.length > 0 ? (
             <ul className={`t-body-sm ${styles.facts}`}>
               {facts.map((fact) => (

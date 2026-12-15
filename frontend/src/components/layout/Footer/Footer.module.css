@@ -1,7 +1,12 @@
-/* Global Footer — Doc 05 sections 163-167, Doc 04 section 58. */
+/* Global Footer — Doc 05 sections 163-167, Doc 04 section 58.
+   Phase 4 Step 1 anatomy (Phase 2 §7.2): top hairline → brand + four link
+   groups → bottom row. Background bg-secondary; group headings are the
+   v2 label in silver; links body-sm in text-secondary, hover
+   text-primary (the TextLink quiet treatment); no motion — the footer
+   is a document. */
 .footer {
   margin-block-start: auto;
-  padding-block: var(--space-11) var(--space-8);
+  padding-block: var(--section-space-sm) var(--space-8);
   background-color: var(--color-bg-secondary);
   border-block-start: var(--border-hairline) solid var(--color-border-subtle);
 }
@@ -10,24 +15,51 @@
    Doc 05 section 165: larger brand area, compact navigation groups. */
 .grid {
   display: grid;
-  gap: var(--space-9);
+  gap: var(--space-8);
   grid-template-columns: 1fr;
 }
 
-@media (min-width: 720px) {
-  .grid { grid-template-columns: 2fr 1fr 1fr; gap: var(--space-10); }
+@media (min-width: 600px) {
+  .grid { grid-template-columns: 1fr 1fr; }
 }
 
-.brand { display: flex; flex-direction: column; gap: var(--space-4); align-items: flex-start; }
-.brandMark { block-size: 30px; inline-size: auto; }
+@media (min-width: 900px) {
+  .grid { grid-template-columns: 1.5fr 1.2fr 0.8fr 0.8fr 0.9fr; gap: var(--space-8); }
+}
+
+/* FDN-3: the brand column's rhythm matches the group columns' — the
+   mark (30px) takes the heading row, and the tighter gap lands the
+   strapline on the first link row (measured 143 vs 133 before; the
+   group columns run heading 20px + space-4 margin = 36px to their
+   first link, the brand column runs mark 30px + this gap). One brand
+   presentation, both form factors. Closure is WS-VIS's post-fix pass. */
+.brand { display: flex; flex-direction: column; gap: var(--space-2); align-items: flex-start; }
+/* The class lands on ResponsiveImage's <picture>; the img inside runs
+   at 100% of this box, so the mark renders at exactly 30px (PERF-08). */
+.brandMark { inline-size: 30px; block-size: 30px; }
 .brandText { color: var(--color-text-secondary); max-inline-size: 38ch; }
 
 .groupHeading {
-  color: var(--color-text-primary);
+  color: var(--color-silver);
   margin-block-end: var(--space-4);
 }
 
 .list { list-style: none; display: flex; flex-direction: column; gap: var(--space-3); }
+
+/* A-18 (the A-01 defect recurring in the rebuilt footer): the prototype's
+   closed padding treatment, carried in — padding-block grows the link's
+   own box past the SC 2.5.8 minimum while the compensating negative
+   margin leaves the visual rhythm exactly where it was. 5px (not the
+   prototype's .25rem) because the built t-caption line box is tighter
+   than the prototype's inherited 1.65: group links land at ~28px
+   (the prototype's measured 26.1–29.0 band) and the bottom-row caption
+   links at ~25px — every footer link's own box ≥24px, no reliance on
+   the spacing exception. Closure is WS-A11Y's re-measurement. */
+.list a,
+.bottomLinks a {
+  padding-block: 5px;
+  margin-block: -5px;
+}
 
 .bottom {
   margin-block-start: var(--space-10);
@@ -35,9 +67,17 @@
   border-block-start: var(--border-hairline) solid var(--color-border-subtle);
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
+  gap: var(--space-3) var(--space-6);
   justify-content: space-between;
   align-items: center;
 }
 
-.copyright { color: var(--color-text-muted); }
+.entity { color: var(--color-text-muted); }
+
+.bottomLinks {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+  align-items: center;
+}

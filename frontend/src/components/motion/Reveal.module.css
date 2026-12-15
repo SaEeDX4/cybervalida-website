@@ -1,0 +1,28 @@
+/* P4 Evidence Rise — transform/opacity only (PERF-06 property law).
+   The rest state carries no opacity or transform at all: content is
+   visible by default, and the pre-rise state exists only once script
+   has armed it (see Reveal.jsx). */
+.armed {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+.shown {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity var(--dur-section) var(--ease-out),
+    transform var(--dur-section) var(--ease-out);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+/* §8.4 end-state, stated in the pattern's own sheet (Phase 2 §11.5):
+   no transform, no fade — content present. */
+@media (prefers-reduced-motion: reduce) {
+  .armed,
+  .shown {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

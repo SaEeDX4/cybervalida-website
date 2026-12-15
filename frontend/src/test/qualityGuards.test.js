@@ -297,3 +297,84 @@ describe("A6 — production source hygiene", () => {
     expect(main).not.toMatch(/^import .*installDevFixtures/m);
   });
 });
+
+describe("Phase 4 §11.5 — motion pattern end-states (A-03 build half, Step 2)", () => {
+  /**
+   * Each shipped pattern carries its §8.4 end-state in its own sheet or
+   * its own code gate — the register's closure additionally requires
+   * WS-A11Y's C7 captures, which these pins do not replace. A pattern
+   * whose end-state is edited away fails here, in the pattern's own
+   * terms, rather than in a reviewer's memory.
+   */
+  const readSrc = (...parts) => read(join(SRC, ...parts));
+
+  it("P4 Evidence Rise: never arms under reduced motion; the sheet states the end-state", () => {
+    const jsx = readSrc("components", "motion", "Reveal.jsx");
+    expect(jsx).toMatch(/prefers-reduced-motion: reduce/);
+    expect(jsx).toMatch(/IntersectionObserver/);
+    const css = readSrc("components", "motion", "Reveal.module.css");
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)/);
+    expect(css).toMatch(/transform: none/);
+  });
+
+  it("P11 Ledger Count: the markup renders the final value; counting is gated", () => {
+    const jsx = readSrc("components", "ui", "LedgerFigure", "LedgerFigure.jsx");
+    expect(jsx).toMatch(/useState\(value\)/);
+    expect(jsx).toMatch(/prefers-reduced-motion: reduce/);
+  });
+
+  it("P5 Card Assurance: coarse pointers and reduced motion get the border-only assurance", () => {
+    const css = readSrc("pages", "HomePage.module.css");
+    expect(css).toMatch(/@media \(hover: none\), \(pointer: coarse\)/);
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)/);
+    // Step 4 mounted the same pattern on the Services index cards; the
+    // pin reads that sheet too, at the same strength, so the §8.4
+    // end-state cannot be edited away there either (MO-STEP4-01: the
+    // Services sheet shipped without its reduced-motion block, and a
+    // Home-only pin is how the gap passed the gates).
+    const services = readSrc("pages", "ServicesPage.module.css");
+    expect(services).toMatch(/@media \(hover: none\), \(pointer: coarse\)/);
+    expect(services).toMatch(/@media \(prefers-reduced-motion: reduce\)/);
+  });
+
+  it("P7 Thread Nav: measurement-gated in code; forced colours hide the traveller and restore the ::after", () => {
+    const jsx = readSrc("components", "layout", "Header", "DesktopNavigation.jsx");
+    expect(jsx).toMatch(/prefers-reduced-motion: reduce/);
+    expect(jsx).toMatch(/getBoundingClientRect/);
+    const css = readSrc("components", "layout", "Header", "Header.module.css");
+    expect(css).toMatch(/\.traveller/);
+    expect(css).toMatch(/@media \(forced-colors: active\)[\s\S]*\.traveller \{\s*display: none/);
+    const panel = readSrc("components", "layout", "Header", "MobileNavigation.module.css");
+    expect(panel).toMatch(/@keyframes panel-enter/);
+    expect(panel).toMatch(/@media \(prefers-reduced-motion: reduce\)/);
+  });
+
+  it("P3 Scroll Witness: transform-driven fill; the sheet removes the line under reduced motion", () => {
+    const jsx = readSrc("components", "motion", "ScrollWitness.jsx");
+    expect(jsx).toMatch(/prefers-reduced-motion: reduce/);
+    expect(jsx).toMatch(/scaleX\(/);
+    expect(jsx).toMatch(/aria-hidden="true"/);
+    const css = readSrc("components", "motion", "ScrollWitness.module.css");
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\s*\.witness \{\s*display: none/);
+    expect(css).toMatch(/position: sticky/);
+    expect(css).toMatch(/top: var\(--header-block-size\)/);
+  });
+
+  it("A-06 clause nav: 44 px targets in the sheet; the scrollspy exposes aria-current in the page", () => {
+    const css = readSrc("pages", "HowWeBuildPage.module.css");
+    expect(css).toMatch(/\.contentsLink \{\s*color: var\(--color-text-secondary\);\s*display: flex;\s*align-items: center;\s*min-block-size: var\(--touch-target-min\)/);
+    expect(css).toMatch(/\.contentsLink\[aria-current='location'\]/);
+    const jsx = readSrc("pages", "HowWeBuildPage.jsx");
+    expect(jsx).toMatch(/aria-current=\{currentClauseId === entry\.id \? 'location' : undefined\}/);
+    expect(jsx).toMatch(/IntersectionObserver/);
+  });
+
+  it("P8 Route Veil: the reduced-motion gate is in the router code, and the sheet names only main", () => {
+    const router = readSrc("routes", "AppRouter.jsx");
+    expect(router).toMatch(/startViewTransition/);
+    expect(router).toMatch(/prefers-reduced-motion: reduce/);
+    const base = readSrc("styles", "base.css");
+    expect(base).toMatch(/#main-content \{\s*view-transition-name: main-content/);
+    expect(base).toMatch(/::view-transition-old\(root\),\s*::view-transition-new\(root\) \{\s*animation: none/);
+  });
+});

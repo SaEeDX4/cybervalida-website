@@ -159,6 +159,8 @@ describe('documents: status and head in the initial HTML (Doc 16 sections 114-12
     ['/products', 200, 'Products | Valida', `${SITE}/products`],
     ['/how-we-build', 200, 'How We Build | Valida', `${SITE}/how-we-build`],
     ['/disclosure', 200, 'Report a Vulnerability | Valida', `${SITE}/disclosure`],
+    // Phase 4 Step 6 (GA-1): the incident route joins the served set.
+    ['/under-attack', 200, 'Under attack? | Valida', `${SITE}/under-attack`],
   ])('%s -> %i, its own title and canonical, no robots', async (pathname, status, title, href) => {
     const response = await get(indexed, pathname);
     const html = await response.text();
@@ -547,8 +549,8 @@ describe('sitemap.xml and robots.txt (Doc 16 sections 103-113)', () => {
       `${SITE}/services/cloud-infrastructure-security`, `${SITE}/services/vulnerability-management`,
       `${SITE}/services/security-rd`,
     ]);
-    expect(locs.slice(14, 18)).toEqual([`${SITE}/products`, `${SITE}/products/eagergo`, `${SITE}/how-we-build`, `${SITE}/disclosure`]);
-    expect(locs.slice(18)).toEqual(OPEN_LIST.map((slug) => `${SITE}/careers/${slug}`));
+    expect(locs.slice(14, 19)).toEqual([`${SITE}/products`, `${SITE}/products/eagergo`, `${SITE}/how-we-build`, `${SITE}/disclosure`, `${SITE}/under-attack`]);
+    expect(locs.slice(19)).toEqual(OPEN_LIST.map((slug) => `${SITE}/careers/${slug}`));
     expect(xml).not.toMatch(/qa-closed|lastmod|apply/);
   });
 

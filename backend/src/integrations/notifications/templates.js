@@ -106,6 +106,20 @@ export function escapeHtml(value) {
   return singleLine(value).replace(/[&<>"']/g, (character) => HTML_ESCAPES[character]);
 }
 
+/**
+ * Untrusted MULTI-LINE text for a plain-text part: line endings unified,
+ * control characters (except tab and line feed) removed, lines kept.
+ * The enquiry message is the one field whose line breaks are content.
+ */
+export function multiLineText(value) {
+  return String(value ?? '')
+    .toWellFormed()
+    .replace(/\r\n?/g, '\n')
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u2028\u2029\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '')
+    .trim();
+}
+
 /** The submission time as written in a message: absolute UTC, `YYYY-MM-DD HH:MM:SS` (Doc 09 section 188; OD-2026-10-26-02 option 1). */
 export function formatTimestamp(date) {
   const value = date instanceof Date ? date : new Date(date);
@@ -357,6 +371,141 @@ export function renderApplicationAcknowledgement({ job }) {
       block(`<p style="${STYLE.paragraph}">${nextStep}</p>`),
       hairline(),
       footer('Valida Careers'),
+    ],
+  });
+  return { subject, text, html };
+}
+
+/**
+ * ENQUIRY_RECEIVED_INTERNAL — the website enquiry notification
+ * (Phase 4 Step 3; owner decisions D2/D7; copy register COPY-11).
+ * Template version: enquiry-2 (Concept A "Graphite Letter" system, the
+ * same design language as the recruitment mail; version 2 adds the
+ * incident report shape of Phase 4 Step 6 — the general enquiry's
+ * rendering is unchanged from enquiry-1).
+ *
+ * BY DECISION this message carries ALL form fields — the opposite of
+ * the recruitment internal email above, which carries none (Doc 09
+ * sections 189-190 govern Applications). The enquiry route exists so
+ * the team can act on the message itself; the enquirer's address is
+ * also the message's Reply-To (set by the Notification Service), so a
+ * reply reaches the enquirer directly.
+ *
+ * Subject pattern (COPY-11, string-exact):
+ *   🔴 New Website Enquiry — [topic] — [sender name]
+ * The pattern is generic over the topic, so an incident report (topic
+ * "Incident", GA-1 build requirement BR-2) yields exactly
+ * "🔴 New Website Enquiry — Incident — [sender name]" with no special
+ * case here. Segments pass through headerText, so an over-long name or
+ * topic is grapheme-safely shortened with an ellipsis rather than
+ * breaking the header; ordinary values pass through untouched.
+ *
+ * An incident report carries the incident block instead of a message
+ * and never a company (its form asks neither), so those rows are the
+ * incident's own three fields, and the company row is omitted rather
+ * than rendered as absent.
+ *
+ * @param {{ enquiryId: string, submittedAt: Date,
+ *           enquirer: { name: string, email: string, company: string | null },
+ *           topic: string, message: string | null,
+ *           incident: null | { noticed: string, started: string, systemsAffected: string },
+ *           replyRoute: string, phone: string | null }} input
+ * @returns {{ subject: string, text: string, html: string }}
+ */
+export function renderEnquiryReceivedInternal({ enquiryId, submittedAt, enquirer, topic, message, incident = null, replyRoute, phone }) {
+  const reference = requireText(enquiryId, 'enquiryId');
+  const name = requireText(enquirer?.name, 'enquirer.name');
+  const email = requireText(enquirer?.email, 'enquirer.email');
+  const topicText = requireText(topic, 'topic');
+  const isIncident = incident !== null && incident !== undefined;
+  const messageText = isIncident ? '' : multiLineText(message);
+  if (!isIncident && messageText.length === 0) throw new TypeError('message is required');
+  const noticedText = isIncident ? multiLineText(incident.noticed) : '';
+  const startedText = isIncident ? singleLine(incident.started) : '';
+  const systemsText = isIncident ? singleLine(incident.systemsAffected) : '';
+  if (isIncident && (noticedText.length === 0 || startedText.length === 0 || systemsText.length === 0)) {
+    throw new TypeError('an incident report requires noticed, started and systemsAffected');
+  }
+  const company = enquirer?.company ? singleLine(enquirer.company) : null;
+  const byPhone = replyRoute === 'phone';
+  const phoneText = byPhone ? requireText(phone, 'phone') : null;
+  const received = formatTimestamp(submittedAt);
+
+  const subject = `🔴 New Website Enquiry — ${headerText(topicText, 60)} — ${headerText(name, 60)}`;
+  const preheader = isIncident
+    ? `${topicText} — an incident report from ${name}, sent through the website incident route.`
+    : `${topicText} — an enquiry from ${name}, sent through the website contact form.`;
+  const lead = isIncident
+    ? 'Sent through the incident route on cybervalida.com. Reply to this email to answer the reporter directly.'
+    : 'Sent through the contact form on cybervalida.com. Reply to this email to answer the enquirer directly.';
+  const retentionNote = 'This enquiry is kept for one year from the date it was received, and is then deleted — as the Privacy Notice states.';
+  const footerLine = 'Valida · Website enquiries';
+
+  const text = [
+    isIncident ? 'An incident report has arrived.' : 'A new enquiry has arrived.',
+    '',
+    lead,
+    '',
+    `Topic: ${topicText}`,
+    `Name: ${name}`,
+    `Email: ${email}`,
+    ...(isIncident ? [] : [`Company: ${company ?? 'Not given'}`]),
+    `Reply by: ${byPhone ? 'Phone' : 'Email'}`,
+    ...(byPhone ? [`Phone: ${phoneText}`] : []),
+    `Received (UTC): ${received}`,
+    `Enquiry reference: ${reference}`,
+    '',
+    ...(isIncident
+      ? ['What they noticed:', noticedText, '', `When it started: ${startedText}`, `Systems affected: ${systemsText}`]
+      : ['Message:', messageText]),
+    '',
+    retentionNote,
+    '',
+    footerLine,
+    '',
+  ].join('\n');
+
+  const paragraphsOf = (value) =>
+    value
+      .split('\n')
+      .map((line) => `<p style="${STYLE.paragraph}">${escapeHtml(line)}</p>`)
+      .join('');
+  const messageParagraphs = paragraphsOf(messageText);
+  const incidentCell = isIncident
+    ? `<tr>${cell(
+        COLOR.surface,
+        'padding:24px 40px 0 40px;',
+        `<p style="${STYLE.metaLabel}">What they noticed</p>${paragraphsOf(noticedText)}` +
+          `<p style="${STYLE.metaLabel}">When it started</p><p style="${STYLE.paragraph}">${escapeHtml(startedText)}</p>` +
+          `<p style="${STYLE.metaLabel}">Systems affected</p><p style="${STYLE.paragraph}">${escapeHtml(systemsText)}</p>`,
+        'v-gutter',
+      )}</tr>`
+    : '';
+
+  const html = conceptADocument({
+    subject,
+    preheader,
+    bodyRows: [
+      opening({
+        eyebrow: isIncident ? 'INCIDENT REPORT / NEW' : 'WEBSITE ENQUIRY / NEW',
+        headline: isIncident ? 'An incident report has arrived.' : 'A new enquiry has arrived.',
+        leadHtml: escapeHtml(lead),
+      }),
+      hairline({ below: false }),
+      metadataRow('Topic', escapeHtml(topicText), false),
+      metadataRow('Name', escapeHtml(name), false),
+      metadataRow('Email', escapeHtml(email), true),
+      ...(isIncident ? [] : [metadataRow('Company', escapeHtml(company ?? 'Not given'), false)]),
+      metadataRow('Reply by', byPhone ? 'Phone' : 'Email', false),
+      ...(byPhone ? [metadataRow('Phone', escapeHtml(phoneText), true)] : []),
+      metadataRow('Received (UTC)', escapeHtml(received), false),
+      metadataRow('Enquiry reference', escapeHtml(reference), true),
+      ...(isIncident
+        ? [incidentCell]
+        : [`<tr>${cell(COLOR.surface, 'padding:24px 40px 0 40px;', `<p style="${STYLE.metaLabel}">Message</p>${messageParagraphs}`, 'v-gutter')}</tr>`]),
+      `<tr>${cell(COLOR.surface, 'padding:24px 40px 0 40px;', `<p style="${STYLE.note}">${escapeHtml(retentionNote)}</p>`, 'v-gutter v-note')}</tr>`,
+      hairline(),
+      footer(footerLine),
     ],
   });
   return { subject, text, html };

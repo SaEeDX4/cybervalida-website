@@ -1,82 +1,162 @@
-/**
- * Project-owned icon set.
- *
- * Doc 08 section 59 permits either one maintained icon package or controlled
- * project-owned SVG icons. Project-owned icons are used here: they add no
- * dependency, guarantee a single consistent family (Doc 03 section 49 forbids
- * mixing families) and keep a uniform 24x24 bounding box with a
- * thin-to-medium stroke.
- *
- * All icons inherit currentColor. Icons are decorative by default and are
- * hidden from assistive technology unless a `title` is supplied, which turns
- * the icon into a labelled image (Doc 08 section 61).
- */
+import {
+  AlertTriangle,
+  ArrowRight,
+  ArrowUpRight,
+  Bug,
+  Building2,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  ClipboardCheck,
+  Cloud,
+  ExternalLink,
+  Eye,
+  FileSearch,
+  FileText,
+  Globe,
+  Info,
+  KeyRound,
+  ListChecks,
+  Lock,
+  Mail,
+  Menu,
+  MessageSquare,
+  Network,
+  Phone,
+  Radar,
+  Rocket,
+  ScanLine,
+  Search,
+  Server,
+  Settings2,
+  Shield,
+  ShieldCheck,
+  Upload,
+  Users,
+  Wrench,
+  X,
+} from 'lucide-react';
 
-const PATHS = {
-  arrowRight: <path d="M4 12h15m0 0-6-6m6 6-6 6" />,
-  check: <path d="m4.5 12.5 5 5 10-11" />,
-  close: <path d="M6 6l12 12M18 6L6 18" />,
-  // Added in A3 for the mobile navigation trigger. Doc 03 section 49 forbids
-  // mixing icon families, so it joins this set rather than arriving from a
-  // package: same 24x24 box, same stroke weight, same cap/join treatment.
-  menu: <path d="M4 7h16M4 12h16M4 17h16" />,
-  // Added for the Job editor's section disclosure (Proposal 3), under the
-  // same family rules as the A3 menu glyph: callers rotate it to signal the
-  // expanded state rather than a second glyph joining the set.
-  chevronDown: <path d="m5 9.5 7 7 7-7" />,
-  info: (
-    <>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 11v5.5M12 7.75v.5" />
-    </>
-  ),
-  alert: (
-    <>
-      <path d="M12 4.5 2.8 20h18.4L12 4.5Z" />
-      <path d="M12 10v4.25M12 17.4v.35" />
-    </>
-  ),
-  shieldCheck: (
-    <>
-      <path d="M12 3.2 4.8 6.1v5.4c0 4.2 2.9 8 7.2 9.3 4.3-1.3 7.2-5.1 7.2-9.3V6.1L12 3.2Z" />
-      <path d="m8.9 12.1 2.2 2.2 4-4.4" />
-    </>
-  ),
-  upload: (
-    <>
-      <path d="M12 15.5V4m0 0L8 8m4-4 4 4" />
-      <path d="M4.5 15v3.5a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5V15" />
-    </>
-  ),
+/**
+ * The icon system (Phase 2 §4, Phase 4 Step 1; reconciled at the
+ * Step 1 gate fix, 2026-12-14 — CR-F-005) — Lucide, pinned
+ * (lucide-react 1.91.0 in package.json; bump only with a re-run of the
+ * subset gate in Icon.test.jsx). This module is the ONLY place Lucide
+ * is imported: components consume the wrapper, so the family, the
+ * stroke (1.75) and the subset have one door. Per-icon imports keep
+ * every glyph the site does not use out of the bundle.
+ *
+ * The registry is the spec's permitted set, exactly: §4's 35 glyphs
+ * (transcribed in iconSpec.js, the mirror the gate pins against) plus
+ * the one glyph the dated §4 Addendum E permits (upload — the Apply
+ * résumé field). A glyph outside that set is a design decision (a spec
+ * amendment), never an import. Wrapper names keep the camelCase
+ * vocabulary existing consumers already use; ICON_SOURCES states the
+ * Lucide published name each wrapper maps to, so the gate can compare
+ * the registry against the spec mirror mechanically.
+ *
+ * Icons inherit currentColor and are decorative by default
+ * (aria-hidden); a `title` turns the icon into a labelled image
+ * (Doc 08 section 61). An unknown name renders nothing, as before.
+ */
+const GLYPHS = {
+  shield: Shield,
+  shieldCheck: ShieldCheck,
+  lock: Lock,
+  key: KeyRound,
+  eye: Eye,
+  radar: Radar,
+  bug: Bug,
+  server: Server,
+  cloud: Cloud,
+  network: Network,
+  fileSearch: FileSearch,
+  scanLine: ScanLine,
+  search: Search,
+  clipboardCheck: ClipboardCheck,
+  settings: Settings2,
+  wrench: Wrench,
+  rocket: Rocket,
+  checkCircle: CheckCircle2,
+  listChecks: ListChecks,
+  mail: Mail,
+  messageSquare: MessageSquare,
+  fileText: FileText,
+  externalLink: ExternalLink,
+  arrowRight: ArrowRight,
+  arrowUpRight: ArrowUpRight,
+  chevronDown: ChevronDown,
+  menu: Menu,
+  close: X,
+  info: Info,
+  alert: AlertTriangle,
+  check: Check,
+  users: Users,
+  building: Building2,
+  globe: Globe,
+  phone: Phone,
+  upload: Upload,
 };
 
-export const ICON_NAMES = Object.keys(PATHS);
+/** Wrapper name → Lucide published name (the gate's comparison surface). */
+export const ICON_SOURCES = Object.freeze({
+  shield: 'shield',
+  shieldCheck: 'shield-check',
+  lock: 'lock',
+  key: 'key-round',
+  eye: 'eye',
+  radar: 'radar',
+  bug: 'bug',
+  server: 'server',
+  cloud: 'cloud',
+  network: 'network',
+  fileSearch: 'file-search',
+  scanLine: 'scan-line',
+  search: 'search',
+  clipboardCheck: 'clipboard-check',
+  settings: 'settings-2',
+  wrench: 'wrench',
+  rocket: 'rocket',
+  checkCircle: 'check-circle-2',
+  listChecks: 'list-checks',
+  mail: 'mail',
+  messageSquare: 'message-square',
+  fileText: 'file-text',
+  externalLink: 'external-link',
+  arrowRight: 'arrow-right',
+  arrowUpRight: 'arrow-up-right',
+  chevronDown: 'chevron-down',
+  menu: 'menu',
+  close: 'x',
+  info: 'info',
+  alert: 'alert-triangle',
+  check: 'check',
+  users: 'users',
+  building: 'building-2',
+  globe: 'globe',
+  phone: 'phone',
+  upload: 'upload',
+});
+
+export const ICON_NAMES = Object.keys(GLYPHS);
 
 export default function Icon({ name, size = 'md', title, className = '', ...rest }) {
-  const glyph = PATHS[name];
-  if (!glyph) return null;
+  const Glyph = GLYPHS[name];
+  if (!Glyph) return null;
 
   const decorative = !title;
+  const dimension = `var(--icon-${size})`;
 
   return (
-    <svg
+    <Glyph
       className={className}
-      width={`var(--icon-${size})`}
-      height={`var(--icon-${size})`}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      strokeWidth={1.75}
       role={decorative ? undefined : 'img'}
-      aria-hidden={decorative ? 'true' : undefined}
+      aria-hidden={decorative ? true : undefined}
       aria-label={title}
       focusable="false"
-      style={{ flex: 'none' }}
+      style={{ width: dimension, height: dimension, flex: 'none' }}
       {...rest}
-    >
-      {glyph}
-    </svg>
+    />
   );
 }

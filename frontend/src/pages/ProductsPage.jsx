@@ -1,11 +1,14 @@
 import { Link } from 'react-router';
 import Container from '../components/layout/Container/Container.jsx';
-import Section, { SectionEyebrow } from '../components/layout/Section/Section.jsx';
+import Section from '../components/layout/Section/Section.jsx';
+import MProduct from '../components/content/MProduct/MProduct.jsx';
+import Reveal from '../components/motion/Reveal.jsx';
 import Button from '../components/ui/Button/Button.jsx';
 import Icon from '../components/ui/Icon/Icon.jsx';
+import HeroSplit from '../components/heroes/HeroSplit.jsx';
 import PageMeta from '../components/seo/PageMeta.jsx';
 import { STATIC_HEADS } from '../seo/routeHeads.js';
-import { CONTACT_GENERAL_ENQUIRIES_PATH } from '../routes/paths.js';
+import { CONTACT_GENERAL_ENQUIRIES_PATH, ROUTES } from '../routes/paths.js';
 import { SERVICES_CTA } from './ServicesPage.content.js';
 import {
   BADGE_EXPLAINER_PATH,
@@ -13,12 +16,15 @@ import {
   HOW_WE_BUILD,
   MORE_FROM_VALIDA,
   PRODUCTS,
+  PRODUCTS_CTA_EYEBROW,
   PRODUCTS_INDEX,
 } from './ProductsPage.content.js';
 import { STANDARD_LINK_LABEL } from './HowWeBuildPage.content.js';
 import ProductFeature from '../features/products/components/ProductFeature.jsx';
+import ProductMedia from '../features/products/components/ProductMedia.jsx';
 import InDevelopmentPanel from '../features/products/components/InDevelopmentPanel.jsx';
 import styles from './ProductsPage.module.css';
+import eyebrowStyles from '../components/ui/Eyebrow/eyebrow.module.css';
 
 /**
  * Products — Proposal 4 (roadmap item B1), owner approval 2026-12-06.
@@ -32,39 +38,70 @@ import styles from './ProductsPage.module.css';
  * carries no outbound link: leaving the site happens only from a
  * product's own page (UX-15).
  *
+ * Phase 4 Step 5 (the Phase 3 prototype's anatomy, GA-3 §2): the hero
+ * is the T-Hero-Split — statement and actions left, the product's one
+ * media slot right (the mark-and-index panel until the GA-3 hero
+ * capture lands; the framed capture after) — engaging at the named
+ * --hero-split container threshold (§1.1). CR-F-025 (central merge):
+ * the hero now consumes the shared HeroSplit component, as the
+ * Services pages do — Step 5's hand-rolled split is retired. The
+ * judged deltas (container semantics, title font, measures, eyebrow
+ * treatment, D-3 ladder) are the merge plan §3's D-1…D-5, reserved
+ * for WS-VIS's post-merge arbitration. The featured product sits
+ * in the M-Product shelf, whose Built-by-Valida sign-off stands at the
+ * shelf's own rank (Phase 1 §3.5); the hero's primary action anchors
+ * to it (Phase 1 §4.4's Products exception: the product primary leads).
+ *
  * Copy lives in ProductsPage.content.js under the claim-control rules
  * documented there.
  */
 export default function ProductsPage() {
   const liveProducts = PRODUCTS.filter((product) => product.status === 'live');
+  const featured = liveProducts[0];
 
   return (
     <>
       <PageMeta {...STATIC_HEADS.PRODUCTS} />
 
-      {/* 1 — STATEMENT */}
+      {/* 1 — STATEMENT + THE PRODUCT'S MEDIA SLOT (T-Hero-Split) */}
       <section className={styles.hero} aria-labelledby="products-heading">
         <Container width="wide">
-          <div className={styles.heroInner}>
-            <SectionEyebrow>{PRODUCTS_INDEX.eyebrow}</SectionEyebrow>
-            <h1 id="products-heading" className={`t-h1 ${styles.heroHeading}`}>
-              {PRODUCTS_INDEX.heading}
-            </h1>
-            <span className={styles.heroRule} aria-hidden="true" />
-            <p className={`t-body-lg ${styles.heroBody}`}>{PRODUCTS_INDEX.intro}</p>
-          </div>
+          <HeroSplit
+            eyebrow={PRODUCTS_INDEX.eyebrow}
+            title={PRODUCTS_INDEX.heading}
+            lead={PRODUCTS_INDEX.intro}
+            titleId="products-heading"
+            media={featured ? <ProductMedia media={featured.media} priority /> : null}
+          >
+            <Button
+              href="#eagergo"
+              variant="primary"
+              size="large"
+              data-measure-event="product_cta_click"
+              data-measure-route={ROUTES.PRODUCTS}
+            >
+              {PRODUCTS_INDEX.featureCta}
+            </Button>
+            <Button href={`#${BADGE_SECTION_ID}`} variant="ghost" size="large">
+              {PRODUCTS_INDEX.buildCta} →
+            </Button>
+          </HeroSplit>
         </Container>
       </section>
 
-      {/* 2 — THE LIVE PRODUCTS, FEATURED */}
-      <Section spacing="lg" aria-label="Featured products">
+      {/* 2 — THE LIVE PRODUCTS, FEATURED (the M-Product shelf) */}
+      <Section spacing="lg" aria-label="Featured products" id="eagergo">
         <Container width="wide">
           <p className={`t-body ${styles.rationale}`}>{MORE_FROM_VALIDA.rationale}</p>
-          <div className={styles.features}>
-            {liveProducts.map((product) => (
-              <ProductFeature key={product.slug} product={product} />
-            ))}
-          </div>
+          <Reveal>
+            <MProduct standardHref={BADGE_EXPLAINER_PATH}>
+              <div className={styles.features}>
+                {liveProducts.map((product) => (
+                  <ProductFeature key={product.slug} product={product} />
+                ))}
+              </div>
+            </MProduct>
+          </Reveal>
         </Container>
       </Section>
 
@@ -85,7 +122,7 @@ export default function ProductsPage() {
       >
         <Container width="wide">
           <div className={styles.buildHead}>
-            <SectionEyebrow>{HOW_WE_BUILD.eyebrow}</SectionEyebrow>
+            <p className={`t-label ${eyebrowStyles.eyebrow}`}>{HOW_WE_BUILD.eyebrow}</p>
             <h2 id="how-we-build-heading" className={`t-h2 ${styles.buildHeading}`}>
               {HOW_WE_BUILD.heading}
             </h2>
@@ -113,7 +150,13 @@ export default function ProductsPage() {
               ))}
             </ul>
             <div>
-              <Button as={Link} href={BADGE_EXPLAINER_PATH} variant="secondary" size="standard">
+              <Button
+                as={Link}
+                href={BADGE_EXPLAINER_PATH}
+                variant="secondary"
+                size="standard"
+                className={styles.standardCta}
+              >
                 {STANDARD_LINK_LABEL}
               </Button>
             </div>
@@ -125,7 +168,7 @@ export default function ProductsPage() {
       <Section spacing="lg" surface="secondary" aria-labelledby="products-cta-heading">
         <Container width="wide">
           <div className={styles.cta}>
-            <SectionEyebrow>{SERVICES_CTA.eyebrow}</SectionEyebrow>
+            <p className={`t-label ${eyebrowStyles.eyebrow}`}>{PRODUCTS_CTA_EYEBROW}</p>
             <h2 id="products-cta-heading" className={`t-h2 ${styles.ctaHeading}`}>
               {SERVICES_CTA.heading}
             </h2>

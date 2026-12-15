@@ -1,0 +1,19 @@
+/* T-Hero-Task (Phase 2 §7.8): compact, task register. */
+.task {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.standfirst {
+  color: var(--color-text-secondary);
+  max-inline-size: 66ch;
+  /* Orphan control (CT-3): the same text-wrap device the type system
+     applies to every heading role (typography.css: balance), spent on
+     the hero's lede — the lines are evened so no measure strands a
+     one-word last line. (`pretty` was tried first: it cured 920/1440
+     but still stranded the last word at 740 — balance is the measure
+     that holds at all five captured widths.) */
+  text-wrap: balance;
+}

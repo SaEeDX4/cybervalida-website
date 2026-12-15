@@ -24,7 +24,13 @@
   /* Text */
   --color-text-primary: #f4f7fa;
   --color-text-secondary: #b6c0cc;
-  --color-text-muted: #7e8997;
+  /* v2 (Phase 2 §1.1, the system's one colour value change): muted text
+     #7e8997 -> #8b98a8. At the old value it measured 4.58:1 on the worst
+     surface (bg-primary) — 0.08 above the AA floor with no margin for
+     rendering variance; the new value measures 5.55:1 there and stays
+     below secondary everywhere, so the hierarchy is unchanged. Pinned by
+     src/styles/contrast.test.js and tokens.test.js. */
+  --color-text-muted: #8b98a8;
   --color-silver: #c9d1da;
 
   /* Borders — thin and subtle (Doc 03 section 37) */
@@ -108,25 +114,59 @@
   --weight-medium: 500;
   --weight-semibold: 600;
 
-  /* Fluid scale — mobile minimum to desktop maximum (Doc 03 section 25) */
+  /* Fluid scale — mobile minimum to desktop maximum (Doc 03 section 25).
+     v2 (Phase 2 §2.2): the scale is closed and role-bound — eleven styles,
+     each bound to one role; a role mismatch is a defect. Two maxima were
+     tightened: body-lg 21 -> 20 and body 18 -> 17, so long-form reading
+     sits at the size the measure (66ch) was set for. Role mapping:
+     display -> --text-display; title-1/2/3 -> --text-h1/h2/h3 (the h*
+     names are the same styles, kept for existing consumers); headline ->
+     --text-h4 (Inter semibold, set by the class, not the token). */
   --text-display: clamp(3rem, 1.6rem + 6.2vw, 5.5rem);      /*  48 -> 88 */
   --text-h1: clamp(2.625rem, 1.55rem + 4.7vw, 4.5rem);      /*  42 -> 72 */
   --text-h2: clamp(2.125rem, 1.4rem + 3.2vw, 3.5rem);       /*  34 -> 56 */
   --text-h3: clamp(1.75rem, 1.35rem + 1.75vw, 2.5rem);      /*  28 -> 40 */
   --text-h4: clamp(1.375rem, 1.2rem + 0.75vw, 1.75rem);     /*  22 -> 28 */
-  --text-body-lg: clamp(1.125rem, 1.05rem + 0.33vw, 1.3125rem); /* 18 -> 21 */
-  --text-body: clamp(1rem, 0.96rem + 0.17vw, 1.125rem);     /*  16 -> 18 */
+  --text-body-lg: clamp(1.125rem, 1.05rem + 0.33vw, 1.25rem); /* 18 -> 20 */
+  --text-body: clamp(1rem, 0.97rem + 0.13vw, 1.0625rem);   /*  16 -> 17 */
   --text-body-sm: clamp(0.875rem, 0.86rem + 0.06vw, 0.9375rem); /* 14 -> 15 */
   --text-caption: clamp(0.75rem, 0.74rem + 0.06vw, 0.8125rem);  /* 12 -> 13 */
   --text-label: clamp(0.8125rem, 0.8rem + 0.06vw, 0.875rem);    /* 13 -> 14 */
+
+  /* The composed standard document's internal scale (StandardDocument).
+     The document is a fixed-scale artefact — a composed page, not fluid
+     page type: its prototype measures are fixed sizes and its proportions
+     are part of the artefact (the A-17 closure measured them identical
+     to the passed prototype). The sizes live here, in the token layer,
+     so the component states no font-size literal (CR-F-012); they
+     deliberately do not fluid-scale with the viewport. */
+  --text-doc-title: 1.75rem;
+  --text-doc-clause: 1rem;
+  --text-doc-link: 0.875rem;
 
   --leading-tight: 1.05;
   --leading-heading: 1.15;
   --leading-snug: 1.35;
   --leading-body: 1.65;
 
+  /* Per-role leading and tracking (Phase 2 §2.2). The generic values above
+     stay for existing consumers; the role classes in typography.css use
+     these. */
+  --leading-display: 1.05;
+  --leading-title-1: 1.08;
+  --leading-title-2: 1.12;
+  --leading-title-3: 1.18;
+  --leading-headline: 1.3;
+  --leading-body-lg: 1.6;
+  --leading-body-sm: 1.55;
+  --leading-caption: 1.5;
+  --leading-label: 1.4;
+
   --tracking-display: -0.03em;
   --tracking-heading: -0.015em;
+  --tracking-title-1: -0.025em;
+  --tracking-title-2: -0.02em;
+  --tracking-headline: -0.01em;
   --tracking-body: 0;
   --tracking-label: 0.02em;
   --tracking-micro: 0.14em;
@@ -167,14 +207,28 @@
   /* Fluid gutters: 20px small mobile -> 64px large desktop */
   --gutter: clamp(1.25rem, 0.9rem + 1.6vw, 4rem);
 
+  /* The one named container-query value (Phase 4 Addendum A, absorbing
+     prototype treatment T-HERO-SPLIT-1120): the Home hero splits into two
+     columns when its CONTAINER is at least this wide, and stacks below
+     it. It is not a breakpoint — the breakpoint set stays {600, 900,
+     1240}. CSS container queries cannot read a var(), so this token is
+     the named source of truth and the hero's @container prelude states
+     the same value; the gate (styles/breakpoints.test.js) permits 1120
+     in a @container prelude only, never in @media. */
+  --hero-split: 1120px;
+
   /* -----------------------------------------------------------------------
    * RADIUS (Doc 03 section 38, Doc 08 section 41)
+   * v2 (Phase 2 §3.1): cards take --radius-md (12px); --radius-lg is the
+   * media/doc-card value; the pill belongs to the CTA family and chips
+   * only — never to cards. --radius-xl is legacy-only: existing consumers
+   * keep it, new surfaces must not take it.
    * --------------------------------------------------------------------- */
   --radius-xs: 4px;
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
-  --radius-xl: 22px;
+  --radius-xl: 22px; /* legacy only — see note above */
   --radius-pill: 999px;
 
   /* -----------------------------------------------------------------------
@@ -200,6 +254,35 @@
   --duration-slow: 420ms;
   --duration-hero: 900ms;
   --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* v2 motion tokens (Phase 2 §8, from research R3 §11 — "calm, precise,
+     engineered"). New work uses these; the Doc 03 durations above remain
+     for existing consumers until their surfaces are rebuilt. Exits are
+     faster than entrances (--dur-micro out vs --dur-state in is the
+     panel case); --dur-hero is spent once per page, on the hero only. */
+  --dur-instant: 80ms;
+  --dur-micro: 150ms;
+  --dur-state: 220ms;
+  --dur-panel: 320ms;
+  --dur-section: 560ms;
+  --dur-hero: 1100ms;
+  /* P8's pattern-fixed duration (R3 §11.5): the Route Veil's crossfade.
+     Pattern-fixed values live in the token layer like any other duration
+     (CR-F-013) — base.css consumes this, never the literal. The JS mirror
+     is styles/motion.js, pinned against this sheet by styles/motion.test.js. */
+  --dur-veil: 240ms;
+  /* P10's pattern-fixed durations (R3 §11.5 lineage): the drawn check's
+     ring and mark run 400 ms, the mark delayed 120 ms behind the ring.
+     Pattern-fixed values live in the token layer like any other
+     duration (CR-F-017) — ContactPage.module.css consumes these, never
+     the literals. The JS mirror is styles/motion.js, pinned against
+     this sheet by styles/motion.test.js. */
+  --dur-check: 400ms;
+  --dur-check-delay: 120ms;
+  --stagger: 60ms;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-inout: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-exit: cubic-bezier(0.55, 0, 1, 0.45);
 
   /* Ambient motion. Doc 03 section 71 allows continuous hero motion to run
      slower than the interaction durations above; these are the canonical
@@ -251,4 +334,36 @@
   --z-overlay: 200;
   --z-dialog: 300;
   --z-skiplink: 400;
+
+  /* -----------------------------------------------------------------------
+   * COMPONENT TOKENS (Tier 3 — Phase 2 §0/§1.4)
+   * A component token references Tier-2 semantic tokens only — never a raw
+   * value, never another component's token — so a component can be
+   * re-skinned in one place without touching its stylesheet. Values that
+   * must composite (the header's translucent background) are stated here
+   * so the §11.1 contrast pairs have a single source.
+   * --------------------------------------------------------------------- */
+  --cmp-header-bg: color-mix(in srgb, var(--color-bg-primary) 92%, transparent);
+  --cmp-header-border: var(--color-border-subtle);
+  --cmp-button-primary-bg: var(--color-accent);
+  --cmp-button-primary-bg-hover: var(--color-accent-bright);
+  --cmp-button-primary-bg-active: var(--color-accent-deep);
+  --cmp-button-primary-text: var(--color-on-accent);
+  --cmp-button-primary-text-active: var(--color-on-accent-deep);
+  --cmp-button-secondary-border: var(--color-control-border);
+  --cmp-button-secondary-border-hover: var(--color-control-border-hover);
+  --cmp-button-secondary-text: var(--color-text-primary);
+  --cmp-card-bg: var(--color-surface);
+  --cmp-card-bg-raised: var(--color-surface-raised);
+  --cmp-card-border: var(--color-border-subtle);
+  --cmp-card-border-hover: var(--color-border-medium);
+  --cmp-input-bg: var(--color-surface);
+  --cmp-input-border: var(--color-control-border);
+  --cmp-input-border-hover: var(--color-control-border-hover);
+  --cmp-link: var(--color-accent-bright);
+  --cmp-badge-border: var(--color-border-medium);
+  --cmp-badge-text: var(--color-text-secondary);
+  --cmp-door-bg: var(--color-surface-raised);
+  --cmp-door-border: var(--color-border-medium);
+  --cmp-door-label: var(--color-silver);
 }

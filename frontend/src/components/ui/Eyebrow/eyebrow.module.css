@@ -1,0 +1,28 @@
+/*
+ * The section eyebrow layout — single source (CR-F-030, central
+ * merge). This block (inline-flex row, leading accent rule via
+ * ::before, muted colour) lived as six declaration-identical copies —
+ * Section, ProductsPage, ProductDetailPage, InDevelopmentPanel,
+ * ProductFeature, IncidentPage — and lives here only now; every
+ * consumer imports the class from this module and composes it with
+ * its own type class (`t-label`; SectionEyebrow's `t-eyebrow` is a
+ * separate, already-ruled matter this module does not touch). The
+ * reduced colour-only `.eyebrow` variants in the hero and content
+ * sheets are a different, smaller pattern — not this module's
+ * concern.
+ */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+/* Short accent rule — one of the few deliberate uses of the accent colour
+   outside interactive elements (Doc 03 section 9). */
+.eyebrow::before {
+  content: "";
+  inline-size: var(--space-6);
+  block-size: 1px;
+  background: linear-gradient(90deg, var(--color-accent), transparent);
+}

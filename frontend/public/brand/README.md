@@ -10,6 +10,7 @@ Approved identity: shield + stylized V + metallic silver/white + electric blue o
 - `valida-logo-horizontal-transparent.png` — preferred header/navbar lockup on dark surfaces.
 - `valida-logo-horizontal-transparent-500.png` — the same lockup, resampled only to 500 x 114 px, used by the website header.
 - `valida-mark-transparent-512.png` — symbol-only transparent mark.
+- Derived web-delivery variants (2026-12-14, PERF-08 — resampled only from the files above, artwork unmodified; alpha preserved in every format): `valida-logo-horizontal-transparent-334.png/.webp/.avif` and `valida-logo-horizontal-transparent-500.webp/.avif` — header lockup srcset (334w = 2× the widest rendered width; 500w = master width). `valida-mark-transparent-60.png/.webp/.avif` and `valida-mark-transparent-90.png/.webp/.avif` — footer mark srcset (60w = 2×, 90w = 3× the 30 px rendered slot). PNG/WebP encoded with Pillow (WebP lossless for the mark, q92 for the lockup); AVIF with libavif via pillow-avif-plugin, q82.
 - `valida-logo-full-transparent-cropped.png` — full stacked lockup with transparent background.
 - `valida-app-icon-512.png`, `valida-app-icon-192.png` — PWA/app icons.
 - `valida-app-icon-180.png` — Apple touch icon.

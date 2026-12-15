@@ -377,3 +377,77 @@ describe('How We Build — rendering', () => {
     expect(await findAccessibilityViolations(container)).toEqual([]);
   });
 });
+
+describe('How We Build — Phase 4 Step 7 wiring (P3, P4, A-06, W-6)', () => {
+  it('mounts the P3 Scroll Witness, decorative and transform-driven', async () => {
+    const { container } = renderAt('/how-we-build');
+    await screen.findByRole('heading', { level: 1 });
+    const fill = container.querySelector('main [style*="scaleX"]');
+    expect(fill).not.toBeNull();
+    expect(fill.closest('[aria-hidden="true"]')).not.toBeNull();
+  });
+
+  it('keeps the privacy link arrow glued to its last word (W-6)', async () => {
+    renderAt('/how-we-build');
+    await screen.findByRole('heading', { level: 1 });
+    const link = screen.getByRole('link', { name: /Read Eagergo’s privacy & security summary/ });
+    // Non-breaking space + arrow: the arrow can never wrap alone.
+    expect(link.textContent.endsWith('summary\u00A0\u2192')).toBe(true);
+  });
+
+  it('exposes the current clause with aria-current="location" (A-06 scrollspy)', async () => {
+    const instances = [];
+    class FakeIntersectionObserver {
+      constructor(callback, options) {
+        this.callback = callback;
+        this.options = options;
+        this.targets = [];
+        instances.push(this);
+      }
+      observe(target) {
+        this.targets.push(target);
+      }
+      unobserve() {}
+      disconnect() {}
+    }
+    const realIO = globalThis.IntersectionObserver;
+    globalThis.IntersectionObserver = FakeIntersectionObserver;
+    try {
+      const { act } = await import('@testing-library/react');
+      renderAt('/how-we-build');
+      await screen.findByRole('heading', { level: 1 });
+
+      const spy = instances.find((instance) => instance.options?.rootMargin?.includes('-184px'));
+      expect(spy).toBeTruthy();
+      expect(spy.targets.map((target) => target.id)).toEqual(
+        HWB.CONTENTS.entries.map((entry) => entry.id),
+      );
+
+      const nav = screen.getByRole('navigation', { name: HWB.CONTENTS.label });
+      const linkFor = (id) => nav.querySelector(`a[href="#${id}"]`);
+      expect(linkFor(HWB.HWB_IDS.signOff).getAttribute('aria-current')).toBeNull();
+
+      await act(async () => {
+        spy.callback(
+          [{ target: document.getElementById(HWB.HWB_IDS.signOff), isIntersecting: true }],
+          spy,
+        );
+      });
+      expect(linkFor(HWB.HWB_IDS.signOff).getAttribute('aria-current')).toBe('location');
+
+      await act(async () => {
+        spy.callback(
+          [
+            { target: document.getElementById(HWB.HWB_IDS.signOff), isIntersecting: false },
+            { target: document.getElementById(HWB.HWB_IDS.built), isIntersecting: true },
+          ],
+          spy,
+        );
+      });
+      expect(linkFor(HWB.HWB_IDS.signOff).getAttribute('aria-current')).toBeNull();
+      expect(linkFor(HWB.HWB_IDS.built).getAttribute('aria-current')).toBe('location');
+    } finally {
+      globalThis.IntersectionObserver = realIO;
+    }
+  });
+});

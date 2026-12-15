@@ -31,8 +31,25 @@ import { buildApp } from './helpers.js';
  */
 
 describe('D3 — the event allowlist', () => {
-  it('names exactly the three events of the design', () => {
-    expect(ANALYTICS_EVENTS).toEqual(['pageview', 'enquiry_mailto_click', 'product_outbound_click']);
+  it('names exactly the events of the design', () => {
+    // The original three, unchanged (analytics continuity), plus the
+    // Phase 4 Step 0 extension (Phase 1 §4.5): the journey's conversion
+    // points and the Web-Vitals ratings, added before the first
+    // redesigned page so the baseline precedes the change.
+    expect(ANALYTICS_EVENTS).toEqual([
+      'pageview',
+      'enquiry_mailto_click',
+      'product_outbound_click',
+      'service_cta_click',
+      'product_cta_click',
+      'enquiry_start',
+      'enquiry_submit',
+      'emergency_door_click',
+      'how_we_build_referral',
+      'vitals_lcp',
+      'vitals_inp',
+      'vitals_cls',
+    ]);
   });
 
   it.each([
@@ -45,9 +62,28 @@ describe('D3 — the event allowlist', () => {
     [{ event: 'pageview', route: '/careers/security-engineer/apply' }, true],
     [{ event: 'pageview', route: '/how-we-build' }, true],
     [{ event: 'pageview', route: '/disclosure' }, true],
+    // Phase 4 Step 6 — the incident route joins the pageview table, and
+    // the door mounted on it counts its own page as the click's origin.
+    [{ event: 'pageview', route: '/under-attack' }, true],
+    [{ event: 'emergency_door_click', route: '/under-attack' }, true],
     [{ event: 'enquiry_mailto_click', route: '/contact' }, true],
     [{ event: 'product_outbound_click', route: 'eagergo.com' }, true],
     [{ event: 'product_outbound_click', route: 'eagergo.com/privacy' }, true],
+    // Phase 4 Step 0 extension — accepted shapes.
+    [{ event: 'service_cta_click', route: '/services/security-engineering' }, true],
+    [{ event: 'service_cta_click', route: '/services/security-rd' }, true],
+    [{ event: 'product_cta_click', route: '/products' }, true],
+    [{ event: 'product_cta_click', route: '/products/eagergo' }, true],
+    [{ event: 'enquiry_start', route: '/contact' }, true],
+    [{ event: 'enquiry_submit', route: '/contact' }, true],
+    [{ event: 'emergency_door_click', route: '/' }, true],
+    [{ event: 'emergency_door_click', route: '/services/vulnerability-management' }, true],
+    [{ event: 'how_we_build_referral', route: 'nav' }, true],
+    [{ event: 'how_we_build_referral', route: 'home-band' }, true],
+    [{ event: 'how_we_build_referral', route: 'service-link' }, true],
+    [{ event: 'vitals_lcp', route: '/|mobile|good' }, true],
+    [{ event: 'vitals_inp', route: '/services/security-engineering|desktop|needs-improvement' }, true],
+    [{ event: 'vitals_cls', route: '/careers/security-engineer/apply|mobile|poor' }, true],
   ])('accepts %j', (payload, _expected) => {
     expect(validateAnalyticsPayload(payload)).toEqual(payload);
   });
@@ -62,6 +98,21 @@ describe('D3 — the event allowlist', () => {
     ['a slug with unsafe characters', { event: 'pageview', route: '/careers/a_b' }],
     ['a trailing-slash route', { event: 'pageview', route: '/services/' }],
     ['the mailto event on any other page', { event: 'enquiry_mailto_click', route: '/careers' }],
+    // Phase 4 Step 0 extension — rejected shapes.
+    ['a service CTA click on the services index', { event: 'service_cta_click', route: '/services' }],
+    ['a service CTA click on a non-service page', { event: 'service_cta_click', route: '/products/eagergo' }],
+    ['an internal product click carrying an external target', { event: 'product_cta_click', route: 'eagergo.com' }],
+    ['an enquiry start on any other page', { event: 'enquiry_start', route: '/' }],
+    ['an enquiry submit on any other page', { event: 'enquiry_submit', route: '/careers' }],
+    ['an emergency door click from the admin surface', { event: 'emergency_door_click', route: '/admin' }],
+    ['a referral with an unknown source', { event: 'how_we_build_referral', route: 'footer' }],
+    ['a referral carrying a page instead of a source', { event: 'how_we_build_referral', route: '/how-we-build' }],
+    ['a vital with a raw timing instead of a bucket', { event: 'vitals_lcp', route: '/|mobile|1730' }],
+    ['a vital with an unknown form factor', { event: 'vitals_lcp', route: '/|tablet|good' }],
+    ['a vital with an unknown rating', { event: 'vitals_inp', route: '/|mobile|great' }],
+    ['a vital for the admin surface', { event: 'vitals_cls', route: '/admin|mobile|good' }],
+    ['a vital with a missing segment', { event: 'vitals_lcp', route: '/|mobile' }],
+    ['a vital with an extra field', { event: 'vitals_lcp', route: '/|mobile|good', value: 1730 }],
     ['the outbound event with a full URL', { event: 'product_outbound_click', route: 'https://eagergo.com' }],
     ['the outbound event to another host', { event: 'product_outbound_click', route: 'example.com' }],
     ['an extra field', { event: 'pageview', route: '/', visitor: 'abc' }],

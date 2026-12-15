@@ -601,6 +601,7 @@ describe('sitemap and robots (Doc 16 sections 103-113)', () => {
       '/products', '/products/eagergo',
       '/how-we-build',
       '/disclosure',
+      '/under-attack',
     ]);
     expect(urls).toEqual([
       `${SITE}/`, `${SITE}/about`, `${SITE}/careers`, `${SITE}/privacy`, `${SITE}/legal`, `${SITE}/contact`,
@@ -611,6 +612,7 @@ describe('sitemap and robots (Doc 16 sections 103-113)', () => {
       `${SITE}/products`, `${SITE}/products/eagergo`,
       `${SITE}/how-we-build`,
       `${SITE}/disclosure`,
+      `${SITE}/under-attack`,
       `${SITE}/careers/qa-open-one`, `${SITE}/careers/qa-open-two`,
     ]);
     expect(skipped).toBe(2);

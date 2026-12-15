@@ -18,6 +18,6 @@
      altered (brand pack rule 1). */
 }
 
-@media (min-width: 768px) {
+@media (min-width: 900px) {
   .logo { block-size: 38px; }
 }

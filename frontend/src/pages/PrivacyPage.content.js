@@ -38,8 +38,12 @@ export const PRIVACY_SECTIONS = [
       // D3 (roadmap item D3, Option B) — the one factual sentence the
       // measurement design calls for, added when the counting it describes
       // went live. It states no retention duration, per the rule in this
-      // file's header.
-      'To understand how this website is used, Valida keeps aggregate counts of its page views and clicks; this counting uses no cookies and records nothing that identifies a visitor.',
+      // file's header. Phase 4 Step 0 extended the sentence in the same
+      // unit of work as the counting itself: the Web-Vitals ratings the
+      // site now also counts are page-performance grades (how fast and
+      // how steady a page was), never a raw timing and never anything
+      // about the visitor.
+      'To understand how this website is used, Valida keeps aggregate counts of its page views and clicks, and of how its pages perform — how quickly they load, respond and hold their layout, recorded only as a good, needs-improvement or poor grade for the page. This counting uses no cookies and records nothing that identifies a visitor.',
     ],
   },
   {
@@ -74,6 +78,10 @@ export const PRIVACY_SECTIONS = [
     title: 'Retention',
     paragraphs: [
       'Applications and resumes are deleted manually. We keep them while the position is open and afterwards only as long as needed for the recruitment decision, possible disputes and record-keeping required by law. Email correspondence is kept in Valida’s company email archive.',
+      // Phase 4 Step 3 (COPY-09): the enquiry form's retention sentence —
+      // one year exactly, in the same unit as the form, backed by the
+      // running purge mechanism (backend enquiry retention job).
+      'Enquiries sent through the contact form on this website are kept for one year from the date we receive them, and are then deleted.',
     ],
   },
   {

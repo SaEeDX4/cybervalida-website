@@ -7,8 +7,17 @@ import { createRoot } from 'react-dom/client';
 // Latin subset only: the default entry points bundle cyrillic, greek and
 // vietnamese as well, which shipped ~1.3 MB of unused fonts. Doc 03 section 94
 // requires subsetting and the minimum necessary weights.
-import '@fontsource/space-grotesk/latin-400.css';
-import '@fontsource/space-grotesk/latin-500.css';
+//
+// Phase 4 Step 1 (PERF-04 build half, Phase 2 §6): the first load carries
+// only what first paint needs — Inter 400/500/600 (all body text) and
+// Space Grotesk 600 (the display face at its working weight). Space
+// Grotesk 400/500 are deferred until after the first render (below). The
+// one preloaded face is Space Grotesk 600: it sets the hero headline, the
+// largest above-the-fold text, and preloading it keeps the display swap
+// out of the LCP window. The preload is declared STATICALLY in the built
+// index.html by the valida-font-preload Vite plugin (Fix Pass 1,
+// PERF-04): a runtime-injected preload starts only after this bundle
+// executes, which spent most of its value before it began.
 import '@fontsource/space-grotesk/latin-600.css';
 import '@fontsource/inter/latin-400.css';
 import '@fontsource/inter/latin-500.css';
@@ -62,6 +71,21 @@ async function bootstrap() {
       <App />
     </StrictMode>,
   );
+
+  // Deferred faces (PERF-04 build half): Space Grotesk 400/500 serve
+  // sub-display settings only; loading them after the first render keeps
+  // their bytes out of the first-load budget without changing any
+  // rendered result — the font-display swap window has already closed
+  // on the preloaded 600 by the time they arrive.
+  const loadDeferredFaces = () => {
+    import('@fontsource/space-grotesk/latin-400.css');
+    import('@fontsource/space-grotesk/latin-500.css');
+  };
+  if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+    window.requestIdleCallback(loadDeferredFaces, { timeout: 2000 });
+  } else {
+    setTimeout(loadDeferredFaces, 0);
+  }
 }
 
 bootstrap();

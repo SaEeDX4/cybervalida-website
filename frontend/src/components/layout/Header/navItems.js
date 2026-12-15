@@ -20,6 +20,15 @@ import { CONTACT_GENERAL_ENQUIRIES_PATH, ROUTES } from '../../../routes/paths.js
  * exclusions above are unchanged — in particular Contact stays out of the
  * primary navigation, because the header CTA already names that route.
  *
+ * Phase 4 Step 1 (Phase 1 §3.1, owner-decided programme) supersedes the
+ * two remaining exclusions: How We Build enters the primary navigation
+ * (the standard is the trust layer the Products badge leans on) after
+ * Products, and Contact joins as a plain nav item, last — once Contact
+ * carries the enquiry form it is a destination in its own right, and a
+ * seven-item nav remains shallow. The How We Build item carries the
+ * Step 0 measurement mark: clicks on it count as `how_we_build_referral`
+ * from `nav` (Phase 1 §4.5), rendered by both navigation components.
+ *
  * The logo additionally returns Home per Doc 05 section 10. Labels are the
  * canonical strings from Document 06 section 8, with "Services" naming the
  * route Proposal 1 created.
@@ -32,8 +41,15 @@ export const PRIMARY_NAV = [
   { to: ROUTES.SERVICES, label: 'Services', end: false },
   // Products stays active across /products/:productSlug.
   { to: ROUTES.PRODUCTS, label: 'Products', end: false },
+  {
+    to: ROUTES.HOW_WE_BUILD,
+    label: 'How We Build',
+    end: false,
+    measure: { event: 'how_we_build_referral', route: 'nav' },
+  },
   // Careers stays active across /careers/:jobSlug and .../apply.
   { to: ROUTES.CAREERS, label: 'Careers', end: false },
+  { to: ROUTES.CONTACT, label: 'Contact', end: false },
 ];
 
 /**

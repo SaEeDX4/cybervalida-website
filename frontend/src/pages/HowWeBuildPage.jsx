@@ -1,8 +1,11 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import Container from '../components/layout/Container/Container.jsx';
 import Section, { SectionEyebrow } from '../components/layout/Section/Section.jsx';
 import TextLink from '../components/ui/TextLink/TextLink.jsx';
 import Icon from '../components/ui/Icon/Icon.jsx';
+import Reveal from '../components/motion/Reveal.jsx';
+import ScrollWitness from '../components/motion/ScrollWitness.jsx';
 import PageMeta from '../components/seo/PageMeta.jsx';
 import { STATIC_HEADS } from '../seo/routeHeads.js';
 import { ROUTES } from '../routes/paths.js';
@@ -83,12 +86,63 @@ function PrincipleLead({ principle }) {
   );
 }
 
+/**
+ * A-06 (second half) — the contents nav is a scrollspy: the clause the
+ * reader is currently in is exposed programmatically with
+ * aria-current="location", not left as a sighted-only state. The
+ * observer watches a reading band just under the sticky header; the
+ * first clause intersecting that band, in document order, is current.
+ * The band starts at 184 px, below the measured anchor-landing
+ * position: a clause reached by its own contents link lands with
+ * its top at 168 px (the root scroll-padding and the section's
+ * scroll-margin stack), and the band must not still contain the
+ * previous clause's tail, or the state sits one clause behind after
+ * every jump (measured, Step 7 probes 2–3). When no clause intersects (above
+ * the first clause, or between observations), the last known clause
+ * stays current — the state is never dropped mid-document. Without
+ * IntersectionObserver the nav simply carries no current state, as
+ * before.
+ */
+function useClauseScrollSpy() {
+  const [currentId, setCurrentId] = useState(null);
+
+  useEffect(() => {
+    if (typeof IntersectionObserver !== 'function') return undefined;
+    const sections = CONTENTS.entries
+      .map((entry) => document.getElementById(entry.id))
+      .filter(Boolean);
+    if (sections.length === 0) return undefined;
+
+    const visible = new Set();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) visible.add(entry.target.id);
+          else visible.delete(entry.target.id);
+        }
+        const next = CONTENTS.entries.find((entry) => visible.has(entry.id));
+        if (next) setCurrentId(next.id);
+      },
+      { rootMargin: '-184px 0px -60% 0px', threshold: 0 },
+    );
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+
+  return currentId;
+}
+
 export default function HowWeBuildPage() {
   const eagergo = PRODUCT_BY_SLUG.eagergo;
+  const currentClauseId = useClauseScrollSpy();
 
   return (
     <>
       <PageMeta {...STATIC_HEADS.HOW_WE_BUILD} />
+
+      {/* P3 Scroll Witness (§8.3): the reading-progress line under the
+          header, wired to real scroll position. */}
+      <ScrollWitness />
 
       {/* 1 — PAGE HEAD: the mark, its scope, and the document record */}
       <section className={styles.hero} aria-labelledby="how-we-build-heading">
@@ -158,7 +212,11 @@ export default function HowWeBuildPage() {
           <ul className={styles.contentsList}>
             {CONTENTS.entries.map((entry) => (
               <li key={entry.id}>
-                <a className={`t-body ${styles.contentsLink}`} href={`#${entry.id}`}>
+                <a
+                  className={`t-body ${styles.contentsLink}`}
+                  href={`#${entry.id}`}
+                  aria-current={currentClauseId === entry.id ? 'location' : undefined}
+                >
                   {entry.label}
                 </a>
               </li>
@@ -168,6 +226,7 @@ export default function HowWeBuildPage() {
       </Container>
 
       {/* 3 — SIGN-OFF (clause 02) */}
+      <Reveal>
       <Section
         spacing="lg"
         id={HWB_IDS.signOff}
@@ -203,8 +262,10 @@ export default function HowWeBuildPage() {
           </p>
         </Container>
       </Section>
+      </Reveal>
 
       {/* 4 — HOW PRODUCTS ARE BUILT (clause 03) */}
+      <Reveal>
       <Section
         spacing="lg"
         surface="secondary"
@@ -245,8 +306,10 @@ export default function HowWeBuildPage() {
           </div>
         </Container>
       </Section>
+      </Reveal>
 
       {/* 5 — VULNERABILITY HANDLING (clause 04) */}
+      <Reveal>
       <Section
         spacing="lg"
         id={HWB_IDS.vulnerabilities}
@@ -310,8 +373,10 @@ export default function HowWeBuildPage() {
           </div>
         </Container>
       </Section>
+      </Reveal>
 
       {/* 6 — PRIVACY & HONESTY (clause 05) */}
+      <Reveal>
       <Section
         spacing="lg"
         surface="secondary"
@@ -347,12 +412,18 @@ export default function HowWeBuildPage() {
           <p>
             <TextLink as={Link} to={PRIVACY.exampleHref}>
               {PRIVACY.exampleLinkLabel}
+              {/* W-6: the arrow is glued to the label's last word with a
+                  non-breaking space, so it can never orphan onto its
+                  own line at narrow widths. */}
+              <span aria-hidden="true">{'\u00A0\u2192'}</span>
             </TextLink>
           </p>
         </Container>
       </Section>
+      </Reveal>
 
       {/* 7 — WHAT THE BADGE DOES NOT MEAN (clause 06) */}
+      <Reveal>
       <Section
         spacing="lg"
         id={HWB_IDS.limits}
@@ -383,8 +454,10 @@ export default function HowWeBuildPage() {
           </div>
         </Container>
       </Section>
+      </Reveal>
 
       {/* 8 — CLOSING BLOCK: the onward routes, in audience order (HWB-25) */}
+      <Reveal>
       <Section
         spacing="lg"
         surface="secondary"
@@ -414,6 +487,7 @@ export default function HowWeBuildPage() {
           </div>
         </Container>
       </Section>
+      </Reveal>
 
       {/* COLOPHON — version, change log, maintenance rule */}
       <Container width="wide">

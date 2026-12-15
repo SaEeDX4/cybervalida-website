@@ -3,8 +3,7 @@ import { screen, within, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
   renderRoute, installJobsService, installApplicationsService, resetServices,
-  httpError, networkError, testJob,
-} from '../test/renderRoute.jsx';
+  httpError, networkError, testJob, renderRouteReady } from '../test/renderRoute.jsx';
 import { APPLY } from './ApplyPage.content.js';
 import { JOB_DETAIL } from './JobDetailPage.content.js';
 
@@ -34,14 +33,23 @@ beforeEach(() => {
 afterEach(() => resetServices());
 
 // ---------------------------------------------------------------- finding 1 --
-describe('Job Detail order follows the canonical mobile sequence (finding 1)', () => {
+/*
+ * SUPERSEDED IN PART (Phase 4 Step 8, P-11): finding 1's order — facts and
+ * the Apply CTA before the role content (Doc 05 section 92) — is reversed
+ * by P-11 on Phase 1's Persona D evidence: a mobile candidate meets the
+ * narrative before the metadata. The two order tests below pin the P-11
+ * sequence (title -> content -> facts -> Apply); every other assertion in
+ * this block (no duplicated facts, the repeated closing CTA, the closed
+ * state's absent CTA) is unchanged from finding 1.
+ */
+describe('Job Detail order follows the canonical mobile sequence (finding 1, as superseded by P-11)', () => {
   /** Position of a node in document order. */
   const indexOf = (container, node) =>
     [...container.querySelectorAll('*')].indexOf(node);
 
-  it('places key facts and the Apply CTA before the role content', async () => {
+  it('places the role content before the key facts and the summary Apply CTA (P-11)', async () => {
     serveJob(testJob());
-    const { container } = renderRoute(JOB_PATH);
+    const { container } = await renderRouteReady(JOB_PATH);
     await screen.findByRole('heading', { level: 1 });
 
     const title = screen.getByRole('heading', { level: 1, name: 'Cybersecurity Specialist' });
@@ -49,15 +57,15 @@ describe('Job Detail order follows the canonical mobile sequence (finding 1)', (
     const [primaryApply] = screen.getAllByRole('link', { name: JOB_DETAIL.primaryCta });
     const content = screen.getByRole('heading', { name: JOB_DETAIL.labels.responsibilities });
 
-    // DOM order IS the mobile order: title -> facts -> Apply -> content.
-    expect(indexOf(container, title)).toBeLessThan(indexOf(container, facts));
+    // DOM order IS the mobile order (P-11): title -> content -> facts -> Apply.
+    expect(indexOf(container, title)).toBeLessThan(indexOf(container, content));
+    expect(indexOf(container, content)).toBeLessThan(indexOf(container, facts));
     expect(indexOf(container, facts)).toBeLessThan(indexOf(container, primaryApply));
-    expect(indexOf(container, primaryApply)).toBeLessThan(indexOf(container, content));
   });
 
   it('repeats the Apply CTA after the content', async () => {
     serveJob(testJob());
-    const { container } = renderRoute(JOB_PATH);
+    const { container } = await renderRouteReady(JOB_PATH);
     await screen.findByRole('heading', { level: 1 });
     const content = screen.getByRole('heading', { name: JOB_DETAIL.labels.requirements });
     const applyLinks = screen.getAllByRole('link', { name: JOB_DETAIL.primaryCta });
@@ -68,7 +76,7 @@ describe('Job Detail order follows the canonical mobile sequence (finding 1)', (
 
   it('does not duplicate the job facts to force the order', async () => {
     serveJob(testJob());
-    const { container } = renderRoute(JOB_PATH);
+    const { container } = await renderRouteReady(JOB_PATH);
     await screen.findByRole('heading', { level: 1 });
     // Location appears exactly once: the order comes from DOM order plus CSS
     // placement, not from a second hidden copy of the facts.
@@ -76,14 +84,14 @@ describe('Job Detail order follows the canonical mobile sequence (finding 1)', (
     expect(screen.getAllByText('British Columbia, Canada')).toHaveLength(1);
   });
 
-  it('puts the closed state early and offers no Apply CTA', async () => {
+  it('puts the closed banner early, the content before the facts (P-11), and offers no Apply CTA', async () => {
     serveJob(testJob({ applicationStatus: 'CLOSED', applicationForm: null }));
-    const { container } = renderRoute(JOB_PATH);
+    const { container } = await renderRouteReady(JOB_PATH);
     await screen.findByTestId('job-closed-banner');
 
     const facts = screen.getByRole('heading', { name: JOB_DETAIL.labels.employmentDetails });
     const content = screen.getByRole('heading', { name: JOB_DETAIL.labels.responsibilities });
-    expect(indexOf(container, facts)).toBeLessThan(indexOf(container, content));
+    expect(indexOf(container, content)).toBeLessThan(indexOf(container, facts));
     expect(screen.queryByRole('link', { name: JOB_DETAIL.primaryCta })).toBeNull();
     expect(container.querySelector(`a[href="${APPLY_PATH}"]`)).toBeNull();
   });
@@ -93,7 +101,7 @@ describe('Job Detail order follows the canonical mobile sequence (finding 1)', (
 describe('Apply preserves job context metadata (finding 2)', () => {
   it('renders the canonical label, title, company and supplied facts', async () => {
     serveJob(testJob());
-    renderRoute(APPLY_PATH);
+    await renderRouteReady(APPLY_PATH);
     await screen.findByRole('heading', { level: 1 });
 
     expect(screen.getByText(APPLY.jobContextLabel)).toBeTruthy();
@@ -106,7 +114,7 @@ describe('Apply preserves job context metadata (finding 2)', () => {
 
   it('omits metadata the API did not supply, inventing nothing', async () => {
     serveJob(testJob({ compensation: undefined, weeklyHours: undefined, employmentType: undefined }));
-    renderRoute(APPLY_PATH);
+    await renderRouteReady(APPLY_PATH);
     await screen.findByRole('heading', { level: 1 });
 
     const facts = screen.getByTestId('apply-context-facts');
@@ -120,14 +128,14 @@ describe('Apply preserves job context metadata (finding 2)', () => {
       location: undefined, workArrangement: undefined, employmentType: undefined,
       weeklyHours: undefined, compensation: undefined, schedule: undefined,
     }));
-    renderRoute(APPLY_PATH);
+    await renderRouteReady(APPLY_PATH);
     await screen.findByRole('heading', { level: 1 });
     expect(screen.queryByTestId('apply-context-facts')).toBeNull();
   });
 
   it('stays a compact summary rather than a second Job Detail page', async () => {
     serveJob(testJob());
-    renderRoute(APPLY_PATH);
+    await renderRouteReady(APPLY_PATH);
     await screen.findByRole('heading', { level: 1 });
     // The role's long-form content belongs on Job Detail, not here.
     expect(screen.queryByRole('heading', { name: JOB_DETAIL.labels.responsibilities })).toBeNull();
@@ -149,7 +157,7 @@ describe('required YES_NO exposes semantic required state (finding 4)', () => {
 
   it('marks a required group aria-required', async () => {
     serveJob(withYesNo(true));
-    renderRoute(APPLY_PATH);
+    await renderRouteReady(APPLY_PATH);
     await screen.findByRole('heading', { level: 1 });
     const group = screen.getByRole('radiogroup');
     expect(group.getAttribute('aria-required')).toBe('true');
@@ -157,14 +165,14 @@ describe('required YES_NO exposes semantic required state (finding 4)', () => {
 
   it('does not mark an optional group required', async () => {
     serveJob(withYesNo(false));
-    renderRoute(APPLY_PATH);
+    await renderRouteReady(APPLY_PATH);
     await screen.findByRole('heading', { level: 1 });
     expect(screen.getByRole('radiogroup').getAttribute('aria-required')).toBeNull();
   });
 
   it('keeps native radios and the visible required indication', async () => {
     serveJob(withYesNo(true));
-    const { container } = renderRoute(APPLY_PATH);
+    const { container } = await renderRouteReady(APPLY_PATH);
     await screen.findByRole('heading', { level: 1 });
     expect(container.querySelectorAll('input[type="radio"]')).toHaveLength(2);
     // Scoped to this question's fieldset: other required fields on the form
@@ -178,7 +186,7 @@ describe('required YES_NO exposes semantic required state (finding 4)', () => {
     serveJob(withYesNo(true));
     installApplicationsService({ submitApplication: vi.fn() });
     const user = userEvent.setup();
-    renderRoute(APPLY_PATH);
+    await renderRouteReady(APPLY_PATH);
     await screen.findByRole('heading', { level: 1 });
     await fillRequired(user);
     await user.click(submitButton());
@@ -197,7 +205,7 @@ describe('IDEMPOTENCY_KEY_REUSED gets a new key (finding 5)', () => {
     const submitApplication = vi.fn().mockRejectedValue(httpError(409, 'IDEMPOTENCY_KEY_REUSED'));
     installApplicationsService({ submitApplication });
     const user = userEvent.setup();
-    renderRoute(APPLY_PATH);
+    await renderRouteReady(APPLY_PATH);
     await screen.findByRole('heading', { level: 1 });
     await fillRequired(user);
     await user.click(submitButton());
@@ -216,7 +224,7 @@ describe('IDEMPOTENCY_KEY_REUSED gets a new key (finding 5)', () => {
     const submitApplication = vi.fn().mockRejectedValue(networkError());
     installApplicationsService({ submitApplication });
     const user = userEvent.setup();
-    renderRoute(APPLY_PATH);
+    await renderRouteReady(APPLY_PATH);
     await screen.findByRole('heading', { level: 1 });
     await fillRequired(user);
     await user.click(submitButton());
@@ -237,7 +245,7 @@ describe('IDEMPOTENCY_KEY_REUSED gets a new key (finding 5)', () => {
       },
     });
     const user = userEvent.setup();
-    renderRoute(APPLY_PATH);
+    await renderRouteReady(APPLY_PATH);
     await screen.findByRole('heading', { level: 1 });
     await fillRequired(user);
     await user.click(submitButton());

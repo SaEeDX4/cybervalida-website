@@ -1,0 +1,91 @@
+/* T-Hero-Home: the split is the --hero-split CONTAINER query (Addendum
+   A) — the hero's own inline size decides, never a viewport breakpoint.
+   Below the split the proof stacks after the text column. */
+.hero {
+  container-type: inline-size;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-9);
+  align-items: center;
+}
+
+@container (min-width: 1120px) {
+  .split {
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: var(--space-10);
+  }
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-6);
+}
+
+.eyebrow {
+  color: var(--color-text-muted);
+}
+
+.mechanism {
+  color: var(--color-text-secondary);
+  max-inline-size: 34em;
+}
+
+.ctaRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+/* The hero note (Direction B): the claim-discipline line under the CTA
+   row — body-sm in muted, its strong segment in silver semibold (the
+   page composes the segments). The size is the --text-body-sm token
+   itself, not a literal restating its maximum (CR-F-012). */
+.note {
+  color: var(--color-text-muted);
+  font-size: var(--text-body-sm);
+  line-height: 1.6;
+  max-inline-size: 480px;
+}
+
+.note strong {
+  color: var(--color-silver);
+  font-weight: var(--weight-semibold);
+}
+
+.proof {
+  min-inline-size: 0;
+}
+
+/* D-3 height bands (Addendum A): at short viewport heights the hero
+   tightens — smaller display size, tighter rhythm — so the primary
+   CTA stays in the first viewport (the 800×600 legacy-desktop band
+   included). The bands are heights, not breakpoints: the frozen width
+   set is untouched, and the breakpoint gate polices these three values
+   by name (640 / 700 / 740). The display size is restated through the
+   --text-display token the .t-display class consumes. */
+@media (max-height: 740px) {
+  .hero { --text-display: clamp(2.75rem, 1.5rem + 5.2vw, 4.75rem); }
+  .main { gap: var(--space-5); }
+  .split { gap: var(--space-8); }
+  /* The text column starts at the row top rather than centring against
+     the tall proof document — centring is what pushed the CTA under
+     the fold at these heights. */
+  .split { align-items: start; }
+}
+
+@media (max-height: 700px) {
+  .hero { --text-display: clamp(2.5rem, 1.4rem + 4.6vw, 4.25rem); }
+  .main { gap: var(--space-4); }
+}
+
+@media (max-height: 640px) {
+  .hero { --text-display: clamp(2.25rem, 1.3rem + 4vw, 3.75rem); }
+  .main { gap: var(--space-3); }
+  .split { gap: var(--space-7); }
+}

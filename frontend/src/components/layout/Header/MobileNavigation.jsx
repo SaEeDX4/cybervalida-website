@@ -136,7 +136,6 @@ export default function MobileNavigation() {
       <Button
         ref={triggerRef}
         variant="secondary"
-        size="compact"
         onClick={toggle}
         aria-expanded={open}
         aria-controls={panelId}
@@ -155,6 +154,8 @@ export default function MobileNavigation() {
                     ref={index === 0 ? firstLinkRef : undefined}
                     to={item.to}
                     end={item.end}
+                    data-measure-event={item.measure?.event}
+                    data-measure-route={item.measure?.route}
                     onClick={() => closeForDestination(item.to)}
                     className={({ isActive }) =>
                       [styles.panelLink, 't-h4', isActive ? styles.panelLinkActive : '']

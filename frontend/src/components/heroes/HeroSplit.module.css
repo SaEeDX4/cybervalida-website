@@ -1,0 +1,93 @@
+/* T-Hero-Split (Phase 2 §7.8 + Addendum A): the split is the
+   --hero-split CONTAINER query — the hero's own inline size decides,
+   never a viewport breakpoint. Below the split the media stacks after
+   the text at full measure (the HB-5 lesson: a capped column in the
+   stacked band reads as a hollow, so the stacked media takes the
+   column's whole width; StandardDocument's own band rules govern the
+   document artefact itself). */
+.hero {
+  container-type: inline-size;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-8);
+  align-items: center;
+}
+
+@container (min-width: 1120px) {
+  .split {
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: var(--space-10);
+  }
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-5);
+}
+
+.eyebrow {
+  color: var(--color-text-muted);
+}
+
+.lead {
+  color: var(--color-text-secondary);
+  max-inline-size: 34em;
+}
+
+.ctaRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+.media {
+  min-inline-size: 0;
+}
+
+/* The framed slot (product screenshot frame, §5): the media fills the
+   ratio box and covers it. Unframed media (the composed document)
+   renders at its natural size. */
+.framed > * {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/* D-3 height bands (Addendum A): at short viewport heights the hero
+   tightens — smaller title size, tighter rhythm, and the text column
+   starting at the row top rather than centring against the tall
+   document — so the primary CTA stays in the first viewport. This is
+   Home's height-band compression (HeroHome) carried to this template
+   in full: the title size is restated through the --text-h1 token
+   the .t-title1 class consumes, band for band, and the split starts
+   at the row top from 740 down — centring is what pushed the CTA
+   under the fold at these heights (SG-1). The bands are heights,
+   not breakpoints: the frozen width set is untouched, and the
+   breakpoint gate polices these three values by name (640 / 700 /
+   740). */
+@media (max-height: 740px) {
+  .hero { --text-h1: clamp(2.375rem, 1.45rem + 4vw, 3.875rem); }
+  .text { gap: var(--space-4); }
+  .split { gap: var(--space-7); }
+  /* The text column starts at the row top rather than centring
+     against the tall proof document — centring is what pushed the
+     CTA under the fold at these heights. */
+  .split { align-items: start; }
+}
+
+@media (max-height: 700px) {
+  .hero { --text-h1: clamp(2.25rem, 1.35rem + 3.6vw, 3.5rem); }
+  .split { gap: var(--space-6); }
+}
+
+@media (max-height: 640px) {
+  .hero { --text-h1: clamp(2.125rem, 1.25rem + 3.2vw, 3.125rem); }
+  .text { gap: var(--space-3); }
+  .split { gap: var(--space-6); }
+}

@@ -1,9 +1,12 @@
 /*
- * ProductBadge — Proposal 4.
- * A mono-caps text label (the research's Proton lineage pattern) on the
- * semantic tokens: muted text and a hairline control border at rest, the
- * accent reserved for the glyph, so the mark reads as a statement, not
- * as decoration. No new token is introduced.
+ * ProductBadge — Proposal 4; the case ruling is Phase 4 §1.2.
+ * The badge ships in the v2 sentence-case `label` style (Phase 2
+ * §2.3/§3.4): the system's label typography in a pill with a hairline
+ * control border, the accent reserved for the glyph, so the mark reads
+ * as a statement, not as decoration. The mono-caps treatment does not
+ * ship (§1.2 — the badge is chrome, not document; the one named
+ * exception class in the system remains `.doc-label`). No new token
+ * is introduced.
  */
 .badge {
   display: inline-flex;
@@ -12,10 +15,10 @@
   padding: var(--space-3) var(--space-4);
   border: var(--border-hairline) solid var(--color-border-medium);
   border-radius: var(--radius-pill);
-  font-family: var(--font-mono);
-  font-size: var(--text-caption);
-  letter-spacing: var(--tracking-micro);
-  text-transform: uppercase;
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  line-height: var(--leading-label);
   color: var(--color-text-secondary);
   text-decoration: none;
   transition:

@@ -41,6 +41,9 @@ const ROUTES = [
   // Proposal 6 (roadmap item C1): the disclosure page joins the sweep,
   // on the same terms.
   ['Disclosure', '/disclosure', () => {}],
+  // Phase 4 Step 6 (GA-1): the incident route joins the sweep, on the
+  // same terms — lazy-loaded (P-17); settle() waits for its H1.
+  ['Incident', '/under-attack', () => {}],
   ['Service Detail — unknown', '/services/not-a-service', () => {}],
   ['404', '/no-such-route', () => {}],
   ['Careers — jobs', '/careers', () => installJobsService({ getPublishedJobs: async () => ({ items: [OPEN_JOB()] }) })],
@@ -70,7 +73,6 @@ async function settle() {
       const main = document.querySelector('main');
       expect(main?.querySelector('h1, h2')).toBeTruthy();
     },
-    { timeout: 3000 },
   );
 }
 

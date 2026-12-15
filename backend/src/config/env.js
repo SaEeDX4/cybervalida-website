@@ -345,6 +345,18 @@ export function checkNotificationSettings(settings, { isProduction }) {
       problems.push({ variable: 'RECRUITMENT_NOTIFICATION_RECIPIENT', rule: 'INTERNAL_RECIPIENT_NOT_ALLOWLISTED' });
     }
   }
+  // The same rule for the enquiry notification recipient (Phase 4 Step 3)
+  // — but only when the recipient was EXPLICITLY configured. The built-in
+  // default (the published enquiries address) must not veto an unrelated
+  // allowlist: an undeliverable default is still caught at send time and
+  // classified CONFIGURATION (operator-retryable), never silently sent.
+  if (!isProduction && settings.recipientAllowlist && settings.enquiryRecipient && settings.enquiryRecipientExplicit) {
+    const recipient = settings.enquiryRecipient.toLowerCase();
+    const domain = recipient.slice(recipient.lastIndexOf('@'));
+    if (!settings.recipientAllowlist.some((entry) => entry === recipient || entry === domain)) {
+      problems.push({ variable: 'ENQUIRY_NOTIFICATION_RECIPIENT', rule: 'ENQUIRY_RECIPIENT_NOT_ALLOWLISTED' });
+    }
+  }
   return problems;
 }
 
@@ -539,6 +551,14 @@ const baseSchema = z.object({
   APPLICATION_RATE_LIMIT_MAX: z.coerce.number().int().min(1).max(100_000).default(10),
 
   /*
+   * Enquiry rate limit — Phase 4 Step 3: the same starting policy as
+   * Apply (10 submission attempts per 15 minutes per effective client
+   * IP), counted separately under its own store name.
+   */
+  ENQUIRY_RATE_LIMIT_WINDOW_MS: z.coerce.number().int().min(1000).max(86_400_000).default(900_000),
+  ENQUIRY_RATE_LIMIT_MAX: z.coerce.number().int().min(1).max(100_000).default(10),
+
+  /*
    * Upper bound on the notification step of one Application — Milestone B5,
    * Doc 09 section 136: a notification provider that hangs must not hold the
    * API request open. The accepted Application is answered when the bound
@@ -603,6 +623,11 @@ const baseSchema = z.object({
   TRANSACTIONAL_FROM_NAME: emptyAsUnset(z.string().regex(DISPLAY_NAME, { message: 'TRANSACTIONAL_FROM_NAME' }).optional()),
   TRANSACTIONAL_REPLY_TO: emailAddress('TRANSACTIONAL_REPLY_TO'),
   RECRUITMENT_NOTIFICATION_RECIPIENT: emailAddress('RECRUITMENT_NOTIFICATION_RECIPIENT'),
+  // Phase 4 Step 3 — the enquiry notification recipient. Optional: the
+  // published enquiry address is the default (a fixed constant of the
+  // programme, owner decision D7); the variable exists so a deployment
+  // can be pointed elsewhere deliberately, never by a request.
+  ENQUIRY_NOTIFICATION_RECIPIENT: emailAddress('ENQUIRY_NOTIFICATION_RECIPIENT'),
   APPLICATION_ACKNOWLEDGEMENT_ENABLED: booleanFlag,
   EMAIL_RECIPIENT_ALLOWLIST: recipientAllowlist,
   // r4 — SMTP submission (TRANSACTIONAL_EMAIL_PROVIDER=smtp). See the section above.
@@ -643,6 +668,8 @@ const RULE_TEXT = {
   RATE_LIMIT_MAX: 'must be an integer between 1 and 100000',
   APPLICATION_RATE_LIMIT_WINDOW_MS: 'must be an integer between 1000 and 86400000 (milliseconds)',
   APPLICATION_RATE_LIMIT_MAX: 'must be an integer between 1 and 100000',
+  ENQUIRY_RATE_LIMIT_WINDOW_MS: 'must be an integer between 1000 and 86400000 (milliseconds)',
+  ENQUIRY_RATE_LIMIT_MAX: 'must be an integer between 1 and 100000',
   NOTIFICATION_TIMEOUT_MS: 'must be an integer between 100 and 60000 (milliseconds)',
   TRANSACTIONAL_EMAIL_PROVIDER:
     'must be "none", "smtp" or left unset — "smtp" is the integration for the selected provider ' +
@@ -676,6 +703,7 @@ const RULE_TEXT = {
     'control or bidirectional formatting characters',
   TRANSACTIONAL_REPLY_TO: 'must be one plain email address (no display name, list or whitespace)',
   RECRUITMENT_NOTIFICATION_RECIPIENT: 'must be one plain email address (no display name, list or whitespace)',
+  ENQUIRY_NOTIFICATION_RECIPIENT: 'must be one plain email address (no display name, list or whitespace)',
   APPLICATION_ACKNOWLEDGEMENT_ENABLED: 'must be "true" or "false"',
   BOOLEAN_FLAG: 'must be "true" or "false"',
   EMAIL_RECIPIENT_ALLOWLIST: 'must be a comma-separated list of 1-50 email addresses or @domains',
@@ -715,6 +743,9 @@ const RULE_TEXT = {
     'development and review cannot email real candidates',
   INTERNAL_RECIPIENT_NOT_ALLOWLISTED:
     'is not covered by EMAIL_RECIPIENT_ALLOWLIST — the internal new-application notification ' +
+    'could never be sent; add it (or its @domain) to the allowlist',
+  ENQUIRY_RECIPIENT_NOT_ALLOWLISTED:
+    'is not covered by EMAIL_RECIPIENT_ALLOWLIST — the website enquiry notification ' +
     'could never be sent; add it (or its @domain) to the allowlist',
   ALLOWLIST_REFUSED_IN_PRODUCTION:
     'must not be set when APP_ENV=production — it would silently drop real candidates\' mail',
@@ -1050,6 +1081,7 @@ export function loadConfig(env = process.env) {
     fromName: config.TRANSACTIONAL_FROM_NAME ?? 'Valida Careers',
     replyTo: config.TRANSACTIONAL_REPLY_TO ?? null,
     internalRecipient: config.RECRUITMENT_NOTIFICATION_RECIPIENT ?? null,
+    enquiryRecipient: config.ENQUIRY_NOTIFICATION_RECIPIENT ?? 'enquiries@cybervalida.com',
     acknowledgementEnabled: config.APPLICATION_ACKNOWLEDGEMENT_ENABLED ?? false,
     recipientAllowlist: config.EMAIL_RECIPIENT_ALLOWLIST ?? null,
   };
@@ -1066,7 +1098,10 @@ export function loadConfig(env = process.env) {
     smtpUsername: config.SMTP_USERNAME ?? null,
     smtpPasswordSet: Boolean(config.SMTP_PASSWORD),
   };
-  for (const problem of checkNotificationSettings({ ...notificationSettings, ...smtpSettings, ...suppressionSettings }, { isProduction })) {
+  for (const problem of checkNotificationSettings(
+    { ...notificationSettings, ...smtpSettings, ...suppressionSettings, enquiryRecipientExplicit: config.ENQUIRY_NOTIFICATION_RECIPIENT != null },
+    { isProduction },
+  )) {
     missing.push({ variable: problem.variable, rule: RULE_TEXT[problem.rule] });
   }
   /*
@@ -1212,6 +1247,11 @@ export function loadConfig(env = process.env) {
     applicationRateLimit: Object.freeze({
       windowMs: config.APPLICATION_RATE_LIMIT_WINDOW_MS,
       max: config.APPLICATION_RATE_LIMIT_MAX,
+    }),
+    // Phase 4 Step 3 — the Enquiry route's own limiter budget.
+    enquiryRateLimit: Object.freeze({
+      windowMs: config.ENQUIRY_RATE_LIMIT_WINDOW_MS,
+      max: config.ENQUIRY_RATE_LIMIT_MAX,
     }),
     // B5 — Doc 09 section 136.
     notificationTimeoutMs,

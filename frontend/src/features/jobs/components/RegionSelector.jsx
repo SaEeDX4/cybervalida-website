@@ -54,6 +54,7 @@ export default function RegionSelector({ region, onChange, standalone = false, c
         </label>
         <select
           id={id}
+          name="region"
           className={`t-body-sm ${styles.select}`}
           value={region}
           onChange={(event) => onChange(event.target.value)}

@@ -24,6 +24,10 @@ import { createJobRepository } from './modules/jobs/job.repository.js';
 import { applicationsRouter } from './modules/applications/application.routes.js';
 import { createApplicationRepository } from './modules/applications/application.repository.js';
 import { createApplicationSubmissionService } from './modules/applications/application.submission.js';
+import { enquiriesRouter } from './modules/enquiries/enquiry.routes.js';
+import { createEnquiryRepository } from './modules/enquiries/enquiry.repository.js';
+import { createEnquirySubmissionService } from './modules/enquiries/enquiry.submission.js';
+import { createEnquiryNotifier } from './modules/enquiries/enquiry.notifications.js';
 import { createNotificationService, notificationServiceOptions } from './integrations/notifications/notificationService.js';
 import { createApplicationNotifier } from './modules/applications/application.notifications.js';
 import { createSuppressionGate } from './modules/suppression/suppressionGate.js';
@@ -114,6 +118,13 @@ export function createApp({
    * the real-database suite.
    */
   applicationRepository = createApplicationRepository({ timeoutMs: config?.databaseQueryTimeoutMs }),
+  /**
+   * Phase 4 Step 3 — Enquiry persistence (validated saves over the
+   * process-wide Mongoose connection). Offline tests may pass a stand-in;
+   * persistence and the unique index are proven only by the
+   * real-database suite.
+   */
+  enquiryRepository = createEnquiryRepository({ timeoutMs: config?.databaseQueryTimeoutMs }),
   /**
    * B5/B6 — the Notification Service. server.js passes the one built from
    * the configured transport (r4: the SMTP adapter when
@@ -252,6 +263,10 @@ export function createApp({
   // C6-T2: Jobs responses depend on who asks. No ETag or Last-Modified is
   // sent and no conditional request is answered 304 (middleware/noValidators.js).
   app.use(`${API_BASE_PATH}/jobs`, noValidators());
+  // Phase 4 Step 3: the same treatment for the Enquiry submission route —
+  // its answers are per-request outcomes, never cacheable content.
+  app.use(`${API_BASE_PATH}/enquiries`, noStore());
+  app.use(`${API_BASE_PATH}/enquiries`, noValidators());
 
   // 5. CORS, from the explicit allowlist.
   /*
@@ -318,6 +333,29 @@ export function createApp({
       uploadArea,
       resumeStorage,
       rateLimit: { ...applicationRateLimitConfig, store: rateLimitStoreFactory?.('apply', applicationRateLimitConfig) },
+    }),
+  );
+
+  /*
+   * Phase 4 Step 3 — Enquiries (POST /api/v1/enquiries): the Contact
+   * form's backend. The notifier shares the one Notification Service (and
+   * its transport) with Applications; the enquiry event's recipient is
+   * the configured enquiries address.
+   */
+  const enquiryNotifier = createEnquiryNotifier({ enquiries: enquiryRepository, notifications: notificationService, clock, logger });
+  const enquirySubmission = createEnquirySubmissionService({
+    enquiries: enquiryRepository,
+    notifier: enquiryNotifier,
+    clock,
+    logger,
+  });
+  app.locals.enquirySubmission = enquirySubmission;
+  const enquiryRateLimitConfig = config.enquiryRateLimit ?? { windowMs: 900_000, max: 10 };
+  api.use(
+    '/enquiries',
+    enquiriesRouter({
+      service: enquirySubmission,
+      rateLimit: { ...enquiryRateLimitConfig, store: rateLimitStoreFactory?.('enquiry', enquiryRateLimitConfig) },
     }),
   );
 

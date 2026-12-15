@@ -27,6 +27,8 @@
     "verify:b4": "node scripts/verify-b4.mjs",
     "verify:b5": "node scripts/verify-b5.mjs",
     "ops:notifications:retry": "node --env-file-if-exists=.env scripts/notifications-retry.mjs",
+    "ops:enquiries:purge": "node --env-file-if-exists=.env scripts/enquiries-purge.mjs",
+    "ops:enquiries:notifications:retry": "node --env-file-if-exists=.env scripts/enquiries-notifications-retry.mjs",
     "ops:notifications:smoke": "node --env-file-if-exists=.env scripts/notifications-smoke.mjs",
     "ops:notifications:suppression": "node --env-file-if-exists=.env scripts/ops-notifications-suppression.mjs",
     "ops:storage:reconcile": "node --env-file-if-exists=.env scripts/storage-reconcile.mjs",

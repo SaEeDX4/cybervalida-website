@@ -1,0 +1,55 @@
+/* M-Disclosure (Phase 2 §7.6.5): a compact card on the shared card
+   tokens — 12px radius, surface background, subtle border. */
+.card {
+  display: flex;
+  gap: var(--space-5);
+  align-items: flex-start;
+  padding: var(--space-6);
+  background-color: var(--cmp-card-bg);
+  border: var(--border-hairline) solid var(--cmp-card-border);
+  border-radius: var(--radius-md);
+}
+
+.icon {
+  color: var(--color-accent-bright);
+  flex: none;
+  margin-block-start: var(--space-1);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.heading {
+  color: var(--color-text-primary);
+}
+
+.line {
+  color: var(--color-text-secondary);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--cmp-link);
+  text-decoration: none;
+}
+
+.link:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.scope {
+  color: var(--color-text-muted);
+  max-inline-size: 66ch;
+}

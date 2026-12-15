@@ -1,0 +1,94 @@
+/* M-Standard (Phase 2 §7.6.1): a bg-secondary band. Motion, where a page
+   applies it, is P4 (Phase 2 §8) — the module itself carries none. */
+.band {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
+}
+
+.eyebrow {
+  color: var(--color-text-muted);
+}
+
+.statement {
+  max-inline-size: 22em;
+}
+
+.clauses {
+  list-style: none;
+  display: grid;
+  gap: var(--space-7);
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 900px) {
+  .clauses { grid-template-columns: 1fr 1fr; }
+}
+
+.clause {
+  display: flex;
+  gap: var(--space-4);
+  align-items: flex-start;
+}
+
+.clauseNumber {
+  color: var(--color-accent-bright);
+  padding-block-start: var(--space-1);
+}
+
+.clauseTitle {
+  margin-block-end: var(--space-2);
+}
+
+.clauseText {
+  color: var(--color-text-secondary);
+}
+
+.gates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6) var(--space-9);
+  padding-block: var(--space-5);
+  border-block: var(--border-hairline) solid var(--color-border-subtle);
+}
+
+.gate {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.gateLabel {
+  color: var(--color-text-muted);
+  order: 2;
+}
+
+.gateFigure {
+  color: var(--color-text-primary);
+  order: 1;
+}
+
+.foot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--cmp-link);
+  text-decoration: none;
+  align-self: flex-start;
+}
+
+.link:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.limits {
+  color: var(--color-text-muted);
+  max-inline-size: 66ch;
+}

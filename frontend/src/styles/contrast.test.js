@@ -163,6 +163,21 @@ const TEXT_PAIRS = [
   ["text-muted on bg-secondary", "--color-text-muted", "--color-bg-secondary"],
   ["text-muted on bg-tertiary", "--color-text-muted", "--color-bg-tertiary"],
   ["text-muted on surface", "--color-text-muted", "--color-surface"],
+  // Phase 2 §11.1 additions (Phase 4 Step 1): muted on the two remaining
+  // surfaces, success on surface (the form success state), and the
+  // emergency door's silver label on its raised surface.
+  [
+    "text-muted on surface-raised",
+    "--color-text-muted",
+    "--color-surface-raised",
+  ],
+  [
+    "text-muted on surface-hover",
+    "--color-text-muted",
+    "--color-surface-hover",
+  ],
+  ["success text on surface", "--color-success", "--color-surface"],
+  ["silver on surface-raised", "--color-silver", "--color-surface-raised"],
   ["silver on bg-primary", "--color-silver", "--color-bg-primary"],
   ["accent link on bg-primary", "--color-accent", "--color-bg-primary"],
   ["accent link on surface", "--color-accent", "--color-surface"],
@@ -225,6 +240,30 @@ describe("contrast gate reads the real token source", () => {
 describe("WCAG 2.2 AA contrast — text (4.5:1)", () => {
   it.each(TEXT_PAIRS)("%s", (_label, fg, bg) => {
     expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+/*
+ * Phase 2 §11.1 — the header composite pairs. The sticky header renders
+ * bg-primary at 92% opacity (--cmp-header-bg) over page content; its text
+ * must hold AA over the WORST-CASE backdrop, the lightest content the
+ * site renders (#f4f7fa, text-primary's own value). The composite is
+ * computed channel-wise here — 0.92 x bg-primary + 0.08 x #f4f7fa — which
+ * is the value the spec measured (≈ #181a1d); the pairs below are the
+ * spec's four rows.
+ */
+describe("header composite at 0.92 over the worst-case backdrop", () => {
+  const headerComposite = resolveToken("--color-bg-primary").rgb.map(
+    (c, i) => c * 0.92 + [0xf4, 0xf7, 0xfa][i] * 0.08,
+  );
+
+  it.each([
+    ["text-primary", "--color-text-primary"],
+    ["text-secondary", "--color-text-secondary"],
+    ["text-muted (v2)", "--color-text-muted"],
+    ["accent", "--color-accent"],
+  ])("%s holds AA on the composited header", (_label, fg) => {
+    expect(ratio(resolveToken(fg).rgb, headerComposite)).toBeGreaterThanOrEqual(4.5);
   });
 });
 

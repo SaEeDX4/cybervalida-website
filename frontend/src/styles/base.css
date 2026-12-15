@@ -138,6 +138,71 @@ dt {
 }
 
 /*
+ * The route-loading fallback (routes/AppRouter.jsx lazyPage): it holds
+ * a full first viewport while a route chunk loads, so the footer starts
+ * below the fold and the chunk's arrival moves nothing visible — the
+ * CLS the throttled PERF-07 cross-check measured at Step 2 (0.892,
+ * sourced to the footer) when the bare status line let the footer sit
+ * in the initial viewport and be pushed down by the arriving page.
+ */
+.route-loading {
+  min-block-size: calc(100dvh - var(--header-block-size));
+  padding-block-start: var(--space-8);
+}
+
+/*
+ * P8 ROUTE VEIL (Phase 2 §8.3, Phase 4 Step 2) — the view-transition
+ * half of the router's displayed-location swap (routes/AppRouter.jsx,
+ * where the reduced-motion gate lives in code). Only the main content
+ * carries a transition name: the root pair is silenced so the header
+ * and footer never flash, and the main pair runs the pattern's
+ * --dur-veil crossfade with an 8px rise on the incoming page. The §8.4 end-state
+ * is the natural page: both keyframes end at full opacity and no
+ * offset. Under reduced motion the router never starts a transition
+ * at all; the rule below states the same end-state in CSS so the
+ * pattern is safe even if a future caller starts one directly.
+ */
+#main-content {
+  view-transition-name: main-content;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-old(main-content) {
+  animation: route-veil-out var(--dur-veil) var(--ease-out) both;
+}
+
+::view-transition-new(main-content) {
+  animation: route-veil-in var(--dur-veil) var(--ease-out) both;
+}
+
+@keyframes route-veil-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes route-veil-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(main-content),
+  ::view-transition-new(main-content) {
+    animation: none;
+  }
+}
+
+/*
  * REDUCED MOTION — Doc 03 section 77, Doc 08 section 65.
  * Ambient and decorative motion is removed. Functionality is unchanged and
  * necessary state feedback is preserved.

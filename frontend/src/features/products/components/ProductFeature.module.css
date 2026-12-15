@@ -1,21 +1,12 @@
 /*
- * ProductFeature — Proposal 4, Direction A.
- * Copy first, visual after on a phone (the path to the product page is
- * reachable before the image); the split engages at the same width the
- * Services splits use.
+ * ProductFeature — Proposal 4, Direction A; Phase 4 Step 5.
+ * The shelf's copy column: a single measured column (the media lives
+ * in the index hero's split slot), in the Phase 3 prototype's order —
+ * lead, what it does, the slogan, the trust line, the category line,
+ * the actions.
  */
 .feature {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-10);
-  align-items: start;
-}
-
-@media (min-width: 900px) {
-  .feature {
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-12);
-  }
+  display: block;
 }
 
 .copy {
@@ -24,6 +15,11 @@
   align-items: flex-start;
   gap: var(--space-5);
 }
+
+/* Section eyebrow layout: the single shared module —
+   components/ui/Eyebrow/eyebrow.module.css (CR-F-030). The Phase 2
+   sentence-case `label` treatment (P-I1, completed by the CR-F-028
+   fix) is composed in the JSX. */
 
 .nameRow {
   display: flex;
@@ -46,7 +42,29 @@
   max-inline-size: 56ch;
 }
 
+/* The product's own slogan, in its own voice (the Phase 3 prototype's
+   display line): title-2 in the display face via the type class. */
+.slogan {
+  color: var(--color-text-primary);
+  max-inline-size: 46ch;
+  margin-block-start: var(--space-2);
+}
+
 .trust {
+  color: var(--color-text-muted);
+  max-inline-size: 56ch;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.trustIcon {
+  color: var(--color-accent);
+  flex: none;
+  margin-block-start: 0.15em;
+}
+
+.category {
   color: var(--color-text-muted);
   max-inline-size: 56ch;
 }

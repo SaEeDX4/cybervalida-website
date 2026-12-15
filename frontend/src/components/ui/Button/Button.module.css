@@ -14,11 +14,15 @@
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
+  /* Motion values are the v2 token set (Phase 2 §8): colours at
+     --dur-micro / --ease-out, the press transform at --dur-instant —
+     the retired Doc 03 pair (180 ms / 120 ms, (0.2, 0.8, 0.2, 1)) does
+     not survive on the CTA family (MO-STEP2-02). */
   transition:
-    background-color var(--duration-standard) var(--ease-standard),
-    border-color var(--duration-standard) var(--ease-standard),
-    color var(--duration-standard) var(--ease-standard),
-    transform var(--duration-fast) var(--ease-standard);
+    background-color var(--dur-micro) var(--ease-out),
+    border-color var(--dur-micro) var(--ease-out),
+    color var(--dur-micro) var(--ease-out),
+    transform var(--dur-instant) var(--ease-out);
 }
 
 .button:disabled,
@@ -38,31 +42,36 @@
 .standard { block-size: var(--control-height-standard); padding-inline: var(--space-6); }
 .large    { block-size: var(--control-height-large);    padding-inline: var(--space-7); }
 
-/* ---- primary: strong electric-blue emphasis, no glow or pulse ---- */
+/* ---- primary: strong electric-blue emphasis, no glow or pulse ----
+   Phase 2 §7.3 (Phase 4 Step 1): the CTA family takes the pill radius —
+   reserved to this family and chips — and its colours come from the
+   Tier-3 component tokens, so the family re-skins in one place. */
 .primary {
-  background-color: var(--color-accent);
-  color: var(--color-on-accent);
+  background-color: var(--cmp-button-primary-bg);
+  color: var(--cmp-button-primary-text);
   font-weight: var(--weight-semibold);
+  border-radius: var(--radius-pill);
 }
 .primary:not(:disabled):not([aria-disabled='true']):hover {
-  background-color: var(--color-accent-bright);
+  background-color: var(--cmp-button-primary-bg-hover);
 }
 .primary:not(:disabled):not([aria-disabled='true']):active {
-  background-color: var(--color-accent-deep);
+  background-color: var(--cmp-button-primary-bg-active);
   /* The dark label fails AA on the deep active blue, so the active state
      switches to the light label. Verified in src/styles/contrast.test.js. */
-  color: var(--color-on-accent-deep);
+  color: var(--cmp-button-primary-text-active);
 }
 
 /* ---- secondary: dark surface, defined border, visibly interactive ---- */
 .secondary {
   background-color: var(--color-surface-raised);
-  border-color: var(--color-control-border);
-  color: var(--color-text-primary);
+  border-color: var(--cmp-button-secondary-border);
+  color: var(--cmp-button-secondary-text);
+  border-radius: var(--radius-pill);
 }
 .secondary:not(:disabled):not([aria-disabled='true']):hover {
   background-color: var(--color-surface-hover);
-  border-color: var(--color-control-border-hover);
+  border-color: var(--cmp-button-secondary-border-hover);
 }
 
 /* ---- ghost ---- */

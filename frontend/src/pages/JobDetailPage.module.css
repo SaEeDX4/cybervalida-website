@@ -10,19 +10,20 @@
 /*
  * Doc 05: desktop main content ~8 columns, summary/apply ~4.
  *
- * DOM ORDER IS THE MOBILE ORDER (Doc 05 section 92): title, key facts, Apply
- * CTA, role content, repeated final CTA. The summary therefore comes BEFORE the
- * content in the markup, so a small screen and a screen reader both get the
- * canonical sequence with no duplicated facts and no aria hackery.
+ * DOM ORDER (P-11, Phase 4 Step 8 — supersedes Doc 05 section 92's
+ * order deliberately, on Phase 1's Persona D evidence): title, role
+ * content, summary, repeated final CTA. The content therefore comes
+ * BEFORE the summary in the markup, so a small screen and a screen
+ * reader meet the narrative before the metadata.
  *
- * Desktop then places the two children explicitly, putting content back on the
- * left and the summary on the right. Only the visual arrangement changes; the
- * document order does not.
+ * Desktop places the two children explicitly — content on the left,
+ * summary on the right — so the wider layout is unchanged; only the
+ * document order moved.
  */
 /* C5 — Doc 16 section 37: minmax(0, 1fr), so enlarged text can never widen the
    single mobile column past the viewport. */
 .layout { display: grid; gap: var(--space-9); grid-template-columns: minmax(0, 1fr); align-items: start; }
-@media (min-width: 1000px) {
+@media (min-width: 900px) {
   .layout { grid-template-columns: 8fr 4fr; gap: var(--space-10); }
   .content { grid-column: 1; grid-row: 1; }
   .summary { grid-column: 2; grid-row: 1; }

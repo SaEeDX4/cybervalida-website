@@ -43,6 +43,9 @@ describe('defaults: no provider — nothing is sent, nothing is claimed', () => 
       fromName: 'Valida Careers',
       replyTo: null,
       internalRecipient: null,
+      // Phase 4 Step 3: the enquiry recipient defaults to the published
+      // enquiries address (a fixed constant), even with no provider.
+      enquiryRecipient: 'enquiries@cybervalida.com',
       acknowledgementEnabled: false,
       recipientAllowlist: null,
       smtp: null,
@@ -220,6 +223,7 @@ describe('the API key is a secret', () => {
     const withKey = { ...config.notifications, apiKey: 'qa-secret-api-key-marker' };
     expect(Object.keys(notificationServiceOptions(withKey)).sort()).toEqual([
       'acknowledgementEnabled',
+      'enquiryRecipient',
       'fromAddress',
       'fromName',
       'internalRecipient',

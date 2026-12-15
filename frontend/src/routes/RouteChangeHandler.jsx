@@ -34,9 +34,20 @@ import { useLocation, useNavigationType } from 'react-router';
  * settled at the top of <main>, with the breadcrumb under the sticky header;
  * a footer link from the bottom of Home left About deep inside the page).
  * Scrolling is this handler's job; focus only has to land on <main>.
+ *
+ * P8 Route Veil (Phase 4 Step 2): AppRoutes renders the routes at a
+ * DISPLAYED location that swaps one commit after the real one. Scroll and
+ * focus act on the displayed DOM, so when the veil is active AppRoutes
+ * passes the displayed location in and this handler follows THAT — acting
+ * on the real location focused the outgoing page's <main>, which the swap
+ * then unmounted, stranding focus on <body> (the ApplyLayout boundary
+ * failures). The beacons are not this handler: they keep reading the real
+ * location. AdminApp mounts the handler with no prop and no veil, and the
+ * router location is used unchanged.
  */
-export default function RouteChangeHandler() {
-  const { pathname } = useLocation();
+export default function RouteChangeHandler({ location: displayedLocation } = {}) {
+  const routerLocation = useLocation();
+  const { pathname } = displayedLocation ?? routerLocation;
   const navigationType = useNavigationType();
   const isInitialRender = useRef(true);
   const lastPathname = useRef(pathname);

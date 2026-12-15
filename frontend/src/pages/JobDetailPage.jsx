@@ -96,7 +96,7 @@ export default function JobDetailPage() {
         <Section spacing="lg">
           <Container width="wide">
             <div className={styles.stateBlock} data-testid="job-unavailable">
-              <h1 {...FOCUS_LANDING} className="t-h2">{JOB_DETAIL.notFound.heading}</h1>
+              <h1 {...FOCUS_LANDING} className="t-title2">{JOB_DETAIL.notFound.heading}</h1>
               <p className="t-body-lg">{JOB_DETAIL.notFound.body}</p>
               <div className={styles.actions}>
                 <Button as={Link} href={withRegion(ROUTES.CAREERS)} variant="primary" size="large">
@@ -120,7 +120,7 @@ export default function JobDetailPage() {
         <Section spacing="lg">
           <Container width="wide">
             <div className={styles.stateBlock} data-testid="job-error">
-              <h1 {...FOCUS_LANDING} className="t-h2">{JOB_DETAIL.error.heading}</h1>
+              <h1 {...FOCUS_LANDING} className="t-title2">{JOB_DETAIL.error.heading}</h1>
               <p className="t-body-lg">{JOB_DETAIL.error.body}</p>
               <div className={styles.actions}>
                 <Button variant="primary" size="large" onClick={retry}>
@@ -185,7 +185,7 @@ export default function JobDetailPage() {
               {JOB_DETAIL.closed.status}
             </p>
           ) : null}
-          <h1 {...FOCUS_LANDING} id="job-title" className={`t-h1 ${styles.title}`}>{job.title}</h1>
+          <h1 {...FOCUS_LANDING} id="job-title" className={`t-title2 ${styles.title}`}>{job.title}</h1>
           <p className={`t-body ${styles.company}`}>Valida</p>
         </Container>
       </section>
@@ -193,10 +193,51 @@ export default function JobDetailPage() {
       <Section spacing="md">
         <Container width="wide">
           <div className={styles.layout}>
+            {/*
+              P-11 (Phase 1 Persona D fix; Phase 4 Step 8): the role
+              content precedes the summary <aside> in DOM order, so a
+              mobile candidate — and a screen reader — meets the
+              narrative before the metadata. Desktop placement is
+              explicit in the grid (content left, summary right), so
+              only the document order changes, never the desktop layout.
+              This deliberately supersedes Doc 05 section 92's order.
+            */}
+            <div className={styles.content}>
+              {description ? (
+                <section className={styles.contentSection} aria-labelledby="job-about">
+                  <h2 id="job-about" className={`t-title3 ${styles.contentHeading}`}>
+                    {JOB_DETAIL.labels.about}
+                  </h2>
+                  <p className={`t-body-lg ${styles.paragraph}`}>{description}</p>
+                </section>
+              ) : null}
+
+              {[
+                { id: 'responsibilities', label: JOB_DETAIL.labels.responsibilities, items: responsibilities },
+                { id: 'requirements', label: JOB_DETAIL.labels.requirements, items: requirements },
+                { id: 'preferred', label: JOB_DETAIL.labels.preferredQualifications, items: preferred },
+              ]
+                // A section with no data is not rendered at all — no empty
+                // heading, no placeholder (Doc 06 section 99).
+                .filter((section) => section.items.length > 0)
+                .map((section) => (
+                  <section key={section.id} className={styles.contentSection} aria-labelledby={`job-${section.id}`}>
+                    <h2 id={`job-${section.id}`} className={`t-title3 ${styles.contentHeading}`}>
+                      {section.label}
+                    </h2>
+                    <ul className={styles.bulletList}>
+                      {section.items.map((item) => (
+                        <li key={item} className={`t-body ${styles.bullet}`}>{item}</li>
+                      ))}
+                    </ul>
+                  </section>
+                ))}
+            </div>
+
             <aside className={styles.summary} aria-labelledby="job-details-heading">
               <Surface>
                 <RegionSelector region={region} onChange={setRegion} />
-                <h2 id="job-details-heading" className={`t-h4 ${styles.contentHeading}`}>
+                <h2 id="job-details-heading" className={`t-headline ${styles.contentHeading}`}>
                   {JOB_DETAIL.labels.employmentDetails}
                 </h2>
                 {facts.length > 0 ? (
@@ -228,38 +269,6 @@ export default function JobDetailPage() {
                 </div>
               </Surface>
             </aside>
-
-            <div className={styles.content}>
-              {description ? (
-                <section className={styles.contentSection} aria-labelledby="job-about">
-                  <h2 id="job-about" className={`t-h3 ${styles.contentHeading}`}>
-                    {JOB_DETAIL.labels.about}
-                  </h2>
-                  <p className={`t-body-lg ${styles.paragraph}`}>{description}</p>
-                </section>
-              ) : null}
-
-              {[
-                { id: 'responsibilities', label: JOB_DETAIL.labels.responsibilities, items: responsibilities },
-                { id: 'requirements', label: JOB_DETAIL.labels.requirements, items: requirements },
-                { id: 'preferred', label: JOB_DETAIL.labels.preferredQualifications, items: preferred },
-              ]
-                // A section with no data is not rendered at all — no empty
-                // heading, no placeholder (Doc 06 section 99).
-                .filter((section) => section.items.length > 0)
-                .map((section) => (
-                  <section key={section.id} className={styles.contentSection} aria-labelledby={`job-${section.id}`}>
-                    <h2 id={`job-${section.id}`} className={`t-h3 ${styles.contentHeading}`}>
-                      {section.label}
-                    </h2>
-                    <ul className={styles.bulletList}>
-                      {section.items.map((item) => (
-                        <li key={item} className={`t-body ${styles.bullet}`}>{item}</li>
-                      ))}
-                    </ul>
-                  </section>
-                ))}
-            </div>
           </div>
         </Container>
       </Section>
@@ -269,7 +278,7 @@ export default function JobDetailPage() {
           <div className={styles.finalCta}>
             {open ? (
               <>
-                <h2 id="job-final-cta" className="t-h2">{JOB_DETAIL.finalCta.heading}</h2>
+                <h2 id="job-final-cta" className="t-title2">{JOB_DETAIL.finalCta.heading}</h2>
                 <p className={`t-body-lg ${styles.paragraph}`}>{JOB_DETAIL.finalCta.body}</p>
                 <Button as={Link} href={withRegion(applyRoute(job.slug))} variant="primary" size="large">
                   {JOB_DETAIL.finalCta.button}
@@ -277,7 +286,7 @@ export default function JobDetailPage() {
               </>
             ) : (
               <>
-                <h2 id="job-final-cta" className="t-h2">{JOB_DETAIL.closed.heading}</h2>
+                <h2 id="job-final-cta" className="t-title2">{JOB_DETAIL.closed.heading}</h2>
                 <p className={`t-body-lg ${styles.paragraph}`}>{JOB_DETAIL.closed.body}</p>
                 <Button as={Link} href={withRegion(ROUTES.CAREERS)} variant="primary" size="large">
                   {JOB_DETAIL.closed.cta}

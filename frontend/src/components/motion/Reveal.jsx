@@ -1,0 +1,73 @@
+import { useLayoutEffect, useRef, useState } from 'react';
+import { MOTION } from '../../styles/motion.js';
+import styles from './Reveal.module.css';
+
+/**
+ * Reveal — P4 Evidence Rise (Phase 2 §8.3/§8.4; motion register).
+ *
+ * Sections fade and rise 16 px once, when they first enter the viewport.
+ * The mechanism is the register's IntersectionObserver play-once variant
+ * (identical visuals to the CSS view() scrub; the observer is what this
+ * build can pin and test). Transform and opacity only — no layout
+ * property is ever animated (PERF-06 property law).
+ *
+ * Paint-order law (motion charter §7): content is rendered VISIBLE. The
+ * pre-rise state is applied by script after mount, never present in the
+ * markup — if the script or the observer is unavailable, the content
+ * simply stands. Under prefers-reduced-motion the pattern does not arm
+ * at all (and the stylesheet states the same end-state independently):
+ * no transform, no fade — content present (§8.4).
+ *
+ * `index` staggers siblings at the §8.1 --stagger step, total capped at
+ * 480 ms by construction (index is clamped to 8). The step value comes
+ * from the JS mirror of the token layer (styles/motion.js, CR-F-013).
+ *
+ * Trigger (HB-1): the observer's root is expanded 30% below the
+ * viewport, so a band is witnessed — and its rise begins — BEFORE it
+ * scrolls into view. A fast scroll therefore meets content already
+ * rising or settled, never a band still held invisible at the moment
+ * it arrives; the rise a fast scroller can outrun was the Step 2
+ * finding (bands photographed empty in full-page captures). The
+ * end-state is unchanged: shown is shown, once, at full opacity.
+ */
+export default function Reveal({ as: Tag = 'div', index = 0, className = '', children, ...rest }) {
+  const ref = useRef(null);
+  const [phase, setPhase] = useState('rest');
+
+  useLayoutEffect(() => {
+    const node = ref.current;
+    if (!node) return undefined;
+    const reduced =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || typeof IntersectionObserver !== 'function') return undefined;
+
+    setPhase('armed');
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setPhase('shown');
+          observer.disconnect();
+        }
+      },
+      { threshold: 0, rootMargin: '0px 0px 30% 0px' },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  const delay = `${Math.min(Math.max(index, 0), 8) * MOTION.staggerMs}ms`;
+
+  return (
+    <Tag
+      ref={ref}
+      className={[styles.reveal, phase === 'armed' ? styles.armed : '', phase === 'shown' ? styles.shown : '', className]
+        .filter(Boolean)
+        .join(' ')}
+      style={{ '--reveal-delay': delay }}
+      {...rest}
+    >
+      {children}
+    </Tag>
+  );
+}

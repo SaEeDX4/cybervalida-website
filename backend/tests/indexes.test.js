@@ -14,8 +14,8 @@ const find = (collection, key) =>
   );
 
 describe('required index set', () => {
-  it('declares exactly the twenty-two required indexes (B2-B5 six; B7 suppression register six, rev 8.3; F-02 rate-limit window TTL one; D3 analytics counters two)', () => {
-    expect(REQUIRED_INDEXES).toHaveLength(22);
+  it('declares exactly the twenty-four required indexes (B2-B5 six; B7 suppression register six, rev 8.3; F-02 rate-limit window TTL one; D3 analytics counters two; Phase 4 Step 3 enquiries two)', () => {
+    expect(REQUIRED_INDEXES).toHaveLength(24);
   });
 
   it.each([
@@ -32,6 +32,11 @@ describe('required index set', () => {
     ['recipient_suppressions', { state: 1, scope: 1, 'lookups.keyId': 1 }, false],
     ['recipient_suppressions', { 'lookups.keyId': 1, 'lookups.digest': 1 }, false],
     ['recipient_suppressions', { pruneSeq: -1 }, false],
+    // Phase 4 Step 3 — enquiries: the idempotency guard, and the retention
+    // purge scan. The purge index is NOT a TTL index: deletion is an
+    // explicit, counted job (owner decision D7), never a silent expiry.
+    ['enquiries', { 'idempotency.keyHash': 1 }, true],
+    ['enquiries', { 'retention.retainUntil': 1 }, false],
   ])('declares %s %j with unique=%s', (collection, key, unique) => {
     const index = find(collection, key);
     expect(index, `missing required index on ${collection}`).toBeTruthy();
@@ -72,6 +77,7 @@ describe('required index set', () => {
       if (index.collection === 'recipient_suppressions') return /Suppression design §3\.1/;
       if (index.collection === 'rate_limit_counters') return /F-02 remediation/;
       if (index.collection === 'analytics_counters') return /D3/;
+      if (index.collection === 'enquiries') return /Phase 4 Step 3/;
       return /Doc 1[01] section/;
     };
     REQUIRED_INDEXES.forEach((index) => expect(index.reason).toMatch(reasonPattern(index)));
@@ -153,6 +159,10 @@ describe('diff classification', () => {
       { name: 'coverage', key: { state: 1, scope: 1, 'lookups.keyId': 1 } },
       { name: 'match', key: { 'lookups.keyId': 1, 'lookups.digest': 1 } },
       { name: 'pruneSeq', key: { pruneSeq: -1 } },
+    ],
+    enquiries: [
+      { name: 'enquiry_idem', key: { 'idempotency.keyHash': 1 }, unique: true },
+      { name: 'enquiry_retention', key: { 'retention.retainUntil': 1 } },
     ],
     ...overrides,
   });
