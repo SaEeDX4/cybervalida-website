@@ -100,4 +100,24 @@ describe('the API with only its two least-privilege users', () => {
     expect(await admin.db(DB).collection('applications').countDocuments({})).toBe(1);
     expect(await admin.db(DB).collection('resume_files').countDocuments({})).toBe(1);
   }, 60_000);
+
+  it('accepts a website Enquiry under the runtime user and replays it from the confirmed record', async () => {
+    // Phase 4 Step 3 / CR-F-021: the Enquiry path needs find/insert/update/listIndexes on
+    // `enquiries` from valida_api_runtime. When the role definition omitted the collection, this
+    // exact flow failed 503 (ENQUIRY_DATABASE_UNAVAILABLE) in production; it must pass here,
+    // where the server runs with ONLY the least-privilege users.
+    const key = randomUUID();
+    const payload = {
+      name: 'QA Runtime Enquiry', email: 'qa-runtime@example.com', topic: 'Not sure yet',
+      message: 'QA TEST DATA enquiry under the least-privilege runtime role.', replyRoute: 'email',
+    };
+    const send = () => request(server.base).post('/api/v1/enquiries').set('Idempotency-Key', key).send(payload);
+    const first = await send();
+    expect(first.status).toBe(201);
+    expect(first.body?.data?.status).toBe('RECEIVED');
+    const replay = await send();
+    expect(replay.status).toBe(200);
+    expect(replay.body?.meta?.replayed).toBe(true);
+    expect(await admin.db(DB).collection('enquiries').countDocuments({})).toBe(1);
+  }, 60_000);
 });

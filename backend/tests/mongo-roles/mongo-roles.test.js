@@ -62,6 +62,31 @@ describe('r2: no live role can forge a restore authorisation or destroy a collec
   });
 });
 
+describe('Phase 4 Step 3: the API runtime owns enquiries; no other live role touches them', () => {
+  // CR-F-021: Step 3 shipped the enquiries module without extending this role definition, so the
+  // deployed runtime role granted nothing on `enquiries` — the live form failed 503 and the
+  // retention purge could not run. These tests pin the grant the module actually needs.
+  it('the API runtime can store, read, update and purge-delete an Enquiry, and list its indexes', async () => {
+    // Provisioning as the owner: the Step 3 unique index exists (db/indexes.js), as in production.
+    await admin.db(DB).collection('enquiries').createIndex({ 'idempotency.keyHash': 1 }, { name: 'enquiry_idempotency_keyHash_unique', unique: true });
+    const enquiries = col('valida_api_runtime', 'enquiries');
+    await enquiries.insertOne({ _id: 'qa-enquiry', retention: { retainUntil: new Date(0) } });
+    expect(await enquiries.findOne({ _id: 'qa-enquiry' })).toBeTruthy();
+    await enquiries.updateOne({ _id: 'qa-enquiry' }, { $set: { 'notifications.internal.status': 'SENT' } });
+    const indexNames = (await enquiries.listIndexes().toArray()).map((index) => index.name);
+    expect(indexNames).toContain('enquiry_idempotency_keyHash_unique');
+    // The retention purge's delete: remove is granted for exactly this re-checked deletion.
+    expect((await enquiries.deleteOne({ _id: 'qa-enquiry' })).deletedCount).toBe(1);
+  });
+  it('no other live role can read or delete an Enquiry, and the runtime cannot drop the collection', async () => {
+    await unauthorized(col('valida_deletion_operator', 'enquiries').findOne({}));
+    await unauthorized(col('valida_deletion_operator', 'enquiries').deleteOne({}));
+    await unauthorized(col('valida_backup_reader', 'enquiries').findOne({}));
+    await unauthorized(col('valida_resume_scanner', 'enquiries').findOne({}));
+    await unauthorized(col('valida_api_runtime', 'enquiries').drop());
+  });
+});
+
 describe('stored résumé versions are immutable to operational roles', () => {
   it('the storage user can insert, read and remove a version, but never update one', async () => {
     const files = col('valida_resume_storage', 'resume_files');

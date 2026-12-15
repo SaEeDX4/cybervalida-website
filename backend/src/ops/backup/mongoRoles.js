@@ -30,11 +30,19 @@ export function roleDefinitions(db) {
     //   - analytics_counters: the D3 aggregate website counters — find/insert/update only (the
     //     counter upserts and increments, and the Admin read path reads); never remove: expiry is
     //     the TTL index of db/indexes.js, so no remove and no index privilege;
-    //   - audit_events: append-only (insert and find, never update or remove).
+    //   - audit_events: append-only (insert and find, never update or remove);
+    //   - enquiries: the Phase 4 Step 3 website enquiries — find/insert/update for submission,
+    //     replay and notification state, remove ONLY for the retention purge's re-checked
+    //     delete of expired records (enquiry.retention.js), and listIndexes because submission
+    //     refuses to write unless the unique indexes exist (assertUniqueIndexes). This entry was
+    //     missing when Step 3 shipped: the deployed role granted nothing on `enquiries`, so the
+    //     live form failed 503 (ENQUIRY_DATABASE_UNAVAILABLE) and the purge could not run —
+    //     CR-F-021 evidence, PHASE4-CRF021-PURGE-EVIDENCE.md §4–§7.
     // Proven by tests/mongo-roles/mongo-admin-roles-server.test.js.
     valida_api_runtime: [
       on('applications', ['find', 'insert', 'update', 'listIndexes']),
       on('jobs', ['find', 'insert', 'update', 'listIndexes']),
+      on('enquiries', ['find', 'insert', 'update', 'remove', 'listIndexes']),
       on('recipient_suppressions', ['find']),
       on('recipient_suppression_keys', ['find']),
       on('admins', ['find', 'insert', 'update']),
