@@ -5,18 +5,20 @@ import styles from './Reveal.module.css';
 /**
  * Reveal — P4 Evidence Rise (Phase 2 §8.3/§8.4; motion register).
  *
- * Sections fade and rise 16 px once, when they first enter the viewport.
- * The mechanism is the register's IntersectionObserver play-once variant
+ * Sections rise 16 px once, when they first enter the viewport. The
+ * mechanism is the register's IntersectionObserver play-once variant
  * (identical visuals to the CSS view() scrub; the observer is what this
- * build can pin and test). Transform and opacity only — no layout
- * property is ever animated (PERF-06 property law).
+ * build can pin and test). Transform only — no layout property is ever
+ * animated (PERF-06 property law), and no opacity: a fade would render
+ * the band's text below WCAG AA contrast for the fade's whole duration
+ * (C5-06 on the served stack; see Reveal.module.css).
  *
  * Paint-order law (motion charter §7): content is rendered VISIBLE. The
  * pre-rise state is applied by script after mount, never present in the
  * markup — if the script or the observer is unavailable, the content
  * simply stands. Under prefers-reduced-motion the pattern does not arm
  * at all (and the stylesheet states the same end-state independently):
- * no transform, no fade — content present (§8.4).
+ * no transform — content present (§8.4).
  *
  * `index` staggers siblings at the §8.1 --stagger step, total capped at
  * 480 ms by construction (index is clamped to 8). The step value comes

@@ -47,8 +47,26 @@
    --space-6) plus its hairline border would hang its label ≈25 px off the
    column's left edge. The negative margin pulls the button box back by
    exactly that inset, landing the label flush with the paragraph; the
-   hover surface extends into the gutter, the standard ghost treatment. */
-.rndCta { margin-inline-start: calc(-1 * (var(--space-6) + var(--border-hairline))); }
+   hover surface extends into the gutter, the standard ghost treatment.
+   C5 fix round (2026-12-14): the pull is capped at the gutter itself —
+   below a ~660 px viewport the gutter is narrower than the inset, and
+   the uncapped pull hung the button's border off the screen edge while
+   its nowrap box (≈350 px) overflowed the narrow column to the right,
+   inflating the page's scrollable width (C5-03/C5-13: About alone
+   failed at 320-340 px). The label then sits at most a few px off
+   flush; the border is never clipped by the screen edge. */
+.rndCta { margin-inline-start: max(calc(-1 * (var(--space-6) + var(--border-hairline))), calc(-1 * var(--gutter))); }
+
+/* Below 600 the band is one narrow column (the record stacks here too,
+   VIS A-1): the CTA's single-line box cannot fit it at any margin, so
+   the label wraps inside the button instead of widening the page. */
+@media (max-width: 599.98px) {
+  .rndCta {
+    white-space: normal;
+    text-align: center;
+    max-inline-size: 100%;
+  }
+}
 
 /* --------------------------------------------------------- FACT RECORD -- */
 .record {

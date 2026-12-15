@@ -66,7 +66,13 @@
 
 .svcRow {
   display: grid;
-  grid-template-columns: 44px 1fr auto;
+  /* minmax(0, 1fr): a bare 1fr track floors at the title's min-content,
+     which at 200% text is the unbreakable word "Infrastructure" at
+     headline size — the row then needs ≈399 px inside a 310 px column
+     and widens the whole page (C5-12, Home at 390 px / 200% text). The
+     floored track lets the title wrap instead; at ordinary sizes the
+     track behaves exactly as 1fr did. */
+  grid-template-columns: 44px minmax(0, 1fr) auto;
   gap: var(--space-4);
   align-items: start;
   padding-block: var(--space-5);

@@ -167,5 +167,13 @@
   }
   .doc {
     padding: var(--space-6) var(--space-5) var(--space-5);
+    /* The composed tilt stands down on phones (C5-12): here the
+       document spans the full measure, so its rotated corners extend
+       the page's scrollable width by (height × sin 0.6°) — invisible
+       while the document is short, but at 200% text it grows tall
+       enough to push the Home page 9 px past a 390 px viewport. The
+       tilt is a wide-measure treatment; on the phone measure the
+       document stands straight. */
+    transform: none;
   }
 }

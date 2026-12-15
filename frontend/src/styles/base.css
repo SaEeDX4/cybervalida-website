@@ -77,6 +77,17 @@ svg {
   max-width: 100%;
 }
 
+/* A <source> is a resource descriptor, never a rendered box: it has no
+   geometry and nothing to animate. Without this, the reduced-motion
+   rule's universal 0.01ms duration (below) gives every <source> in a
+   <picture> a visibility transition whenever an ancestor's visibility
+   flips (the layouts' F4 footer hold), and the C5-14 observation then
+   reports the source as content that never becomes visible — it cannot:
+   it is never painted at all. */
+source {
+  transition: none;
+}
+
 /* Form controls must inherit typography (Doc 08 section 48). */
 input,
 button,

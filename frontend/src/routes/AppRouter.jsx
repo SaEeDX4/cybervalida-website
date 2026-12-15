@@ -78,11 +78,29 @@ const LegalPage = lazy(() => import('../pages/LegalPage.jsx'));
 const ContactPage = lazy(() => import('../pages/ContactPage.jsx'));
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage.jsx'));
 
-function lazyPage(Page) {
+function lazyPage(Page, { holdFooter = false } = {}) {
   return (
     <Suspense
       fallback={
-        <div className="route-loading">
+        /* The fallback carries the data-content-pending marker ONLY on the
+           routes whose page asserts that same marker itself when its chunk
+           lands (Job Detail, Apply — the two pages with a data-pending
+           loading state). On those routes the layouts' F4 rule then holds
+           the footer unpainted from the shell's first commit, instead of
+           painting it, hiding it when the chunk lands, and returning it
+           when the data arrives: a visible->hidden->visible double flip
+           the C5-14 motion observation reads as a repeated visibility
+           cascade (18 frames against a 6-level nesting bound). Every other
+           route is single-stage — the chunk lands and the content renders,
+           nothing ever asserts pending, the footer never flips — so its
+           fallback must NOT hold the footer: the shell's landmarks are
+           present from the first render (the AppRouter landmark test pins
+           exactly that), and a hold there would remove contentinfo from
+           the accessibility tree for the whole chunk load for no benefit. */
+        <div
+          className="route-loading"
+          {...(holdFooter ? { 'data-content-pending': '' } : {})}
+        >
           <p role="status">Loading page…</p>
         </div>
       }
@@ -208,7 +226,7 @@ export function AppRoutes() {
         <Route path={ROUTES.DISCLOSURE} element={lazyPage(DisclosurePage)} />
         <Route path={ROUTES.UNDER_ATTACK} element={lazyPage(IncidentPage)} />
         <Route path={ROUTES.CAREERS} element={lazyPage(CareersPage)} />
-        <Route path={ROUTES.JOB_DETAIL} element={lazyPage(JobDetailPage)} />
+        <Route path={ROUTES.JOB_DETAIL} element={lazyPage(JobDetailPage, { holdFooter: true })} />
         <Route path={ROUTES.PRIVACY} element={lazyPage(PrivacyPage)} />
         <Route path={ROUTES.LEGAL} element={lazyPage(LegalPage)} />
         <Route path={ROUTES.CONTACT} element={lazyPage(ContactPage)} />
@@ -216,7 +234,7 @@ export function AppRoutes() {
       </Route>
 
       <Route element={<ApplyLayout />}>
-        <Route path={ROUTES.APPLY} element={lazyPage(ApplyPage)} />
+        <Route path={ROUTES.APPLY} element={lazyPage(ApplyPage, { holdFooter: true })} />
       </Route>
 
       <Route
