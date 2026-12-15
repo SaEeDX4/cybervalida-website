@@ -6,7 +6,7 @@ import Prose, {
   ProseParagraph,
 } from '../components/content/Prose/Prose.jsx';
 import PageMeta from '../components/seo/PageMeta.jsx';
-import { STATIC_HEADS } from '../seo/routeHeads.js';
+import { PRIVACY_HEAD } from '../seo/heads/privacy.js';
 import {
   PRIVACY_HEADING,
   PRIVACY_INTRO,
@@ -30,7 +30,7 @@ import styles from './LegalDocument.module.css';
 export default function PrivacyPage() {
   return (
     <>
-      <PageMeta {...STATIC_HEADS.PRIVACY} />
+      <PageMeta {...PRIVACY_HEAD} />
       <Section spacing="lg">
         <Container width="standard">
           <Prose>

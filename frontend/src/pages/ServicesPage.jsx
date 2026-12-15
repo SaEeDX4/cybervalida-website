@@ -9,7 +9,7 @@ import StandardDocument from '../components/content/StandardDocument/StandardDoc
 import MExpect from '../components/content/MExpect/MExpect.jsx';
 import Reveal from '../components/motion/Reveal.jsx';
 import PageMeta from '../components/seo/PageMeta.jsx';
-import { STATIC_HEADS } from '../seo/routeHeads.js';
+import { SERVICES_HEAD } from '../seo/heads/services.js';
 import { CONTACT_GENERAL_ENQUIRIES_PATH, ROUTES, serviceRoute } from '../routes/paths.js';
 import { HERO_DOCUMENT } from './HomePage.content.js';
 import { EXPECT } from './ContactPage.content.js';
@@ -48,7 +48,7 @@ import styles from './ServicesPage.module.css';
 export default function ServicesPage() {
   return (
     <>
-      <PageMeta {...STATIC_HEADS.SERVICES} />
+      <PageMeta {...SERVICES_HEAD} />
 
       {/* 1 — STATEMENT (T-Hero-Split + the composed standard) */}
       <section className={styles.hero} aria-label="Introduction">

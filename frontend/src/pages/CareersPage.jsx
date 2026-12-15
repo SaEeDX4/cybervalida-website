@@ -13,7 +13,7 @@ import EmptyState from '../components/ui/EmptyState/EmptyState.jsx';
 import ErrorState from '../components/ui/ErrorState/ErrorState.jsx';
 import StatusMessage from '../components/ui/StatusMessage/StatusMessage.jsx';
 import PageMeta from '../components/seo/PageMeta.jsx';
-import { STATIC_HEADS } from '../seo/routeHeads.js';
+import { CAREERS_HEAD } from '../seo/heads/careers.js';
 import JobRow from '../features/jobs/components/JobRow.jsx';
 import RegionSelector from '../features/jobs/components/RegionSelector.jsx';
 import useActiveRegion from '../features/jobs/hooks/useActiveRegion.js';
@@ -205,7 +205,7 @@ export default function CareersPage() {
 
   return (
     <>
-      <PageMeta {...STATIC_HEADS.CAREERS} />
+      <PageMeta {...CAREERS_HEAD} />
 
       {/* T-Hero-Task (§7.8): compact — title-2 maximum, one standfirst. */}
       <section className={styles.hero}>

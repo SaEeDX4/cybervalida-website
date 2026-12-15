@@ -7,7 +7,7 @@ import Button from '../components/ui/Button/Button.jsx';
 import Icon from '../components/ui/Icon/Icon.jsx';
 import HeroSplit from '../components/heroes/HeroSplit.jsx';
 import PageMeta from '../components/seo/PageMeta.jsx';
-import { STATIC_HEADS } from '../seo/routeHeads.js';
+import { PRODUCTS_HEAD } from '../seo/heads/products.js';
 import { CONTACT_GENERAL_ENQUIRIES_PATH, ROUTES } from '../routes/paths.js';
 import { SERVICES_CTA } from './ServicesPage.content.js';
 import {
@@ -61,7 +61,7 @@ export default function ProductsPage() {
 
   return (
     <>
-      <PageMeta {...STATIC_HEADS.PRODUCTS} />
+      <PageMeta {...PRODUCTS_HEAD} />
 
       {/* 1 — STATEMENT + THE PRODUCT'S MEDIA SLOT (T-Hero-Split) */}
       <section className={styles.hero} aria-labelledby="products-heading">

@@ -256,7 +256,7 @@ for (const f of [...js].sort()) {
 console.log('CARVE-OUTS (named lines, Phase 2 §5)');
 console.log(`  CSS entry            gzip ${fmt(kib(entryCssGzip))}  (v2 cap 20 KiB gz — PERF-02)`);
 console.log(`  CSS all chunks       gzip ${fmt(kib(cssGzip))}  (informational: admin + every route; no single load fetches it)`);
-console.log(`  Fonts first load     ${fmt(kib(eagerWoff2Bytes))}  (Inter 400/500/600 + Space Grotesk 600; one preload: SG 600)`);
+console.log(`  Fonts first load     ${fmt(kib(eagerWoff2Bytes))}  (Inter 400/500/600 + Space Grotesk 600; LCP faces preloaded: Inter 400 + SG 600 — PERF-07)`);
 console.log(`  Fonts deferred       ${fmt(kib(deferredWoff2Bytes))}  (Space Grotesk 400/500, loaded after first render — PERF-04)`);
 console.log(`  Icons (Lucide)       ${lucideState === 'measured' ? `gzip ${fmt(kib(lucideGzip))}  — the closed ${lucideGlyphCount}-glyph subset (§4 + Addendum E),` : lucideState === 'failed' ? 'MEASUREMENT FAILED — the §11.4 check below fails with it' : 'not measured — no source tree beside this script (tooling fixture)'}`);
 if (lucideState === 'measured') {

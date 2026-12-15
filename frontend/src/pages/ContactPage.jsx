@@ -26,7 +26,7 @@ import {
 import { FOCUS_LANDING, useOutcomeFocus } from '../hooks/useFocusLanding.js';
 import { MOTION } from '../styles/motion.js';
 import { trackJourneyEvent } from '../features/analytics/beacon.js';
-import { STATIC_HEADS } from '../seo/routeHeads.js';
+import { CONTACT_HEAD } from '../seo/heads/contact.js';
 import { ROUTES } from '../routes/paths.js';
 import {
   CAREERS_EMAIL,
@@ -318,7 +318,7 @@ export default function ContactPage() {
 
   return (
     <>
-      <PageMeta {...STATIC_HEADS.CONTACT} />
+      <PageMeta {...CONTACT_HEAD} />
       <Section spacing="lg">
         <Container width="standard">
           <HeroTask title={CONTACT_HEADING} standfirst={CONTACT_STANDFIRST} />

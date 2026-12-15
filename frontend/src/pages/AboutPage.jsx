@@ -6,7 +6,7 @@ import TextLink from '../components/ui/TextLink/TextLink.jsx';
 import PageMeta from '../components/seo/PageMeta.jsx';
 import MFacts from '../components/content/MFacts/MFacts.jsx';
 import Reveal from '../components/motion/Reveal.jsx';
-import { STATIC_HEADS } from '../seo/routeHeads.js';
+import { ABOUT_HEAD } from '../seo/heads/about.js';
 import { ROUTES } from '../routes/paths.js';
 import {
   ABOUT_HERO,
@@ -53,7 +53,7 @@ import styles from './AboutPage.module.css';
 export default function AboutPage() {
   return (
     <>
-      <PageMeta {...STATIC_HEADS.ABOUT} />
+      <PageMeta {...ABOUT_HEAD} />
 
       {/* 1 — PAGE HERO */}
       <section className={styles.hero} aria-labelledby="about-hero-heading">

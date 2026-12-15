@@ -4,7 +4,7 @@ import Section, { SectionEyebrow } from '../components/layout/Section/Section.js
 import TextLink from '../components/ui/TextLink/TextLink.jsx';
 import ScrollWitness from '../components/motion/ScrollWitness.jsx';
 import PageMeta from '../components/seo/PageMeta.jsx';
-import { STATIC_HEADS } from '../seo/routeHeads.js';
+import { DISCLOSURE_HEAD } from '../seo/heads/disclosure.js';
 import { ROUTES } from '../routes/paths.js';
 import {
   ADDRESS,
@@ -68,7 +68,7 @@ const [EMAIL_LOCAL, EMAIL_DOMAIN] = DISCLOSURE_EMAIL.split('@');
 export default function DisclosurePage() {
   return (
     <>
-      <PageMeta {...STATIC_HEADS.DISCLOSURE} />
+      <PageMeta {...DISCLOSURE_HEAD} />
 
       {/* P3 Scroll Witness (§8.3): the reading-progress line under the
           header, wired to real scroll position. */}

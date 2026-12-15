@@ -7,7 +7,7 @@ import Icon from '../components/ui/Icon/Icon.jsx';
 import Reveal from '../components/motion/Reveal.jsx';
 import ScrollWitness from '../components/motion/ScrollWitness.jsx';
 import PageMeta from '../components/seo/PageMeta.jsx';
-import { STATIC_HEADS } from '../seo/routeHeads.js';
+import { HOW_WE_BUILD_HEAD } from '../seo/heads/howWeBuild.js';
 import { ROUTES } from '../routes/paths.js';
 import { HOW_WE_BUILD, PRODUCT_BY_SLUG } from './ProductsPage.content.js';
 import {
@@ -138,7 +138,7 @@ export default function HowWeBuildPage() {
 
   return (
     <>
-      <PageMeta {...STATIC_HEADS.HOW_WE_BUILD} />
+      <PageMeta {...HOW_WE_BUILD_HEAD} />
 
       {/* P3 Scroll Witness (§8.3): the reading-progress line under the
           header, wired to real scroll position. */}

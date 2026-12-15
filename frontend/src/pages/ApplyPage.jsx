@@ -33,7 +33,7 @@ import { APPLY, applyHeading, backToRoleLabel, successBody } from './ApplyPage.c
 import { JOB_DETAIL } from './JobDetailPage.content.js';
 // Apply is never indexable, in any state, and never carries JobPosting
 // (Doc 16 sections 79 and 125): both heads are "noindex, follow".
-import { APPLY_PENDING_HEAD, applyHead } from '../seo/routeHeads.js';
+import { APPLY_PENDING_HEAD, applyHead } from '../seo/heads/jobs.js';
 import styles from './ApplyPage.module.css';
 
 /**

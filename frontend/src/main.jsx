@@ -11,13 +11,20 @@ import { createRoot } from 'react-dom/client';
 // Phase 4 Step 1 (PERF-04 build half, Phase 2 §6): the first load carries
 // only what first paint needs — Inter 400/500/600 (all body text) and
 // Space Grotesk 600 (the display face at its working weight). Space
-// Grotesk 400/500 are deferred until after the first render (below). The
-// one preloaded face is Space Grotesk 600: it sets the hero headline, the
-// largest above-the-fold text, and preloading it keeps the display swap
-// out of the LCP window. The preload is declared STATICALLY in the built
-// index.html by the valida-font-preload Vite plugin (Fix Pass 1,
-// PERF-04): a runtime-injected preload starts only after this bundle
-// executes, which spent most of its value before it began.
+// Grotesk 400/500 are deferred until after the first render (below). All
+// two faces are preloaded — Inter 400 and Space Grotesk 600, the faces
+// that set the LCP element on every measured route — which keeps the
+// font swap out of the LCP window (PERF-07, 2026-12-15: the deployed
+// measurement showed the unpreloaded Inter faces starting only at
+// React's first render and ending at ~2.3–2.6 s, with LCP in their
+// wake on every route; preloading all four first-load faces was
+// measured and rejected — the extra preloads contend with the entry
+// bundle and delay the render they were meant to speed up, and
+// Inter 500/600 set no LCP element). The preloads are declared
+// STATICALLY in the built index.html by the valida-font-preload Vite
+// plugin (Fix Pass 1, PERF-04): a runtime-injected preload starts only
+// after this bundle executes, which spent most of its value before it
+// began.
 import '@fontsource/space-grotesk/latin-600.css';
 import '@fontsource/inter/latin-400.css';
 import '@fontsource/inter/latin-500.css';
@@ -30,6 +37,7 @@ import './styles/typography.css';
 import './styles/utilities.css';
 
 import App from './app/App.jsx';
+import { preloadInitialRouteChunk } from './routes/routeChunks.js';
 /*
  * Controlled A5 development fixtures.
  *
@@ -65,6 +73,14 @@ async function bootstrap() {
     const { default: installDevFixtures } = await import('./dev/installDevFixtures.js');
     installDevFixtures();
   }
+
+  // PERF-07 (2026-12-15): start the initial route's chunk fetch NOW,
+  // before the first render, so it downloads in parallel with the
+  // shell mount; React.lazy resolves from the same loader when the
+  // route renders (see routes/routeChunks.js). Production only in
+  // effect — in dev the modules are served unbundled and the call is
+  // a no-op cost — and it can never throw (the helper guards itself).
+  if (typeof window !== 'undefined') preloadInitialRouteChunk(window.location.pathname);
 
   createRoot(document.getElementById('root')).render(
     <StrictMode>

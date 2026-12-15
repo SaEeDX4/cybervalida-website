@@ -62,7 +62,7 @@ function validaSeoConfig() {
 }
 
 /**
- * PERF-04 — the Space Grotesk 600 preload, declared STATICALLY.
+ * PERF-04 — the first-load font preloads, declared STATICALLY.
  *
  * SG 600 sets the hero headline (the LCP text on Home); its preload
  * used to be injected at runtime by main.jsx, which starts the fetch
@@ -76,27 +76,53 @@ function validaSeoConfig() {
  * the valida:head marker, so the static link reaches every served
  * document. A build that cannot find either file fails loudly rather
  * than shipping without the preload.
+ *
+ * PERF-07 (2026-12-15) — extended from SG 600 to the two LCP faces:
+ * Space Grotesk 600 + Inter 400. The deployed PERF-07 measurement
+ * (performance/PERF-07-DEPLOYED-2026-12-15.md) showed the font gating
+ * on the Inter faces: a browser fetches a webfont only when rendered
+ * content uses it, and in this CSR app no content exists until
+ * React's first render — so the Inter fetches started at ~1.5–2.0 s
+ * (deployed) and ended at ~2.3–2.6 s, with LCP landing in their wake
+ * on every route. The preloaded SG 600, by contrast, started at
+ * ~0.35–0.5 s and ended by ~0.9 s. On every measured route the LCP
+ * element is set in Inter 400 (standfirst/body text) or SG 600 (the
+ * display H1), so exactly those two faces are preloaded: their start
+ * moves to HTML parse time, in parallel with the entry JS/CSS, and
+ * their bytes are bytes every first load already downloads. Inter
+ * 500/600 are deliberately NOT preloaded — the lab A/B for this fix
+ * (performance/PERF-07-FIX-RECORD.md) measured all four preloads
+ * delaying DOMContentLoaded by ~+440 ms through bandwidth contention
+ * with the entry bundle on the throttled profile, for no LCP benefit:
+ * 500/600 set no LCP element, and they keep their existing behaviour
+ * (fetched at first render, swapped in — the status quo). The
+ * deferred Space Grotesk 400/500 faces likewise stay deferred by
+ * design (main.jsx, PERF-04 build half).
  */
+const FIRST_LOAD_FONT_PATTERNS = [
+  /space-grotesk-latin-600-normal-[^/]+\.woff2$/,
+  /inter-latin-400-normal-[^/]+\.woff2$/,
+];
+
 function validaFontPreload() {
   return {
     name: 'valida-font-preload',
     enforce: 'post',
     generateBundle(_options, bundle) {
-      const font = Object.values(bundle).find(
-        (entry) => entry.type === 'asset' && /space-grotesk-latin-600-normal-[^/]+\.woff2$/.test(entry.fileName),
-      );
-      const html = Object.values(bundle).find(
-        (entry) => entry.type === 'asset' && entry.fileName === 'index.html',
-      );
-      if (!font || !html) {
-        throw new Error('Valida font preload refused: the Space Grotesk 600 asset or index.html is missing from the bundle.');
+      const assets = Object.values(bundle).filter((entry) => entry.type === 'asset');
+      const fonts = FIRST_LOAD_FONT_PATTERNS.map((pattern) => assets.find((entry) => pattern.test(entry.fileName)));
+      const html = assets.find((entry) => entry.fileName === 'index.html');
+      if (fonts.some((font) => !font) || !html) {
+        throw new Error('Valida font preload refused: a first-load font asset or index.html is missing from the bundle.');
       }
       const source = typeof html.source === 'string' ? html.source : new TextDecoder().decode(html.source);
       if (!source.includes('</head>')) {
         throw new Error('Valida font preload refused: index.html has no </head> to carry the preload.');
       }
-      const link = `<link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/${font.fileName}" />`;
-      html.source = source.replace('</head>', `    ${link}\n  </head>`);
+      const links = fonts
+        .map((font) => `<link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/${font.fileName}" />`)
+        .join('\n    ');
+      html.source = source.replace('</head>', `    ${links}\n  </head>`);
     },
   };
 }

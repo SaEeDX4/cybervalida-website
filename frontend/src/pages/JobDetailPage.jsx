@@ -20,7 +20,8 @@ import RegionSelector from '../features/jobs/components/RegionSelector.jsx';
 import useActiveRegion from '../features/jobs/hooks/useActiveRegion.js';
 import { ROUTES, applyRoute } from '../routes/paths.js';
 import { JOB_DETAIL } from './JobDetailPage.content.js';
-import { JOB_ERROR_HEAD, JOB_LOADING_HEAD, NOT_FOUND_HEAD, jobDetailHead } from '../seo/routeHeads.js';
+import { JOB_ERROR_HEAD, JOB_LOADING_HEAD, jobDetailHead } from '../seo/heads/jobs.js';
+import { NOT_FOUND_HEAD } from '../seo/heads/common.js';
 import styles from './JobDetailPage.module.css';
 
 /**
