@@ -23,6 +23,26 @@
   transition-delay: var(--reveal-delay, 0ms);
 }
 
+/* The stagger delay, stated as step classes multiplying the --stagger
+   token (Reveal.jsx clamps the index to 0..8, so the total is capped
+   at 480 ms by construction). The custom property lives in the sheet,
+   never in an inline style: under the site's style-src 'self' CSP an
+   inline custom property in server-rendered markup is blocked at
+   parse, and React hydration adopts the attribute without
+   re-applying it — on the prerendered Home every delay silently read
+   as 0ms (PERF-07 prerender fix round, 2026-12-15). The token layer
+   stays the single source: --stagger in styles/tokens.css, mirrored
+   for JS by styles/motion.js (CR-F-013). */
+.delay0 { --reveal-delay: 0ms; }
+.delay1 { --reveal-delay: calc(var(--stagger) * 1); }
+.delay2 { --reveal-delay: calc(var(--stagger) * 2); }
+.delay3 { --reveal-delay: calc(var(--stagger) * 3); }
+.delay4 { --reveal-delay: calc(var(--stagger) * 4); }
+.delay5 { --reveal-delay: calc(var(--stagger) * 5); }
+.delay6 { --reveal-delay: calc(var(--stagger) * 6); }
+.delay7 { --reveal-delay: calc(var(--stagger) * 7); }
+.delay8 { --reveal-delay: calc(var(--stagger) * 8); }
+
 /* §8.4 end-state, stated in the pattern's own sheet (Phase 2 §11.5):
    no transform — content present. */
 @media (prefers-reduced-motion: reduce) {

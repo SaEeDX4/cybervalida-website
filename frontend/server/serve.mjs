@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { CANONICAL_ORIGIN, resolveSeoConfig } from '../src/seo/siteConfig.js';
 import { startDocumentServer } from './documentServer.js';
 import { createJobsClient } from './jobsClient.js';
@@ -164,7 +164,38 @@ if (!Number.isInteger(port) || port < 0 || port > 65535) fail('--port must be a 
 
 const log = values.quiet ? () => {} : (entry) => process.stdout.write(`${JSON.stringify(entry)}\n`);
 const jobApiPreloadBase = values['no-job-preload'] ? null : resolveJobApiPreloadBase(manifest.apiBaseUrl);
-const server = await startDocumentServer({ distDir, config, jobs, jobApiPreloadBase, browserApiBase, release, trustedHops, site: access.site, host: values.host, port, log, errorMonitor });
+
+/*
+ * PERF-07 §6 — the prerendered Home body, resolved ONCE here, before
+ * listening. The SSR bundle (src/entry-server.jsx, built into
+ * dist-server/ beside the served dist/) renders the identical tree
+ * the client mounts for '/', and renderDocument.js injects the
+ * resulting HTML into that one document for the client to hydrate.
+ * A missing bundle, an unusable export or a failed render all leave
+ * this null — the server then serves today's empty-shell document
+ * for '/', exactly as before, and READY below states which happened
+ * (prerenderedHome true/false; never the HTML itself).
+ */
+let prerenderedHomeHtml = null;
+try {
+  const entryServer = await import(pathToFileURL(path.join(path.dirname(distDir), 'dist-server', 'entry-server.js')).href);
+  const html = await entryServer.renderHomeHtml();
+  if (typeof html === 'string' && html.length > 0) prerenderedHomeHtml = html;
+} catch {
+  prerenderedHomeHtml = null;
+}
+
+// The Home route's stylesheet, named by the build in valida-seo.json
+// (vite.config.js validaSeoConfig): renderDocument links it into the
+// prerendered document so the injected body paints with its styles.
+// The value is build output, but it is still shape-checked here —
+// only a same-origin /assets/*.css path is ever passed on.
+const prerenderedHomeStylesheet =
+  typeof manifest.homeStylesheet === 'string' && /^\/assets\/[A-Za-z0-9._-]+\.css$/.test(manifest.homeStylesheet)
+    ? manifest.homeStylesheet
+    : null;
+
+const server = await startDocumentServer({ distDir, config, jobs, jobApiPreloadBase, browserApiBase, release, trustedHops, site: access.site, host: values.host, port, log, errorMonitor, prerenderedHomeHtml, prerenderedHomeStylesheet });
 const address = server.address();
 process.stdout.write(
   `READY ${JSON.stringify({
@@ -175,6 +206,8 @@ process.stdout.write(
     siteOrigin: config.siteOrigin,
     apiOrigin: jobs.origin,
     jobApiPreload: jobApiPreloadBase === null ? null : `${jobApiPreloadBase}/api/v1/jobs/{slug}`,
+    // PERF-07 §6: whether the '/' document carries the prerendered Home body.
+    prerenderedHome: prerenderedHomeHtml !== null,
     trustProxy: trustedHops,
     // Whether reads are authenticated, and why not — never the key.
     delegation: jobs.delegation,

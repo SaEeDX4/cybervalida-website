@@ -1,0 +1,38 @@
+/* Icon sizing (Phase 2 §4): the wrapper's size step, stated as
+   stylesheet classes — never an inline style. An inline style
+   attribute is inert in server-rendered markup under the site's
+   style-src 'self' CSP: the browser blocks it at parse, and React
+   hydration adopts the attribute without re-applying it, so a
+   prerendered icon fell back to the glyph's native 24px instead of
+   its step (measured on the PERF-07 prerendered Home: door icon
+   24px against its 20px step, widening the door by exactly the
+   4px the header nav then shifted — PERF-07 prerender fix round,
+   2026-12-15). Classes apply identically on both render paths. */
+.icon {
+  flex: none;
+}
+
+.xs {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+}
+
+.sm {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+
+.md {
+  width: var(--icon-md);
+  height: var(--icon-md);
+}
+
+.lg {
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+}
+
+.xl {
+  width: var(--icon-xl);
+  height: var(--icon-xl);
+}

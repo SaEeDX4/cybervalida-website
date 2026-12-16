@@ -42,8 +42,16 @@ function validaSeoConfig() {
       const problems = seoBuildProblems({ siteUrl: env.VITE_PUBLIC_SITE_URL, allowIndexing: env.VITE_ALLOW_INDEXING });
       if (problems.length > 0) throw new Error(`Valida SEO configuration refused:\n  - ${problems.join('\n  - ')}`);
     },
-    generateBundle() {
+    generateBundle(_options, bundle) {
       const seo = resolveSeoConfig({ siteUrl: env.VITE_PUBLIC_SITE_URL, allowIndexing: env.VITE_ALLOW_INDEXING });
+      // PERF-07 prerender: the document server pairs the prerendered
+      // Home body with the Home route's own stylesheet (the lazy
+      // chunk's CSS asset), so the prerendered document paints with
+      // its styles instead of shifting when the chunk's CSS lands.
+      // The asset is found by its chunk name in the emitted bundle;
+      // absent (the chunk's styles merged elsewhere) the field is
+      // null and the server simply adds no link.
+      const homeCss = Object.keys(bundle ?? {}).find((fileName) => /^assets\/HomePage-[A-Za-z0-9_-]+\.css$/.test(fileName));
       this.emitFile({
         type: 'asset',
         fileName: SEO_MANIFEST_FILE,
@@ -52,6 +60,7 @@ function validaSeoConfig() {
             indexing: seo.indexing,
             siteOrigin: seo.siteOrigin,
             apiBaseUrl: (env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '').replace(/\/api\/v\d+$/, ''),
+            homeStylesheet: homeCss ? `/${homeCss}` : null,
           },
           null,
           2,
@@ -127,8 +136,17 @@ function validaFontPreload() {
   };
 }
 
-export default defineConfig({
-  plugins: [react(), validaSeoConfig(), validaFontPreload()],
+export default defineConfig(({ isSsrBuild = false }) => ({
+  // PERF-07 §6: the SSR build (src/entry-server.jsx → dist-server/) is
+  // the document server's Home prerender bundle. It carries ONLY the
+  // React plugin: the SEO manifest and the font preloads are facts of
+  // the CLIENT bundle and its index.html — the manifest is emitted
+  // once, by the client build, and the prerender injects body markup
+  // only, never head content. noExternal bundles every dependency
+  // into the single server file, so the document server can load it
+  // wherever the build output is copied; inlineDynamicImports does
+  // the same for the lazy route chunks the render resolves.
+  plugins: isSsrBuild ? [react()] : [react(), validaSeoConfig(), validaFontPreload()],
 
   server: {
     port: 5173,
@@ -140,10 +158,18 @@ export default defineConfig({
     strictPort: true,
   },
 
-  build: {
-    outDir: 'dist',
-    // Source maps stay off by default; the production decision is finalised
-    // with deployment in Release C (15_DEVOPS_DEPLOYMENT.md).
-    sourcemap: false,
-  },
-});
+  ...(isSsrBuild ? { ssr: { noExternal: true } } : {}),
+
+  build: isSsrBuild
+    ? {
+        outDir: 'dist-server',
+        sourcemap: false,
+        rollupOptions: { output: { inlineDynamicImports: true } },
+      }
+    : {
+        outDir: 'dist',
+        // Source maps stay off by default; the production decision is finalised
+        // with deployment in Release C (15_DEVOPS_DEPLOYMENT.md).
+        sourcemap: false,
+      },
+}));

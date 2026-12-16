@@ -1,5 +1,4 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { MOTION } from '../../styles/motion.js';
 import styles from './Reveal.module.css';
 
 /**
@@ -21,8 +20,13 @@ import styles from './Reveal.module.css';
  * no transform — content present (§8.4).
  *
  * `index` staggers siblings at the §8.1 --stagger step, total capped at
- * 480 ms by construction (index is clamped to 8). The step value comes
- * from the JS mirror of the token layer (styles/motion.js, CR-F-013).
+ * 480 ms by construction (index is clamped to 8). The delay is stated
+ * in the sheet as a step class multiplying the --stagger token
+ * (Reveal.module.css) — never as an inline style: under the site's
+ * style-src 'self' CSP an inline custom property in server-rendered
+ * markup is blocked at parse and hydration adopts the attribute
+ * without re-applying it, which silently zeroed every stagger delay
+ * on the prerendered Home (PERF-07 prerender fix round, 2026-12-15).
  *
  * Trigger (HB-1): the observer's root is expanded 30% below the
  * viewport, so a band is witnessed — and its rise begins — BEFORE it
@@ -58,15 +62,20 @@ export default function Reveal({ as: Tag = 'div', index = 0, className = '', chi
     return () => observer.disconnect();
   }, []);
 
-  const delay = `${Math.min(Math.max(index, 0), 8) * MOTION.staggerMs}ms`;
+  const step = Math.min(Math.max(index, 0), 8);
 
   return (
     <Tag
       ref={ref}
-      className={[styles.reveal, phase === 'armed' ? styles.armed : '', phase === 'shown' ? styles.shown : '', className]
+      className={[
+        styles.reveal,
+        styles[`delay${step}`],
+        phase === 'armed' ? styles.armed : '',
+        phase === 'shown' ? styles.shown : '',
+        className,
+      ]
         .filter(Boolean)
         .join(' ')}
-      style={{ '--reveal-delay': delay }}
       {...rest}
     >
       {children}
