@@ -1,5 +1,5 @@
 import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 
 // Self-hosted fonts (Doc 16 section 256 — self-hosting preferred; both
 // families are SIL OFL-1.1). Only the weights required by Doc 03 section 24
@@ -82,11 +82,31 @@ async function bootstrap() {
   // a no-op cost — and it can never throw (the helper guards itself).
   if (typeof window !== 'undefined') preloadInitialRouteChunk(window.location.pathname);
 
-  createRoot(document.getElementById('root')).render(
+  const container = document.getElementById('root');
+  const tree = (
     <StrictMode>
       <App />
-    </StrictMode>,
+    </StrictMode>
   );
+  /*
+   * PERF-07 §6 — hydration of the prerendered Home document. When the
+   * document server prerendered '/' (frontend/server/renderDocument.js),
+   * the root element carries the marker and Home's real markup: hydrate
+   * THAT tree — the identical AppRoutes tree the server rendered — so
+   * the painted content becomes interactive in place instead of being
+   * discarded and re-rendered. The pre-issued chunk fetch above is
+   * what lets the lazy Home boundary resolve for hydration. Every
+   * other document (and a prerender marker with no content, which the
+   * server never emits) takes the ordinary client render. If this
+   * bundle never runs at all, the prerendered markup simply remains
+   * readable static content — the page degrades to a document, not
+   * to a blank shell.
+   */
+  if (container?.dataset.validaPrerendered === 'home' && container.childNodes.length > 0) {
+    hydrateRoot(container, tree);
+  } else {
+    createRoot(container).render(tree);
+  }
 
   // Deferred faces (PERF-04 build half): Space Grotesk 400/500 serve
   // sub-display settings only; loading them after the first render keeps

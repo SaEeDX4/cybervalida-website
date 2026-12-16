@@ -36,6 +36,7 @@ import {
   Wrench,
   X,
 } from 'lucide-react';
+import styles from './Icon.module.css';
 
 /**
  * The icon system (Phase 2 §4, Phase 4 Step 1; reconciled at the
@@ -58,6 +59,12 @@ import {
  * Icons inherit currentColor and are decorative by default
  * (aria-hidden); a `title` turns the icon into a labelled image
  * (Doc 08 section 61). An unknown name renders nothing, as before.
+ *
+ * Sizing is a stylesheet class (Icon.module.css), never an inline
+ * style: under the site's style-src 'self' CSP an inline style in
+ * server-rendered markup is blocked at parse and hydration does not
+ * re-apply it, so the glyph rendered at its native 24px instead of
+ * its size step (PERF-07 prerender fix round, 2026-12-15).
  */
 const GLYPHS = {
   shield: Shield,
@@ -145,17 +152,15 @@ export default function Icon({ name, size = 'md', title, className = '', ...rest
   if (!Glyph) return null;
 
   const decorative = !title;
-  const dimension = `var(--icon-${size})`;
 
   return (
     <Glyph
-      className={className}
+      className={[styles.icon, styles[size] ?? styles.md, className].filter(Boolean).join(' ')}
       strokeWidth={1.75}
       role={decorative ? undefined : 'img'}
       aria-hidden={decorative ? true : undefined}
       aria-label={title}
       focusable="false"
-      style={{ width: dimension, height: dimension, flex: 'none' }}
       {...rest}
     />
   );

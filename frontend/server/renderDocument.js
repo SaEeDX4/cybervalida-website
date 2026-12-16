@@ -28,7 +28,10 @@ import { JOB_OUTCOME, normalizeApiOrigin } from './jobsClient.js';
  * marker are replaced by the head that describeHead() gives for the route —
  * the same function, with the same route heads, that the browser's PageMeta
  * uses — so the metadata in the initial HTML is the metadata the page settles
- * on. The <body> is unchanged: React renders the content, as before.
+ * on. The <body> is unchanged: React renders the content, as before — with
+ * one PERF-07 §6 exception: when the caller supplies a prerendered Home
+ * body, the '/' document carries it inside the root element for the
+ * client to hydrate (injectPrerenderedHome, below).
  *
  *   route                          status  head
  *   / /about /careers /privacy     200     Document 06 title + description,
@@ -253,11 +256,38 @@ export function injectHead(template, head, extra = '') {
     .replace(HEAD_MARKER, `${renderHeadTags(head)}${extra}`);
 }
 
+/** The empty root element of the built template — the CSR shell's mount point. */
+export const ROOT_SHELL = '<div id="root"></div>';
+
+/**
+ * PERF-07 §6 — the prerendered Home document.
+ *
+ * When the caller supplies `prerenderedHomeHtml` (serve.mjs resolves
+ * it once at start-up from the build's dist-server bundle; null when
+ * the bundle is absent or its render failed), the document for '/'
+ * — and only '/' — carries Home's server-rendered markup inside the
+ * root element, marked `data-valida-prerendered="home"` so main.jsx
+ * hydrates it instead of rendering into an empty shell. The head is
+ * written by injectHead exactly as for every other document, so the
+ * SEO/head output is unchanged in substance; only the body differs.
+ *
+ * Fail-safe by construction: no HTML supplied, a route other than
+ * the static '/', or a template whose root element is not the exact
+ * empty shell — in every case the document is today's shell document,
+ * byte-identical to the behaviour before this option existed.
+ */
+export function injectPrerenderedHome(body, route, prerenderedHomeHtml) {
+  if (typeof prerenderedHomeHtml !== 'string' || prerenderedHomeHtml.length === 0) return body;
+  if (route.kind !== 'static' || route.path !== '/') return body;
+  if (!body.includes(ROOT_SHELL)) return body;
+  return body.replace(ROOT_SHELL, () => `<div id="root" data-valida-prerendered="home">${prerenderedHomeHtml}</div>`);
+}
+
 /**
  * Renders the document for a canonical path.
- * Returns { status, headers, body, head, route, preload } — `head`, `route` and `preload` for tests and evidence.
+ * Returns { status, headers, body, head, route, preload, prerendered } — `head`, `route`, `preload` and `prerendered` for tests and evidence.
  */
-export async function renderDocument(pathname, { template, config, jobs, jobApiPreloadBase = null, visitor = null }) {
+export async function renderDocument(pathname, { template, config, jobs, jobApiPreloadBase = null, visitor = null, prerenderedHomeHtml = null, prerenderedHomeStylesheet = null }) {
   const route = matchRoute(pathname);
   const resolved = await resolveRouteHead(route, { jobs, visitor });
   const head = describeHead(resolved.input, config);
@@ -277,5 +307,18 @@ export async function renderDocument(pathname, { template, config, jobs, jobApiP
   // E1: activation and reset links carry their token in the URL fragment; never leak a referrer from Admin pages (Doc 11 s128).
   if (route.kind === 'admin') headers['referrer-policy'] = 'no-referrer';
   const preload = jobApiPreloadTag({ route, resolved, base: jobApiPreloadBase });
-  return { status: resolved.status, headers, body: injectHead(template, head, preload), head, route, preload };
+  let body = injectPrerenderedHome(injectHead(template, head, preload), route, prerenderedHomeHtml);
+  const prerendered = body.includes('data-valida-prerendered="home"');
+  // The prerendered body paints before the Home chunk (and with it
+  // the chunk's stylesheet) can load, so the document must carry the
+  // Home route's own stylesheet itself — linked last in the head,
+  // the same cascade position the lazily loaded sheet takes in the
+  // client-rendered page. Without it the prerendered content paints
+  // unstyled and shifts when the chunk's CSS lands (measured CLS
+  // 0.2491 without, 0.0033 with, PERF-07 prerender lab). Only ever
+  // added alongside an actual prerender injection.
+  if (prerendered && typeof prerenderedHomeStylesheet === 'string' && prerenderedHomeStylesheet !== '') {
+    body = body.replace('</head>', () => `<link rel="stylesheet" crossorigin href="${prerenderedHomeStylesheet}"></head>`);
+  }
+  return { status: resolved.status, headers, body, head, route, preload, prerendered };
 }
