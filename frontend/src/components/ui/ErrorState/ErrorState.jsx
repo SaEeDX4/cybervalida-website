@@ -39,7 +39,9 @@ export default function ErrorState({
       <p>{message}</p>
       {onRetry ? (
         <p style={{ marginBlockStart: 'var(--space-3)' }}>
-          <Button variant="secondary" size="compact" onClick={onRetry}>
+          {/* CVX-004 / D-03: a recovery action on a public surface takes
+              the standard 44px Button size; compact is admin-scoped. */}
+          <Button variant="secondary" size="standard" onClick={onRetry}>
             {retryLabel}
           </Button>
         </p>

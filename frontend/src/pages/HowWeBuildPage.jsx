@@ -146,7 +146,7 @@ export default function HowWeBuildPage() {
 
       {/* 1 — PAGE HEAD: the mark, its scope, and the document record */}
       <section className={styles.hero} aria-labelledby="how-we-build-heading">
-        <Container width="wide">
+        <Container width="standard">
           <div className={styles.heroInner}>
             <SectionEyebrow>{HOW_WE_BUILD.eyebrow}</SectionEyebrow>
             <h1 id="how-we-build-heading" className={`t-h1 ${styles.heroHeading}`}>
@@ -175,7 +175,7 @@ export default function HowWeBuildPage() {
         aria-labelledby="hwb-glance-heading"
         className={styles.anchored}
       >
-        <Container width="wide">
+        <Container width="standard">
           <ClauseHead
             clause={AT_A_GLANCE.clause}
             eyebrow={AT_A_GLANCE.eyebrow}
@@ -206,7 +206,7 @@ export default function HowWeBuildPage() {
       </Section>
 
       {/* CONTENTS — after the page head and the glance, before sign-off (HWB-22) */}
-      <Container width="wide">
+      <Container width="standard">
         <nav aria-label={CONTENTS.label} className={styles.contents}>
           <p className={`t-mono ${styles.contentsLabel}`}>{CONTENTS.label}</p>
           <ul className={styles.contentsList}>
@@ -233,7 +233,7 @@ export default function HowWeBuildPage() {
         aria-labelledby="hwb-signoff-heading"
         className={styles.anchored}
       >
-        <Container width="wide">
+        <Container width="standard">
           <ClauseHead
             clause={SIGN_OFF.clause}
             eyebrow={SIGN_OFF.eyebrow}
@@ -273,7 +273,7 @@ export default function HowWeBuildPage() {
         aria-labelledby="hwb-built-heading"
         className={styles.anchored}
       >
-        <Container width="wide">
+        <Container width="standard">
           <ClauseHead
             clause={BUILT.clause}
             eyebrow={BUILT.eyebrow}
@@ -316,7 +316,7 @@ export default function HowWeBuildPage() {
         aria-labelledby="hwb-vulnerabilities-heading"
         className={styles.anchored}
       >
-        <Container width="wide">
+        <Container width="standard">
           <ClauseHead
             clause={VULNERABILITIES.clause}
             eyebrow={VULNERABILITIES.eyebrow}
@@ -384,7 +384,7 @@ export default function HowWeBuildPage() {
         aria-labelledby="hwb-privacy-heading"
         className={styles.anchored}
       >
-        <Container width="wide">
+        <Container width="standard">
           <ClauseHead
             clause={PRIVACY.clause}
             eyebrow={PRIVACY.eyebrow}
@@ -430,7 +430,7 @@ export default function HowWeBuildPage() {
         aria-labelledby="hwb-limits-heading"
         className={styles.anchored}
       >
-        <Container width="wide">
+        <Container width="standard">
           <ClauseHead
             clause={LIMITS.clause}
             eyebrow={LIMITS.eyebrow}
@@ -465,7 +465,7 @@ export default function HowWeBuildPage() {
         aria-labelledby="hwb-onward-heading"
         className={styles.anchored}
       >
-        <Container width="wide">
+        <Container width="standard">
           <div className={styles.clauseHead}>
             <SectionEyebrow>{ONWARD.eyebrow}</SectionEyebrow>
             <h2 id="hwb-onward-heading" className={`t-h2 ${styles.clauseHeading}`}>
@@ -490,7 +490,7 @@ export default function HowWeBuildPage() {
       </Reveal>
 
       {/* COLOPHON — version, change log, maintenance rule */}
-      <Container width="wide">
+      <Container width="standard">
         <section aria-label="Version and change log" className={styles.colophon}>
           <p className={`t-mono ${styles.colophonLine}`}>{COLOPHON.versionLine}</p>
           <ul className={styles.changeLog}>

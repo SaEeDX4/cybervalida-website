@@ -209,14 +209,14 @@ export default function CareersPage() {
 
       {/* T-Hero-Task (§7.8): compact — title-2 maximum, one standfirst. */}
       <section className={styles.hero}>
-        <Container width="wide">
+        <Container width="standard">
           <p className={`t-label ${styles.eyebrow}`}>{CAREERS_HERO.eyebrow}</p>
           <HeroTask title={CAREERS_HERO.heading} standfirst={CAREERS_HERO.body} />
         </Container>
       </section>
 
       <Section spacing="lg" aria-labelledby="careers-context-heading">
-        <Container width="wide">
+        <Container width="standard">
           <div className={styles.contextGrid}>
             <div>
               <p className={`t-label ${styles.eyebrow}`}>{WORK_CONTEXT.eyebrow}</p>
@@ -236,7 +236,7 @@ export default function CareersPage() {
       </Section>
 
       <Section spacing="lg" surface="secondary" aria-labelledby="careers-roles-heading">
-        <Container width="wide">
+        <Container width="standard">
           <div className={styles.rolesHeader}>
             <h2 id="careers-roles-heading" className="t-title2" {...FOCUS_LANDING}>{OPEN_ROLES.heading}</h2>
             <p className={`t-body-lg ${styles.rolesIntro}`}>{OPEN_ROLES.intro}</p>
@@ -429,7 +429,7 @@ export default function CareersPage() {
       </Section>
 
       <Section spacing="lg" aria-labelledby="careers-process-heading">
-        <Container width="wide">
+        <Container width="standard">
           <div className={styles.processGrid}>
             <h2 id="careers-process-heading" className="t-title2">{RECRUITMENT_PROCESS.heading}</h2>
             <div className={styles.contextBody}>

@@ -234,6 +234,28 @@
   .navList { gap: var(--space-4); }
 }
 
+/* CVX-029: the masthead rides the standard container (Header.jsx), so
+   at desktop widths the FDN-1 tightened gap set is keyed to the
+   masthead's container measure rather than the viewport. Measured on
+   the shipped build: with the generous set the one-row bar needs
+   1165.84px against the standard content box's 1165.13px — over by
+   0.71px — and wraps into the 139px two-row form; the tightened set
+   (the same three values as the FDN-1 block above) needs 1041.84px
+   and holds the one row with 123.29px to spare. The gate is the exact
+   complement of the FDN-1 companion (min-width: 1240px against its
+   max-width: 1239.98px), so below 1240 the viewport-keyed block
+   remains the sole source of the tightening and every narrower state
+   — the phone second row's --space-3 budget included — is
+   unreachable from here. Column-only, like FDN-1, so the wrap
+   row-gap the door's fit law relies on is never reset from here
+   either. Scoped to the masthead modifier: no other component's
+   gaps change. */
+@media (min-width: 1240px) {
+  .mastheadStandard .inner { column-gap: var(--space-5); }
+  .mastheadStandard .right { column-gap: var(--space-5); }
+  .mastheadStandard .navList { gap: var(--space-4); }
+}
+
 /* Step 6 — the phone-width second row (see the fit law above). This
    block must stay AFTER the 1240 tightening: at 320px both match, and
    the second row's gap budget is decided here, not there. */

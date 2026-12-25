@@ -57,7 +57,7 @@ export default function AboutPage() {
 
       {/* 1 — PAGE HERO */}
       <section className={styles.hero} aria-labelledby="about-hero-heading">
-        <Container width="wide">
+        <Container width="standard">
           <p className={`t-label ${styles.eyebrow}`}>{ABOUT_HERO.eyebrow}</p>
           <h1 id="about-hero-heading" className={`t-title1 ${styles.heroHeading}`}>
             {ABOUT_HERO.heading}
@@ -68,13 +68,13 @@ export default function AboutPage() {
 
       {/* 2 — M-FACTS STRIP: the page's spine (Phase 1 §5) */}
       <div className={styles.factsWrap}>
-        <Container width="wide">
+        <Container width="standard">
           <MFacts />
         </Container>
       </div>
 
       {/* 3–5 — COMPANY / TECHNOLOGY DIRECTION / ENGINEERING */}
-      <Container width="wide">
+      <Container width="standard">
         {ABOUT_SECTIONS.map((section) => (
           <section
             key={section.id}
@@ -141,7 +141,7 @@ export default function AboutPage() {
 
       {/* 6 — R&D DIRECTION */}
       <Section spacing="lg" surface="secondary" aria-labelledby="about-rnd-heading">
-        <Container width="wide">
+        <Container width="standard">
           <Reveal>
             <div className={styles.editorialGrid}>
               <div className={styles.editorialLead}>
@@ -165,7 +165,7 @@ export default function AboutPage() {
 
       {/* 7 — CAREERS BAND */}
       <Section spacing="lg" aria-labelledby="about-careers-heading">
-        <Container width="wide">
+        <Container width="standard">
           <Reveal>
             <div className={styles.careers}>
               <h2 id="about-careers-heading" className="t-title2">

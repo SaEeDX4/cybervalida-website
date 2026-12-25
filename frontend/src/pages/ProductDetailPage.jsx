@@ -78,7 +78,7 @@ export default function ProductDetailPage() {
 
       {/* 1 — IDENTITY */}
       <section className={styles.hero} aria-labelledby="product-heading">
-        <Container width="wide">
+        <Container width="standard">
           <p className={styles.back}>
             <TextLink as={Link} to={ROUTES.PRODUCTS}>
               {PRODUCTS_INDEX.backToIndex}
@@ -111,7 +111,7 @@ export default function ProductDetailPage() {
 
       {/* 2 — WHAT IT DOES */}
       <Section spacing="lg" aria-labelledby="product-story-heading">
-        <Container width="wide">
+        <Container width="standard">
           <div className={styles.split}>
             <h2 id="product-story-heading" className={`t-h2 ${styles.splitHeading}`}>
               {product.storyHeading}
@@ -132,7 +132,7 @@ export default function ProductDetailPage() {
 
       {/* 3 — WHAT YOU CAN DO WITH IT */}
       <Section spacing="lg" surface="secondary" aria-labelledby="product-features-heading">
-        <Container width="wide">
+        <Container width="standard">
           <div className={styles.split}>
             <h2 id="product-features-heading" className={`t-h2 ${styles.splitHeading}`}>
               {product.featuresHeading}
@@ -160,7 +160,7 @@ export default function ProductDetailPage() {
 
       {/* 4 — HOW IT IS BUILT */}
       <Section spacing="lg" aria-labelledby="product-built-heading">
-        <Container width="wide">
+        <Container width="standard">
           <div className={styles.split}>
             <h2 id="product-built-heading" className={`t-h2 ${styles.splitHeading}`}>
               {product.builtHeading}
@@ -183,7 +183,7 @@ export default function ProductDetailPage() {
         id={PRIVACY_SECTION_ID}
         aria-labelledby="product-privacy-heading"
       >
-        <Container width="wide">
+        <Container width="standard">
           <div className={styles.privacyHead}>
             <p className={`t-label ${eyebrowStyles.eyebrow}`}>{product.privacyEyebrow}</p>
             <h2 id="product-privacy-heading" className={`t-h2 ${styles.splitHeading}`}>
@@ -202,7 +202,7 @@ export default function ProductDetailPage() {
 
       {/* 6 — GET IT */}
       <Section spacing="lg" aria-labelledby="product-getit-heading">
-        <Container width="wide">
+        <Container width="standard">
           <div className={styles.getIt}>
             <h2 id="product-getit-heading" className={`t-h2 ${styles.splitHeading}`}>
               {product.getItHeading}
@@ -239,7 +239,7 @@ export default function ProductDetailPage() {
 
       {/* 7 — COMPANY CONTEXT: THE BADGE, SUMMARISED HERE */}
       <Section spacing="lg" surface="secondary" aria-labelledby="product-company-heading">
-        <Container width="wide">
+        <Container width="standard">
           <div className={styles.company}>
             <p className={`t-label ${eyebrowStyles.eyebrow}`}>Built by Valida</p>
             <h2 id="product-company-heading" className={`t-h2 ${styles.splitHeading}`}>
@@ -260,7 +260,7 @@ export default function ProductDetailPage() {
 
       {/* 8 — MORE PRODUCTS */}
       <Section spacing="lg" aria-labelledby="product-more-heading">
-        <Container width="wide">
+        <Container width="standard">
           <h2 id="product-more-heading" className={`t-h2 ${styles.moreHeading}`}>
             {product.moreHeading}
           </h2>

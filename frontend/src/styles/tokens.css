@@ -436,9 +436,6 @@
    *                                --dur-panel 320ms        NO TWIN
    *   --duration-slow      420ms   nearest: --dur-panel 320ms /
    *                                --dur-section 560ms      NO TWIN
-   *   --duration-hero      900ms   nearest: --dur-hero 1100ms
-   *                                                           NO TWIN
-   *                                (and zero consumers — CVX-009)
    *   --ease-standard      cubic-bezier(0.2, 0.8, 0.2, 1)
    *                                nearest: --ease-out
    *                                cubic-bezier(0.23, 1, 0.32, 1)
@@ -470,7 +467,6 @@
   --duration-standard: 180ms;
   --duration-medium: 260ms;
   --duration-slow: 420ms;
-  --duration-hero: 900ms;
   --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   /* v2 motion tokens (Phase 2 §8, from research R3 §11 — "calm, precise,
@@ -480,15 +476,13 @@
      decided under Phase 03 D-05 as amended — exact-value alias or
      Phase 06 authorised re-time, admin-scoped survival — and no
      migration by resemblance. Exits are faster than entrances
-     (--dur-micro out vs --dur-state in is the panel case); --dur-hero
-     is spent once per page, on the hero only.
+     (--dur-micro out vs --dur-state in is the panel case).
      LAYER 2 (Semantic) — the v2 duration and ease roles. */
   --dur-instant: 80ms;
   --dur-micro: 150ms;
   --dur-state: 220ms;
   --dur-panel: 320ms;
   --dur-section: 560ms;
-  --dur-hero: 1100ms;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-inout: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-exit: cubic-bezier(0.55, 0, 1, 0.45);
