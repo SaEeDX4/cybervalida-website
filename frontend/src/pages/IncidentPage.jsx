@@ -70,7 +70,7 @@ export default function IncidentPage() {
 
       {/* PAGE HEAD: the question, the route, and what it does not promise */}
       <section className={styles.hero} aria-labelledby="incident-heading">
-        <Container width="wide">
+        <Container width="standard">
           <div className={styles.heroInner}>
             <p className={`t-label ${eyebrowStyles.eyebrow}`}>{HERO.eyebrow}</p>
             <h1 id="incident-heading" className={`t-h1 ${styles.heroHeading}`}>
@@ -87,7 +87,7 @@ export default function IncidentPage() {
 
       {/* FIRST-HOUR GUIDANCE — published whether or not the reader contacts us */}
       <Section spacing="lg" surface="secondary" aria-labelledby="incident-guidance-heading">
-        <Container width="wide">
+        <Container width="standard">
           <div className={styles.sectionHead}>
             <p className={`t-label ${eyebrowStyles.eyebrow}`}>First hour</p>
             <h2 id="incident-guidance-heading" className={`t-h2 ${styles.sectionHeading}`}>
@@ -111,7 +111,7 @@ export default function IncidentPage() {
 
       {/* CONTACT ACTION — one form, marked as an incident from the first field */}
       <Section spacing="lg" aria-labelledby="incident-action-heading">
-        <Container width="wide">
+        <Container width="standard">
           <div className={styles.sectionHead}>
             <p className={`t-label ${eyebrowStyles.eyebrow}`}>Contact</p>
             <h2 id="incident-action-heading" className={`t-h2 ${styles.sectionHeading}`}>
@@ -157,7 +157,7 @@ export default function IncidentPage() {
 
       {/* CLOSING */}
       <Section spacing="lg" aria-labelledby="incident-closing-heading">
-        <Container width="wide">
+        <Container width="standard">
           <h2 id="incident-closing-heading" className="visually-hidden">
             What happens next
           </h2>
