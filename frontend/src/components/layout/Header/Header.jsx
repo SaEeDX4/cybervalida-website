@@ -93,8 +93,17 @@ export default function Header() {
   const doorFromRoute = pageviewRouteForPathname(location.pathname) ?? location.pathname;
 
   return (
-    <header ref={headerRef} className={styles.header}>
-      <Container width="wide">
+    <header ref={headerRef} className={`${styles.header} ${styles.mastheadStandard}`}>
+      {/*
+        CVX-029: the masthead band sits on the shared standard
+        container, aligned with the bodies and footer beneath it (the
+        Phase 3 prototype masthead rode the same 1240px measure). The
+        mastheadStandard class keys the FDN-1 tightened gap set to
+        this container measure at desktop widths (Header.module.css):
+        with the generous gap set the one-row bar overflows the
+        standard content box by 0.71px and wraps.
+      */}
+      <Container width="standard">
         <div className={styles.inner}>
           <BrandLogo className={styles.brand} />
 

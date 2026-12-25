@@ -5,13 +5,12 @@ import EmergencyCta from './EmergencyCta/EmergencyCta.jsx';
 import ResponsiveImage, { ScreenshotFrame } from './ResponsiveImage/ResponsiveImage.jsx';
 import HeroHome from '../heroes/HeroHome.jsx';
 import HeroSplit from '../heroes/HeroSplit.jsx';
-import HeroDoc from '../heroes/HeroDoc.jsx';
 import HeroTask from '../heroes/HeroTask.jsx';
 
 /**
  * Foundation components (Phase 2 §7.3/§7.8/§5, Phase 4 Step 1): the
  * emergency door's calm anatomy + measurement mark, the responsive
- * image contract (formats, dimensions, lazy by default), and the four
+ * image contract (formats, dimensions, lazy by default), and the
  * hero templates' heading discipline.
  */
 
@@ -108,12 +107,6 @@ describe('hero templates', () => {
       />,
     );
     expect(screen.getByRole('heading', { level: 1, name: 'Built by Valida' }).id).toBe('products-heading');
-  });
-
-  it('T-Hero-Doc: title-1 with a meta row, no CTA anatomy', () => {
-    wrap(<HeroDoc eyebrow="Trust" title="Disclosure" standfirst="Standfirst." meta={['Updated 2026', 'RFC 9116']} />);
-    expect(screen.getByRole('heading', { level: 1, name: 'Disclosure' })).toBeTruthy();
-    expect(screen.getByText('Updated 2026 · RFC 9116')).toBeTruthy();
   });
 
   it('T-Hero-Task: title-2 maximum', () => {

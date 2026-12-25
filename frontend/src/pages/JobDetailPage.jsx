@@ -75,7 +75,7 @@ export default function JobDetailPage() {
       <>
         <PageMeta {...JOB_LOADING_HEAD} />
         <Section spacing="lg">
-          <Container width="wide">
+          <Container width="standard">
             <StatusMessage visible={false}>{JOB_DETAIL.loadingStatus}</StatusMessage>
             {/* Structural skeleton only — no fake title, salary or responsibilities. */}
             <div aria-hidden="true" data-testid="job-loading" data-content-pending="">
@@ -95,7 +95,7 @@ export default function JobDetailPage() {
       <>
         <PageMeta {...NOT_FOUND_HEAD} />
         <Section spacing="lg">
-          <Container width="wide">
+          <Container width="standard">
             <div className={styles.stateBlock} data-testid="job-unavailable">
               <h1 {...FOCUS_LANDING} className="t-title2">{JOB_DETAIL.notFound.heading}</h1>
               <p className="t-body-lg">{JOB_DETAIL.notFound.body}</p>
@@ -119,7 +119,7 @@ export default function JobDetailPage() {
       <>
         <PageMeta {...JOB_ERROR_HEAD} />
         <Section spacing="lg">
-          <Container width="wide">
+          <Container width="standard">
             <div className={styles.stateBlock} data-testid="job-error">
               <h1 {...FOCUS_LANDING} className="t-title2">{JOB_DETAIL.error.heading}</h1>
               <p className="t-body-lg">{JOB_DETAIL.error.body}</p>
@@ -177,10 +177,10 @@ export default function JobDetailPage() {
       */}
       <PageMeta {...jobDetailHead(job)} />
 
-      <Container width="wide">{breadcrumbs(job.title)}</Container>
+      <Container width="standard">{breadcrumbs(job.title)}</Container>
 
       <section className={styles.hero} aria-labelledby="job-title">
-        <Container width="wide">
+        <Container width="standard">
           {closed ? (
             <p className={`t-label ${styles.closedBanner}`} data-testid="job-closed-banner">
               {JOB_DETAIL.closed.status}
@@ -192,7 +192,7 @@ export default function JobDetailPage() {
       </section>
 
       <Section spacing="md">
-        <Container width="wide">
+        <Container width="standard">
           <div className={styles.layout}>
             {/*
               P-11 (Phase 1 Persona D fix; Phase 4 Step 8): the role
@@ -275,7 +275,7 @@ export default function JobDetailPage() {
       </Section>
 
       <Section spacing="lg" surface="secondary" aria-labelledby="job-final-cta">
-        <Container width="wide">
+        <Container width="standard">
           <div className={styles.finalCta}>
             {open ? (
               <>

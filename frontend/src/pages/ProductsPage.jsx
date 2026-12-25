@@ -65,7 +65,7 @@ export default function ProductsPage() {
 
       {/* 1 — STATEMENT + THE PRODUCT'S MEDIA SLOT (T-Hero-Split) */}
       <section className={styles.hero} aria-labelledby="products-heading">
-        <Container width="wide">
+        <Container width="standard">
           <HeroSplit
             eyebrow={PRODUCTS_INDEX.eyebrow}
             title={PRODUCTS_INDEX.heading}
@@ -91,7 +91,7 @@ export default function ProductsPage() {
 
       {/* 2 — THE LIVE PRODUCTS, FEATURED (the M-Product shelf) */}
       <Section spacing="lg" aria-label="Featured products" id="eagergo">
-        <Container width="wide">
+        <Container width="standard">
           <p className={`t-body ${styles.rationale}`}>{MORE_FROM_VALIDA.rationale}</p>
           <Reveal>
             <MProduct standardHref={BADGE_EXPLAINER_PATH}>
@@ -107,7 +107,7 @@ export default function ProductsPage() {
 
       {/* 3 — SECURITY PRODUCTS, IN DEVELOPMENT */}
       <Section spacing="lg" surface="secondary" aria-label="Security products">
-        <Container width="wide">
+        <Container width="standard">
           <InDevelopmentPanel />
         </Container>
       </Section>
@@ -120,7 +120,7 @@ export default function ProductsPage() {
         id={BADGE_SECTION_ID}
         aria-labelledby="how-we-build-heading"
       >
-        <Container width="wide">
+        <Container width="standard">
           <div className={styles.buildHead}>
             <p className={`t-label ${eyebrowStyles.eyebrow}`}>{HOW_WE_BUILD.eyebrow}</p>
             <h2 id="how-we-build-heading" className={`t-h2 ${styles.buildHeading}`}>
@@ -166,7 +166,7 @@ export default function ProductsPage() {
 
       {/* 5 — ENQUIRY ROUTE */}
       <Section spacing="lg" surface="secondary" aria-labelledby="products-cta-heading">
-        <Container width="wide">
+        <Container width="standard">
           <div className={styles.cta}>
             <p className={`t-label ${eyebrowStyles.eyebrow}`}>{PRODUCTS_CTA_EYEBROW}</p>
             <h2 id="products-cta-heading" className={`t-h2 ${styles.ctaHeading}`}>

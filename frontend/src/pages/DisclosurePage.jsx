@@ -76,7 +76,7 @@ export default function DisclosurePage() {
 
       {/* PAGE HEAD: the route, and the address itself — one click from landing */}
       <section className={styles.hero} aria-labelledby="disclosure-heading">
-        <Container width="wide">
+        <Container width="standard">
           <div className={styles.heroInner}>
             <SectionEyebrow>{HERO.eyebrow}</SectionEyebrow>
             <h1 id="disclosure-heading" className={`t-h1 ${styles.heroHeading}`}>
@@ -104,7 +104,7 @@ export default function DisclosurePage() {
 
       {/* SCOPE */}
       <Section spacing="lg" surface="secondary" aria-labelledby="disclosure-scope-heading">
-        <Container width="wide">
+        <Container width="standard">
           <SectionHead eyebrow="Scope" heading={SCOPE.heading} headingId="disclosure-scope-heading" />
           <p className={`t-body-lg ${styles.summary}`}>{SCOPE.intro}</p>
           <PlainList items={SCOPE.items} />
@@ -119,7 +119,7 @@ export default function DisclosurePage() {
 
       {/* WHAT TO INCLUDE */}
       <Section spacing="lg" aria-labelledby="disclosure-include-heading">
-        <Container width="wide">
+        <Container width="standard">
           <SectionHead eyebrow="The report" heading={INCLUDE.heading} headingId="disclosure-include-heading" />
           <p className={`t-body-lg ${styles.summary}`}>{INCLUDE.intro}</p>
           <PlainList items={INCLUDE.items} />
@@ -129,7 +129,7 @@ export default function DisclosurePage() {
 
       {/* HOW REPORTS ARE HANDLED — by reference to the published process (HWB-34b) */}
       <Section spacing="lg" surface="secondary" aria-labelledby="disclosure-handling-heading">
-        <Container width="wide">
+        <Container width="standard">
           <SectionHead eyebrow="Handling" heading={HANDLING.heading} headingId="disclosure-handling-heading" />
           <div className={styles.prose}>
             {HANDLING.paragraphs.map((paragraph) => (
@@ -148,7 +148,7 @@ export default function DisclosurePage() {
 
       {/* WHAT WE ASK OF REPORTERS */}
       <Section spacing="lg" aria-labelledby="disclosure-ask-heading">
-        <Container width="wide">
+        <Container width="standard">
           <SectionHead eyebrow="Reporters" heading={ASK.heading} headingId="disclosure-ask-heading" />
           <p className={`t-body-lg ${styles.summary}`}>{ASK.intro}</p>
           <PlainList items={ASK.items} />
@@ -157,7 +157,7 @@ export default function DisclosurePage() {
 
       {/* SAFE HARBOUR — the commitment that answers the asks (adopted 2026-12-08) */}
       <Section spacing="lg" surface="secondary" aria-labelledby="disclosure-safe-harbour-heading">
-        <Container width="wide">
+        <Container width="standard">
           <SectionHead eyebrow="Our commitment" heading={SAFE_HARBOUR.heading} headingId="disclosure-safe-harbour-heading" />
           <div className={styles.prose}>
             {SAFE_HARBOUR.paragraphs.map((paragraph) => (
@@ -171,7 +171,7 @@ export default function DisclosurePage() {
 
       {/* CLOSING: everything that is not a security report goes to Contact */}
       <Section spacing="lg" aria-labelledby="disclosure-closing-heading">
-        <Container width="wide">
+        <Container width="standard">
           <SectionHead eyebrow="Other routes" heading={CLOSING.heading} headingId="disclosure-closing-heading" />
           <p className={`t-body ${styles.paragraph}`}>{CLOSING.body}</p>
           <p>

@@ -22,7 +22,10 @@
 .control { display: flex; align-items: center; gap: var(--space-2); margin-inline-start: auto; }
 
 .select {
-  block-size: var(--control-height-compact);
+  /* CVX-004 / D-03: a control on a public surface takes the standard
+     44px control height (--touch-target-min); the compact height is
+     admin-scoped. Height only — the select's look is unchanged. */
+  block-size: var(--control-height-standard);
   padding-inline: var(--space-3);
   background-color: var(--color-surface);
   border: var(--border-hairline) solid var(--color-control-border);
