@@ -13,7 +13,16 @@
   display: grid;
   grid-template-columns: 1fr;
   gap: var(--space-8);
-  align-items: center;
+  /* Row-top start (CVX-012): the columns start at the row top — the
+     mechanism the Contact task hero uses and the screened prototypes
+     specified for this template (align-items:start) — so the hero's
+     first content always lands at the section's content-box top.
+     Centring the text column against the media made the start height
+     an emergent function of the two columns' heights: against the
+     tall composed document, the Services text column (490px against
+     the document's 730px) was pushed ~120px below the shared start
+     its sibling heroes land on. */
+  align-items: start;
 }
 
 @container (min-width: 1120px) {
@@ -65,9 +74,10 @@
    document — so the primary CTA stays in the first viewport. This is
    Home's height-band compression (HeroHome) carried to this template
    in full: the title size is restated through the --text-h1 token
-   the .t-title1 class consumes, band for band, and the split starts
-   at the row top from 740 down — centring is what pushed the CTA
-   under the fold at these heights (SG-1). The bands are heights,
+   the .t-title1 class consumes, band for band. The split's row-top
+   start (the base rule, CVX-012) is restated in the 740 band, where
+   it was first established: centring is what pushed the CTA under
+   the fold at these heights (SG-1). The bands are heights,
    not breakpoints: the frozen width set is untouched, and the
    breakpoint gate polices these three values by name (640 / 700 /
    740). */
@@ -77,7 +87,7 @@
   .split { gap: var(--space-7); }
   /* The text column starts at the row top rather than centring
      against the tall proof document — centring is what pushed the
-     CTA under the fold at these heights. */
+     CTA under the fold at these heights. Restates the base rule. */
   .split { align-items: start; }
 }
 

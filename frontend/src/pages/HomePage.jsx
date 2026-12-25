@@ -283,7 +283,6 @@ export default function HomePage() {
                   {PHILOSOPHY.heading}
                 </h2>
                 <p className={`t-body ${styles.philosophyBody}`}>{PHILOSOPHY.body}</p>
-                <p className={`t-body ${styles.philosophyBody}`}>{POSITIONING.body}</p>
               </div>
               <ul className={styles.principleList}>
                 {PHILOSOPHY.principles.map((principle) => (

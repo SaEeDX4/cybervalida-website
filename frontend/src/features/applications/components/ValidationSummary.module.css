@@ -22,8 +22,22 @@
  * Focus is moved here after an invalid submission so keyboard and assistive
  * technology users are oriented to the validation summary. Keep that focus
  * visibly identifiable rather than suppressing the indicator.
+ *
+ * CVX-018: the ring is the design system's own focus treatment — the same
+ * width, colour and offset tokens as the global :focus-visible ring
+ * (base.css, PRES-023) — and it is given the wrapped Alert panel's own
+ * radius (--radius-sm, Alert.module.css) so the outline follows the
+ * panel's rounded corners. The wrapper itself has no background or border,
+ * so the radius shapes only the outline; the panel's pixels are unchanged.
+ * Declaring the radius here (specificity above the global rules) keeps the
+ * treatment identical whether focus arrived by mouse submit (:focus only)
+ * or keyboard submit (:focus-visible also matches, and loses per-property).
+ * The previous ring — near-white (--color-text-primary) on a wrapper with
+ * no radius — painted a square-cornered rectangle outside the panel's
+ * rounded dark-red border and read as a rendering bug.
  */
 .summary:focus {
-  outline: 2px solid var(--color-text-primary);
-  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
 }
