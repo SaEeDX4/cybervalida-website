@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import usePrefersReducedMotion from '../../../hooks/usePrefersReducedMotion.js';
+import Button from '../../ui/Button/Button.jsx';
 import styles from './SecurityField.module.css';
 
 /**
@@ -16,9 +18,22 @@ import styles from './SecurityField.module.css';
  * (Doc 08 section 61). The hero's meaning lives entirely in its text.
  *
  * A2 delivers this as a reusable primitive. A4 places it in the Home hero.
+ *
+ * Pause control (CVX-006, Phase 03 governance decision D-01): the ambient
+ * loops below can run indefinitely, and Phase 2 section 8.4 prescribes a
+ * visible pause control for any auto-moving element that can run longer
+ * than 5 s (WCAG 2.2.2). The control is opt-in via `withPauseControl` so
+ * only the governed placement — the 404 page — gains it; every other
+ * consumer renders exactly as before. It is a real toggle button rendered
+ * OUTSIDE the aria-hidden graphic, it freezes all three loops (drift,
+ * counter-drift, pulse) in place and resumes them from the same point,
+ * and its stopped state persists for the remainder of the page view.
+ * Under reduced motion no animation starts and no control is rendered:
+ * that protection is unchanged and needs no control.
  */
-export default function SecurityField({ className = '', ...rest }) {
+export default function SecurityField({ className = '', withPauseControl = false, ...rest }) {
   const prefersReducedMotion = usePrefersReducedMotion();
+  const [paused, setPaused] = useState(false);
 
   // Ambient motion is never started when the user asked for reduced motion.
   const drift = prefersReducedMotion ? '' : styles.drift;
@@ -26,8 +41,11 @@ export default function SecurityField({ className = '', ...rest }) {
   const pulse = prefersReducedMotion ? '' : styles.pulse;
   const pulseDelayed = prefersReducedMotion ? '' : styles.pulseDelayed;
 
+  const showPauseControl = withPauseControl && !prefersReducedMotion;
+
   return (
-    <div className={`${styles.wrap} ${className}`.trim()} aria-hidden="true" {...rest}>
+    <>
+    <div className={`${styles.wrap} ${paused ? styles.paused : ''} ${className}`.trim()} aria-hidden="true" {...rest}>
       <svg
         className={styles.svg}
         viewBox="0 0 640 640"
@@ -109,5 +127,18 @@ export default function SecurityField({ className = '', ...rest }) {
         </g>
       </svg>
     </div>
+    {showPauseControl ? (
+      <div className={styles.controls}>
+        <Button
+          variant="secondary"
+          size="standard"
+          aria-pressed={paused}
+          onClick={() => setPaused((value) => !value)}
+        >
+          {paused ? 'Resume animation' : 'Pause animation'}
+        </Button>
+      </div>
+    ) : null}
+    </>
   );
 }

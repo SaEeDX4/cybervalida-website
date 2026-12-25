@@ -56,6 +56,92 @@ describe("SecurityField", () => {
   });
 });
 
+describe("SecurityField pause control (CVX-006, Phase 03 decision D-01)", () => {
+  beforeEach(() => setReducedMotion(false));
+
+  it("renders no control unless the placement opts in — other consumers unchanged", () => {
+    render(<SecurityField />);
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("exposes a toggle that freezes every ambient loop and resumes them", async () => {
+    const user = userEvent.setup();
+    const { container } = render(<SecurityField withPauseControl />);
+
+    const toggle = screen.getByRole("button", { name: "Pause animation" });
+    expect(toggle.getAttribute("aria-pressed")).toBe("false");
+    expect(container.querySelector('[class*="paused"]')).toBeNull();
+
+    await user.click(toggle);
+
+    const resume = screen.getByRole("button", { name: "Resume animation" });
+    expect(resume.getAttribute("aria-pressed")).toBe("true");
+
+    // Paused, not removed: the loops keep their animation classes and the
+    // paused state class is what freezes them (all three loops share it).
+    expect(container.querySelector('[class*="paused"]')).not.toBeNull();
+    expect(
+      container.querySelectorAll('[class*="drift"], [class*="pulse"]').length,
+    ).toBeGreaterThan(0);
+
+    await user.click(resume);
+
+    expect(
+      screen
+        .getByRole("button", { name: "Pause animation" })
+        .getAttribute("aria-pressed"),
+    ).toBe("false");
+    expect(container.querySelector('[class*="paused"]')).toBeNull();
+  });
+
+  it("is keyboard operable and its stopped state persists across re-renders", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<SecurityField withPauseControl />);
+
+    await user.tab();
+    expect(document.activeElement).toBe(
+      screen.getByRole("button", { name: "Pause animation" }),
+    );
+
+    await user.keyboard("{Enter}");
+    expect(
+      screen
+        .getByRole("button", { name: "Resume animation" })
+        .getAttribute("aria-pressed"),
+    ).toBe("true");
+
+    // The stopped state is held for the remainder of the page view.
+    rerender(<SecurityField withPauseControl />);
+    expect(
+      screen
+        .getByRole("button", { name: "Resume animation" })
+        .getAttribute("aria-pressed"),
+    ).toBe("true");
+
+    await user.keyboard(" ");
+    expect(
+      screen
+        .getByRole("button", { name: "Pause animation" })
+        .getAttribute("aria-pressed"),
+    ).toBe("false");
+  });
+
+  it("renders no control under reduced motion — the existing protection stands", () => {
+    setReducedMotion(true);
+    const { container } = render(<SecurityField withPauseControl />);
+
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(
+      container.querySelectorAll('[class*="drift"], [class*="pulse"]'),
+    ).toHaveLength(0);
+  });
+
+  it("has no axe violations with the pause control shown", async () => {
+    const { container } = render(<SecurityField withPauseControl />);
+    expect(await findAccessibilityViolations(container)).toEqual([]);
+  });
+});
+
 describe("Layout and surface primitives", () => {
   it("Container renders the requested semantic element", () => {
     render(

@@ -493,9 +493,14 @@
   --ease-inout: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-exit: cubic-bezier(0.55, 0, 1, 0.45);
 
-  /* Ambient motion. Doc 03 section 71 allows continuous hero motion to run
-     slower than the interaction durations above; these are the canonical
-     ambient values so no component invents its own timing.
+  /* Ambient motion — RETIRED as a system (Phase 2 section 8.4: "retired,
+     not inherited"). These values survive only as a legacy-scoped set for
+     one named consumer, the SecurityField graphic on the 404 page, whose
+     treatment Phase 03 governance decision D-01 governs (the ambient
+     motion is kept, with section 8.4's visible pause control — CVX-006).
+     They are NOT canonical values: no new consumer may adopt them, and
+     any future ambient pattern is designed under section 8.4's rules
+     from scratch.
      LAYER 3 (Component) — the ambient family belongs to the
      SecurityField component alone and is FROZEN under Phase 03
      decision D-01 (retired as a system, legacy-scoped to that one

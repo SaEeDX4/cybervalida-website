@@ -3,6 +3,15 @@
  *
  * SVG + CSS only. No canvas, no WebGL, no animation library, no external
  * asset (Doc 03 section 92, Doc 08 section 63).
+ *
+ * Ambient-motion governance (CVX-006): the ambient token family consumed
+ * below was retired as a system by Phase 2 section 8.4 ("retired, not
+ * inherited") and is legacy-scoped to this one component by Phase 03
+ * governance decision D-01. The tokens are not canonical values and no
+ * other component may adopt them. Because the loops can run longer than
+ * 5 s, the governed placement (the 404 page) ships the visible pause
+ * control section 8.4 prescribes (WCAG 2.2.2); the reduced-motion block
+ * below is unchanged.
  */
 .wrap {
   position: relative;
@@ -51,6 +60,26 @@
 .pulseDelayed {
   animation: pulse var(--duration-ambient-pulse) var(--ease-standard)
     var(--delay-ambient-pulse) infinite;
+}
+
+/*
+ * Pause control (CVX-006, decision D-01). The toggle lives outside the
+ * aria-hidden graphic; this row only places it under the field. When the
+ * field is paused, every ambient loop freezes at its current position —
+ * drift, counter-drift and both pulses — and resuming continues from the
+ * same point. Nothing is removed and no timing value changes.
+ */
+.controls {
+  display: flex;
+  justify-content: center;
+  margin-block-start: var(--space-4);
+}
+
+.paused .drift,
+.paused .driftReverse,
+.paused .pulse,
+.paused .pulseDelayed {
+  animation-play-state: paused;
 }
 
 @keyframes drift {

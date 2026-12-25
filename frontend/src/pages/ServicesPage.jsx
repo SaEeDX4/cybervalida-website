@@ -144,7 +144,7 @@ export default function ServicesPage() {
           the foot of the index, not an eighth service card. Its action
           carries the door's measurement mark (BR-5). */}
       <Section spacing="lg" aria-labelledby="services-incident-heading">
-        <Container width="wide">
+        <Container width="standard">
           <div className={styles.cta}>
             <h2 id="services-incident-heading" className={`t-h2 ${styles.ctaHeading}`}>
               {INCIDENT_BAND.heading}

@@ -28,6 +28,11 @@ import styles from './NotFoundPage.module.css';
  *
  * The Security Field is decorative and aria-hidden, and is hidden entirely on
  * mobile so recovery actions stay reachable without scrolling.
+ *
+ * CVX-006 (Phase 03 governance decision D-01): the field's ambient loops can
+ * run longer than 5 s, so this placement enables the visible pause control
+ * Phase 2 section 8.4 prescribes (WCAG 2.2.2). The motion itself, and the
+ * reduced-motion protection, are unchanged.
  */
 export default function NotFoundPage() {
   return (
@@ -62,7 +67,7 @@ export default function NotFoundPage() {
               </div>
             </div>
             <div className={styles.graphic}>
-              <SecurityField />
+              <SecurityField withPauseControl />
             </div>
           </div>
         </Container>
