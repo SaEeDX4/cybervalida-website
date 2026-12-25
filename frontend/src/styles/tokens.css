@@ -7,36 +7,222 @@
  *
  * Naming rule (Doc 03 section 115): components consume SEMANTIC tokens.
  * Primitive values live here; components must not hard-code raw values.
+ *
+ * Phase 04 three-layer organisation (PHASE04-TOKEN-ARCHITECTURE.md):
+ * this sheet's tokens belong to one of three layers — Layer 1 Primitive
+ * (raw values only, role-free names), Layer 2 Semantic (roles, the layer
+ * components consume) and Layer 3 Component (one component's or one
+ * pattern's slots, referencing semantic tokens only). Step 1 of that
+ * migration tagged every section with its layer; Step 2 physically
+ * re-sectioned the sheet into the layer order below, moving
+ * declarations without changing any name, value or meaning. The
+ * primitive extraction was Step 3 and the de-facto component tokens
+ * were gathered into Layer 3 by Step 4; the legacy motion stratum
+ * was quarantined as a frozen section by Step 5. Layer is assigned
+ * by function, not by name prefix.
  */
 
 :root {
+
+  /* -----------------------------------------------------------------------
+   * LAYER 1 OF 3 — PRIMITIVE
+   * Raw values only, role-free names (Phase 04 section 2). This part of
+   * the sheet holds the font weights, the spacing scale, the radius
+   * steps, the border hairline, the icon sizes, the layering scale and
+   * (from Step 3 of the Phase 04 migration) the colour steps the
+   * semantic colour roles in Layer 2 reference.
+   * Step 2 of the Phase 04 migration re-sectioned the sheet into this
+   * layer order; no declaration changed its name, value or meaning.
+   * --------------------------------------------------------------------- */
+
+  /* Font weights — LAYER 1 (Primitive): role-free numeric steps. */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  /* -----------------------------------------------------------------------
+   * SPACING — 4px base unit (Doc 03 section 31, Doc 08 section 40)
+   * LAYER 1 of 3 — PRIMITIVE (role-free steps on the 4px base). The
+   * section rhythm that pairs with this scale is LAYER 2 (Semantic)
+   * and sits with the semantic part of the sheet, at its own note.
+   * --------------------------------------------------------------------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 40px;
+  --space-9: 48px;
+  --space-10: 64px;
+  --space-11: 80px;
+  --space-12: 96px;
+  --space-13: 120px;
+  --space-14: 144px;
+  --space-15: 160px;
+
+  /* -----------------------------------------------------------------------
+   * RADIUS (Doc 03 section 38, Doc 08 section 41)
+   * v2 (Phase 2 §3.1): cards take --radius-md (12px); --radius-lg is the
+   * media/doc-card value; the pill belongs to the CTA family and chips
+   * only — never to cards. --radius-xl is legacy-only: existing consumers
+   * keep it, new surfaces must not take it.
+   * LAYER 1 of 3 — PRIMITIVE (role-free radius steps; the xl step is a
+   * frozen legacy step of this layer, not a role).
+   * --------------------------------------------------------------------- */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px; /* legacy only — see note above */
+  --radius-pill: 999px;
+
+  /* -----------------------------------------------------------------------
+   * BORDER (Doc 03 section 37)
+   * LAYER 1 of 3 — PRIMITIVE (the single role-free hairline step).
+   * --------------------------------------------------------------------- */
+  --border-hairline: 1px;
+
+  /* Icon sizes (Doc 03 section 50) — LAYER 1 (Primitive). */
+  --icon-xs: 16px;
+  --icon-sm: 18px;
+  --icon-md: 20px;
+  --icon-lg: 24px;
+  --icon-xl: 32px;
+
+  /* Layering — LAYER 1 (Primitive): role-free stacking steps. */
+  --z-base: 0;
+  --z-raised: 10;
+  --z-sticky: 100;
+  --z-overlay: 200;
+  --z-dialog: 300;
+  --z-skiplink: 400;
+
+  /* -----------------------------------------------------------------------
+   * COLOUR STEPS (Phase 04 Step 3 — primitive extraction)
+   * LAYER 1 of 3 — PRIMITIVE: the raw colour steps the semantic colour
+   * roles in Layer 2 now reference. One group per colour family,
+   * extracted one family per commit in the order the Phase 04 design
+   * prescribes. Every literal below is the exact literal the family's
+   * semantic tokens stated before the extraction — the literal moved,
+   * it never changed, and the computed value of every semantic token
+   * is identical before and after (proven per family by the frozen
+   * computed-value probe).
+   *
+   * Not extracted, by decision: the accent-derived effect literals in
+   * Layer 2 (the two glow tones, the selection tone and the composite
+   * glow in the shadow group). Re-deriving them from the accent step
+   * was tested against the computed-value evidence and refused
+   * (Phase 04 open question Q5): a derived form serialises as its own
+   * expression, not as the literal, so the computed-value map would
+   * no longer be identical. Those tokens stay literal-holding
+   * semantics, documented here and in the Step 3 record.
+   * --------------------------------------------------------------------- */
+
+  /* Accent ramp — the brand blue steps, lightest to darkest. The 500
+     step is the brand accent itself; the two end steps are the label
+     tones the accent roles carry (light label on the deep step, dark
+     label on the mid steps). */
+  --p-accent-50: #f4f7fa;
+  --p-accent-200: #83c6ff;
+  --p-accent-300: #66b3ff;
+  --p-accent-500: #328fff;
+  --p-accent-700: #1768d5;
+  --p-accent-950: #04121f;
+
+  /* Status steps — the four status hues, each with its solid step and
+     the two alpha steps (the a12 and a35 suffixes state the alpha) its
+     soft fill and tone border hold. The status steps live in their own
+     groups, never inside the brand ramp. */
+  --p-success-500: #39c993;
+  --p-success-500-a12: rgba(57, 201, 147, 0.12);
+  --p-success-500-a35: rgba(57, 201, 147, 0.35);
+  --p-warning-500: #e8b34d;
+  --p-warning-500-a12: rgba(232, 179, 77, 0.12);
+  --p-warning-500-a35: rgba(232, 179, 77, 0.35);
+  --p-error-500: #ff667c;
+  --p-error-500-a12: rgba(255, 102, 124, 0.12);
+  --p-error-500-a35: rgba(255, 102, 124, 0.35);
+  --p-info-500: #5ba9ff;
+  --p-info-500-a12: rgba(91, 169, 255, 0.12);
+  --p-info-500-a35: rgba(91, 169, 255, 0.35);
+
+  /* Neutral ramp — the blue-grey steps the background, surface and
+     text roles state, numbered darkest (950) to lightest (100) by
+     lightness. The silver role is a step of this ramp (the step
+     between the two lightest text steps): its hue is the ramp's own
+     blue-grey and its only consumer chain runs through the door
+     label, so it takes a ramp step rather than a one-off hue name
+     (Phase 04 open question Q6, decided with this family). */
+  --p-neutral-950: #05070a;
+  --p-neutral-900: #080c11;
+  --p-neutral-850: #0b1017;
+  --p-neutral-800: #0e151d;
+  --p-neutral-750: #121b25;
+  --p-neutral-700: #16212d;
+  --p-neutral-400: #8b98a8;
+  --p-neutral-300: #b6c0cc;
+  --p-neutral-200: #c9d1da;
+  --p-neutral-100: #f4f7fa;
+
+  /* Border steps — the translucent blue-grey ramp the decorative
+     border roles and the shimmer highlight state (one hue at three
+     alphas, the a-suffix stating the alpha), the stronger step on
+     the neighbouring hue, and the two opaque control-boundary greys
+     (500 the default boundary, 400 its lighter hover step). */
+  --p-border-a06: rgba(190, 210, 230, 0.06);
+  --p-border-a12: rgba(190, 210, 230, 0.12);
+  --p-border-a20: rgba(190, 210, 230, 0.2);
+  --p-border-strong-a30: rgba(205, 220, 235, 0.3);
+  --p-control-500: #6b7079;
+  --p-control-400: #8e949c;
+
+  /* -----------------------------------------------------------------------
+   * LAYER 2 OF 3 — SEMANTIC
+   * Roles — the layer components consume (Phase 04 section 2). The
+   * de-facto component tokens that travelled in the typography,
+   * motion and controls groups below were gathered into Layer 3 by
+   * Step 4. The legacy motion stratum was quarantined as a frozen
+   * section inside the motion group by Step 5. The SecurityField
+   * ambient family in the motion group is Layer 3 by function but
+   * stays in place here — frozen under Phase 03 decision D-01,
+   * excluded from every Phase 04 step on decided grounds.
+   * --------------------------------------------------------------------- */
+
   /* -----------------------------------------------------------------------
    * COLOR — backgrounds and surfaces (Doc 03 section 8, Doc 08 section 38)
    * Progressive depth, Level 0 to Level 4 (Doc 03 section 12).
+   * LAYER 2 of 3 — SEMANTIC. Every colour token in this sheet states a
+   * role, so the whole colour part is semantic; re-pointing these roles
+   * at raw palette steps is the Step 3 primitive extraction, one colour
+   * family per commit.
    * --------------------------------------------------------------------- */
-  --color-bg-primary: #05070a;
-  --color-bg-secondary: #080c11;
-  --color-bg-tertiary: #0b1017;
-  --color-surface: #0e151d;
-  --color-surface-raised: #121b25;
-  --color-surface-hover: #16212d;
+  --color-bg-primary: var(--p-neutral-950);
+  --color-bg-secondary: var(--p-neutral-900);
+  --color-bg-tertiary: var(--p-neutral-850);
+  --color-surface: var(--p-neutral-800);
+  --color-surface-raised: var(--p-neutral-750);
+  --color-surface-hover: var(--p-neutral-700);
 
   /* Text */
-  --color-text-primary: #f4f7fa;
-  --color-text-secondary: #b6c0cc;
+  --color-text-primary: var(--p-neutral-100);
+  --color-text-secondary: var(--p-neutral-300);
   /* v2 (Phase 2 §1.1, the system's one colour value change): muted text
      #7e8997 -> #8b98a8. At the old value it measured 4.58:1 on the worst
      surface (bg-primary) — 0.08 above the AA floor with no margin for
      rendering variance; the new value measures 5.55:1 there and stays
      below secondary everywhere, so the hierarchy is unchanged. Pinned by
      src/styles/contrast.test.js and tokens.test.js. */
-  --color-text-muted: #8b98a8;
-  --color-silver: #c9d1da;
+  --color-text-muted: var(--p-neutral-400);
+  --color-silver: var(--p-neutral-200);
 
-  /* Borders — thin and subtle (Doc 03 section 37) */
-  --color-border-subtle: rgba(190, 210, 230, 0.12);
-  --color-border-medium: rgba(190, 210, 230, 0.2);
-  --color-border-strong: rgba(205, 220, 235, 0.3);
+  /* Borders — thin and subtle (Doc 03 section 37).
+     Step 3 (border family): the roles reference the border steps in
+     Layer 1; the computed values are unchanged. */
+  --color-border-subtle: var(--p-border-a12);
+  --color-border-medium: var(--p-border-a20);
+  --color-border-strong: var(--p-border-strong-a30);
 
   /*
    * Interactive control boundary.
@@ -56,32 +242,36 @@
    * Doc 03 section 59 requires inputs to have a visible boundary, so this is
    * that requirement made measurable, not a departure from the border system.
    */
-  --color-control-border: #6b7079;
-  --color-control-border-hover: #8e949c;
+  --color-control-border: var(--p-control-500);
+  --color-control-border-hover: var(--p-control-400);
 
-  /* Accent — a controlled minority of the composition (Doc 03 section 9) */
-  --color-accent: #328fff;
-  --color-accent-bright: #66b3ff;
-  --color-accent-deep: #1768d5;
-  --color-focus: #83c6ff;
+  /* Accent — a controlled minority of the composition (Doc 03 section 9).
+     Step 3 (accent family): the roles reference the accent ramp steps
+     in Layer 1; the computed values are unchanged. */
+  --color-accent: var(--p-accent-500);
+  --color-accent-bright: var(--p-accent-300);
+  --color-accent-deep: var(--p-accent-700);
+  --color-focus: var(--p-accent-200);
 
-  /* Semantic — distinct from the brand accent (Doc 03 section 10) */
-  --color-success: #39c993;
-  --color-success-soft: rgba(57, 201, 147, 0.12);
-  --color-warning: #e8b34d;
-  --color-warning-soft: rgba(232, 179, 77, 0.12);
-  --color-error: #ff667c;
-  --color-error-soft: rgba(255, 102, 124, 0.12);
-  --color-info: #5ba9ff;
-  --color-info-soft: rgba(91, 169, 255, 0.12);
+  /* Semantic — distinct from the brand accent (Doc 03 section 10).
+     Step 3 (status family): the roles reference the status steps in
+     Layer 1; the computed values are unchanged. */
+  --color-success: var(--p-success-500);
+  --color-success-soft: var(--p-success-500-a12);
+  --color-warning: var(--p-warning-500);
+  --color-warning-soft: var(--p-warning-500-a12);
+  --color-error: var(--p-error-500);
+  --color-error-soft: var(--p-error-500-a12);
+  --color-info: var(--p-info-500);
+  --color-info-soft: var(--p-info-500-a12);
 
   /* Tone borders. Paired with the -soft fills above to outline a status
      surface. Semantic and reusable — Phase 3 status badges use the same
      values rather than inventing a second set (Doc 03 section 117). */
-  --color-success-border: rgba(57, 201, 147, 0.35);
-  --color-warning-border: rgba(232, 179, 77, 0.35);
-  --color-error-border: rgba(255, 102, 124, 0.35);
-  --color-info-border: rgba(91, 169, 255, 0.35);
+  --color-success-border: var(--p-success-500-a35);
+  --color-warning-border: var(--p-warning-500-a35);
+  --color-error-border: var(--p-error-500-a35);
+  --color-info-border: var(--p-info-500-a35);
 
   /* Luminosity (Doc 03 section 14). Soft, localised, low-opacity accent
      light — used behind the Security Field and any future focal glow. */
@@ -89,8 +279,9 @@
   --color-glow-accent-soft: rgba(50, 143, 255, 0.06);
 
   /* Low-contrast highlight that sweeps a loading skeleton
-     (Doc 03 section 104). */
-  --color-shimmer-highlight: rgba(190, 210, 230, 0.06);
+     (Doc 03 section 104). Extracted with the border family in
+     Step 3 — it is a step of that family's ramp. */
+  --color-shimmer-highlight: var(--p-border-a06);
 
   /* Text selection. */
   --color-selection: rgba(50, 143, 255, 0.28);
@@ -100,19 +291,19 @@
      (8.51:1). It fails AA on --color-accent-deep (3.58:1), so the deep active
      blue gets its own light label at 4.91:1. Both verified by
      src/styles/contrast.test.js (Doc 03 section 86). */
-  --color-on-accent: #04121f;
-  --color-on-accent-deep: #f4f7fa;
+  --color-on-accent: var(--p-accent-950);
+  --color-on-accent-deep: var(--p-accent-50);
 
   /* -----------------------------------------------------------------------
    * TYPOGRAPHY (Doc 03 sections 22-25, Doc 08 sections 43-47)
+   * LAYER 2 of 3 — SEMANTIC (role-bound): the typefaces, the fluid
+   * scale, the leading and the tracking. The font weights moved to
+   * Layer 1 at Step 2; the composed-document scale (LAYER 3,
+   * Component) was gathered into Layer 3 at Step 4.
    * --------------------------------------------------------------------- */
   --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
   --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-
-  --weight-regular: 400;
-  --weight-medium: 500;
-  --weight-semibold: 600;
 
   /* Fluid scale — mobile minimum to desktop maximum (Doc 03 section 25).
      v2 (Phase 2 §2.2): the scale is closed and role-bound — eleven styles,
@@ -132,17 +323,6 @@
   --text-body-sm: clamp(0.875rem, 0.86rem + 0.06vw, 0.9375rem); /* 14 -> 15 */
   --text-caption: clamp(0.75rem, 0.74rem + 0.06vw, 0.8125rem);  /* 12 -> 13 */
   --text-label: clamp(0.8125rem, 0.8rem + 0.06vw, 0.875rem);    /* 13 -> 14 */
-
-  /* The composed standard document's internal scale (StandardDocument).
-     The document is a fixed-scale artefact — a composed page, not fluid
-     page type: its prototype measures are fixed sizes and its proportions
-     are part of the artefact (the A-17 closure measured them identical
-     to the passed prototype). The sizes live here, in the token layer,
-     so the component states no font-size literal (CR-F-012); they
-     deliberately do not fluid-scale with the viewport. */
-  --text-doc-title: 1.75rem;
-  --text-doc-clause: 1rem;
-  --text-doc-link: 0.875rem;
 
   --leading-tight: 1.05;
   --leading-heading: 1.15;
@@ -171,32 +351,16 @@
   --tracking-label: 0.02em;
   --tracking-micro: 0.14em;
 
-  /* -----------------------------------------------------------------------
-   * SPACING — 4px base unit (Doc 03 section 31, Doc 08 section 40)
-   * --------------------------------------------------------------------- */
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
-  --space-7: 32px;
-  --space-8: 40px;
-  --space-9: 48px;
-  --space-10: 64px;
-  --space-11: 80px;
-  --space-12: 96px;
-  --space-13: 120px;
-  --space-14: 144px;
-  --space-15: 160px;
-
-  /* Section rhythm (Doc 03 section 32): mobile 64-104, desktop 96-160 */
+  /* Section rhythm (Doc 03 section 32): mobile 64-104, desktop 96-160.
+     LAYER 2 (Semantic) — role-bound page rhythm, not a raw scale. */
   --section-space-sm: clamp(4rem, 2.5rem + 6vw, 6rem);      /*  64 ->  96 */
   --section-space-md: clamp(5rem, 2.8rem + 8vw, 7.5rem);    /*  80 -> 120 */
   --section-space-lg: clamp(6.5rem, 3rem + 12vw, 10rem);    /* 104 -> 160 */
 
   /* -----------------------------------------------------------------------
    * LAYOUT (Doc 03 sections 33-34)
+   * LAYER 2 of 3 — SEMANTIC (layout roles: shell widths, gutter, and
+   * the named container value tagged at its own note below).
    * --------------------------------------------------------------------- */
   --width-shell: 1600px;
   --width-main: 1360px;
@@ -214,31 +378,16 @@
      1240}. CSS container queries cannot read a var(), so this token is
      the named source of truth and the hero's @container prelude states
      the same value; the gate (styles/breakpoints.test.js) permits 1120
-     in a @container prelude only, never in @media. */
+     in a @container prelude only, never in @media.
+     Layer placement (Phase 04 section 2.1): Semantic, as a named
+     exception — this token documents a value rather than supplying
+     one, and it is never a breakpoint. */
   --hero-split: 1120px;
-
-  /* -----------------------------------------------------------------------
-   * RADIUS (Doc 03 section 38, Doc 08 section 41)
-   * v2 (Phase 2 §3.1): cards take --radius-md (12px); --radius-lg is the
-   * media/doc-card value; the pill belongs to the CTA family and chips
-   * only — never to cards. --radius-xl is legacy-only: existing consumers
-   * keep it, new surfaces must not take it.
-   * --------------------------------------------------------------------- */
-  --radius-xs: 4px;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 22px; /* legacy only — see note above */
-  --radius-pill: 999px;
-
-  /* -----------------------------------------------------------------------
-   * BORDER (Doc 03 section 37)
-   * --------------------------------------------------------------------- */
-  --border-hairline: 1px;
 
   /* -----------------------------------------------------------------------
    * SHADOW — subtle; dark surfaces rely on border and contrast first
    * (Doc 03 section 39)
+   * LAYER 2 of 3 — SEMANTIC (effect roles, including the accent glow).
    * --------------------------------------------------------------------- */
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.45);
@@ -247,6 +396,75 @@
 
   /* -----------------------------------------------------------------------
    * MOTION (Doc 03 sections 71-72, Doc 08 section 42)
+   * LAYER 2 of 3 — SEMANTIC: this group opens with the legacy
+   * durations and the standard ease, quarantined in their own
+   * bannered section immediately below (Step 5 of the Phase 04
+   * migration — the frozen legacy stratum of CVX-010; their values
+   * never change), followed by the v2 durations and eases. The
+   * pattern-fixed durations were gathered into Layer 3 at Step 4.
+   * The ambient family further down is LAYER 3 (Component) by
+   * function but stays in this group — frozen under Phase 03
+   * decision D-01, it moves in no Phase 04 step and is tagged at
+   * its own note.
+   * --------------------------------------------------------------------- */
+
+  /* -----------------------------------------------------------------------
+   * LEGACY SEMANTIC — FROZEN, CVX-010
+   * (Step 5 of the Phase 04 migration: quarantine — documentation and
+   * placement only. No consumer is edited by this step, no token is
+   * deleted, and no value changes; the six declarations below keep
+   * working exactly as they did before the quarantine, for their own
+   * 10 consumer sheets — 9 public + the grandfathered admin sheet.
+   * The wider CVX-010 scope counts 11 sheets: the 11th is
+   * LoadingSkeleton, which consumes --duration-shimmer — a sibling
+   * legacy-named pattern token outside these six, gathered into
+   * Layer 3 at Step 4, not part of this quarantine.)
+   *
+   * These are the Doc 03 motion values the v2 --dur-* set below was
+   * built to succeed. They are FROZEN: the v2 set is the vocabulary
+   * for new work, and these declarations serve their existing
+   * consumers only. No consumer may be re-pointed at a "nearest"
+   * v2 token — there is no nearest token. Every legacy value was
+   * checked against the v2 set and NONE has an exact twin (Phase 04
+   * section 3.2 value-twin table, re-derived by Team C):
+   *
+   *   --duration-fast      120ms   nearest: --dur-instant 80ms /
+   *                                --dur-micro 150ms        NO TWIN
+   *   --duration-standard  180ms   nearest: --dur-micro 150ms /
+   *                                --dur-state 220ms        NO TWIN
+   *   --duration-medium    260ms   nearest: --dur-state 220ms /
+   *                                --dur-panel 320ms        NO TWIN
+   *   --duration-slow      420ms   nearest: --dur-panel 320ms /
+   *                                --dur-section 560ms      NO TWIN
+   *   --duration-hero      900ms   nearest: --dur-hero 1100ms
+   *                                                           NO TWIN
+   *                                (and zero consumers — CVX-009)
+   *   --ease-standard      cubic-bezier(0.2, 0.8, 0.2, 1)
+   *                                nearest: --ease-out
+   *                                cubic-bezier(0.23, 1, 0.32, 1)
+   *                                                           NO TWIN
+   *
+   * Substituting any "nearest" value would change a computed
+   * transition-duration or timing function on real components —
+   * SkipLink, Surface, Button, TextInput, TextLink, ResumeField,
+   * JobRow, ProductBadge, and the grandfathered admin sheet — and,
+   * through --ease-standard, would re-time SecurityField's ambient
+   * animations too. A substitution is a motion redesign smuggled in
+   * as housekeeping, and it is prohibited: under Phase 03 decision
+   * D-05 (as amended 2026-12-24, Team C arbitration), ANY change to
+   * a computed timing value returns to governance before it ships.
+   *
+   * Decided end-state (D-05, as amended): the v2 --dur-* set is the
+   * single motion vocabulary for public surfaces; a legacy consumer
+   * migrates only by (a) an exact-value v2 alias / re-homed pattern
+   * token at the SAME value, or (b) an authorised, measured re-time
+   * in Phase 06 — the Phase 06 endgame question (Phase 04 Q3),
+   * undecided until then. Admin keeps the legacy set under formally
+   * scoped grandfathering, expiring with the admin rebuild.
+   * SecurityField's ambient family is NOT migrated with this
+   * stratum: it is excluded and governed by Phase 03 D-01 (see its
+   * own note below). CVX-010 stays OPEN after Phase 04, narrowed to
+   * the Phase 06 question.
    * --------------------------------------------------------------------- */
   --duration-fast: 120ms;
   --duration-standard: 180ms;
@@ -256,54 +474,47 @@
   --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   /* v2 motion tokens (Phase 2 §8, from research R3 §11 — "calm, precise,
-     engineered"). New work uses these; the Doc 03 durations above remain
-     for existing consumers until their surfaces are rebuilt. Exits are
-     faster than entrances (--dur-micro out vs --dur-state in is the
-     panel case); --dur-hero is spent once per page, on the hero only. */
+     engineered"). New work uses these; the Doc 03 durations above are
+     the quarantined legacy stratum (see the LEGACY SEMANTIC banner
+     above): frozen for their existing consumers, with the end-state
+     decided under Phase 03 D-05 as amended — exact-value alias or
+     Phase 06 authorised re-time, admin-scoped survival — and no
+     migration by resemblance. Exits are faster than entrances
+     (--dur-micro out vs --dur-state in is the panel case); --dur-hero
+     is spent once per page, on the hero only.
+     LAYER 2 (Semantic) — the v2 duration and ease roles. */
   --dur-instant: 80ms;
   --dur-micro: 150ms;
   --dur-state: 220ms;
   --dur-panel: 320ms;
   --dur-section: 560ms;
   --dur-hero: 1100ms;
-  /* P8's pattern-fixed duration (R3 §11.5): the Route Veil's crossfade.
-     Pattern-fixed values live in the token layer like any other duration
-     (CR-F-013) — base.css consumes this, never the literal. The JS mirror
-     is styles/motion.js, pinned against this sheet by styles/motion.test.js. */
-  --dur-veil: 240ms;
-  /* P10's pattern-fixed durations (R3 §11.5 lineage): the drawn check's
-     ring and mark run 400 ms, the mark delayed 120 ms behind the ring.
-     Pattern-fixed values live in the token layer like any other
-     duration (CR-F-017) — ContactPage.module.css consumes these, never
-     the literals. The JS mirror is styles/motion.js, pinned against
-     this sheet by styles/motion.test.js. */
-  --dur-check: 400ms;
-  --dur-check-delay: 120ms;
-  --stagger: 60ms;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-inout: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-exit: cubic-bezier(0.55, 0, 1, 0.45);
 
   /* Ambient motion. Doc 03 section 71 allows continuous hero motion to run
      slower than the interaction durations above; these are the canonical
-     ambient values so no component invents its own timing. */
+     ambient values so no component invents its own timing.
+     LAYER 3 (Component) — the ambient family belongs to the
+     SecurityField component alone and is FROZEN under Phase 03
+     decision D-01 (retired as a system, legacy-scoped to that one
+     consumer). The ambient family is excluded from every
+     Phase 04 step. (The LoadingSkeleton shimmer duration that
+     followed the family here was gathered into Layer 3 at Step 4.) */
   --duration-ambient-drift: 34s;
   --duration-ambient-drift-slow: 46s;
   --duration-ambient-pulse: 6s;
   --delay-ambient-pulse: 2.4s;
-  --duration-shimmer: 1400ms;
 
   /* -----------------------------------------------------------------------
    * CONTROLS
    * Button heights (Doc 03 section 56) and input heights (section 60).
+   * LAYER 2 of 3 — SEMANTIC: the control heights, the shared state
+   * opacities and the focus values. The header block size (LAYER 3,
+   * Component — Header) was gathered into Layer 3 at Step 4. The
+   * icon sizes and the layering scale moved to Layer 1 at Step 2.
    * --------------------------------------------------------------------- */
-  /*
-   * Height of the sticky global Header. Shared so a sticky page element can
-   * offset itself by the real header size instead of a guessed value that
-   * drifts when the header changes.
-   */
-  --header-block-size: 72px;
-
   --control-height-compact: 36px;
   --control-height-standard: 44px;
   --control-height-large: 50px;
@@ -320,23 +531,81 @@
   --focus-ring-width: 2px;
   --focus-ring-offset: 3px;
 
-  /* Icon sizes (Doc 03 section 50) */
-  --icon-xs: 16px;
-  --icon-sm: 18px;
-  --icon-md: 20px;
-  --icon-lg: 24px;
-  --icon-xl: 32px;
+  /* -----------------------------------------------------------------------
+   * LAYER 3 OF 3 — COMPONENT
+   * One component's or one pattern's slots (Phase 04 section 2). The
+   * first groups below are the de-facto component tokens Step 4 of
+   * the Phase 04 migration gathered here from the typography, motion
+   * and controls groups of Layer 2 — names and values unchanged, no
+   * consumer file touched; each sits under a note naming its
+   * component or pattern. The --cmp-* block after them is the part
+   * of this layer that already lived here; its tokens reference
+   * semantic tokens only. (The SecurityField ambient family is
+   * Layer 3 by function but is NOT gathered here: frozen under
+   * Phase 03 decision D-01, it stays in the motion group of
+   * Layer 2, excluded from every Phase 04 step.)
+   * --------------------------------------------------------------------- */
 
-  /* Layering */
-  --z-base: 0;
-  --z-raised: 10;
-  --z-sticky: 100;
-  --z-overlay: 200;
-  --z-dialog: 300;
-  --z-skiplink: 400;
+  /* The composed standard document's internal scale (StandardDocument).
+     The document is a fixed-scale artefact — a composed page, not fluid
+     page type: its prototype measures are fixed sizes and its proportions
+     are part of the artefact (the A-17 closure measured them identical
+     to the passed prototype). The sizes live here, in the token layer,
+     so the component states no font-size literal (CR-F-012); they
+     deliberately do not fluid-scale with the viewport.
+     LAYER 3 (Component) — this fixed scale belongs to the
+     StandardDocument component alone; it wears the text prefix but is
+     placed by function, not by name (Phase 04 section 2.1). */
+  --text-doc-title: 1.75rem;
+  --text-doc-clause: 1rem;
+  --text-doc-link: 0.875rem;
+
+  /* P8's pattern-fixed duration (R3 §11.5): the Route Veil's crossfade.
+     Pattern-fixed values live in the token layer like any other duration
+     (CR-F-013) — base.css consumes this, never the literal. The JS mirror
+     is styles/motion.js, pinned against this sheet by styles/motion.test.js. */
+  --dur-veil: 240ms;
+
+  /* P10's pattern-fixed durations (R3 §11.5 lineage): the drawn check's
+     ring and mark run 400 ms, the mark delayed 120 ms behind the ring.
+     Pattern-fixed values live in the token layer like any other
+     duration (CR-F-017) — ContactPage.module.css consumes these, never
+     the literals. The JS mirror is styles/motion.js, pinned against
+     this sheet by styles/motion.test.js. */
+  --dur-check: 400ms;
+  --dur-check-delay: 120ms;
+
+  /* P4 Evidence Rise (Reveal) — the pattern's stagger step (PRES-035).
+     Consumed by Reveal's delay classes and mirrored in
+     styles/motion.js, pinned against this sheet by
+     styles/motion.test.js. Placement decided at Step 4 (Phase 04
+     open question Q9): Component (pattern) — its only consumers are
+     the Reveal pattern and its JS mirror, so it sits with the
+     pattern tokens, not with the semantic rhythm roles; the value
+     and the consumers are unchanged by the placement. */
+  --stagger: 60ms;
+
+  /* LoadingSkeleton (PRES-028) — the shimmer sweep duration. A
+     single-component token despite the legacy --duration- prefix;
+     1400ms has no v2 twin and is not re-timed (CVX-010). */
+  --duration-shimmer: 1400ms;
+
+  /*
+   * Height of the sticky global Header. Shared so a sticky page element can
+   * offset itself by the real header size instead of a guessed value that
+   * drifts when the header changes.
+   *
+   * LAYER 3 (Component) — the Header component's token, held in this
+   * sheet as the global default; its component-local overrides stay
+   * in the Header stylesheet (Phase 04 section 2.1).
+   */
+  --header-block-size: 72px;
 
   /* -----------------------------------------------------------------------
    * COMPONENT TOKENS (Tier 3 — Phase 2 §0/§1.4)
+   * LAYER 3 of 3 — COMPONENT in the Phase 04 three-layer naming
+   * (Primitive, Semantic, Component); this is the block the Phase 2
+   * design called Tier 3, unchanged.
    * A component token references Tier-2 semantic tokens only — never a raw
    * value, never another component's token — so a component can be
    * re-skinned in one place without touching its stylesheet. Values that
@@ -366,4 +635,5 @@
   --cmp-door-bg: var(--color-surface-raised);
   --cmp-door-border: var(--color-border-medium);
   --cmp-door-label: var(--color-silver);
+
 }
