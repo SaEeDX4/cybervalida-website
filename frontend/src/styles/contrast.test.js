@@ -44,11 +44,29 @@ const TOKENS = parseTokens(tokensSource);
  * Resolves a token name to { rgb, alpha }.
  * Throws if the token is absent, so a renamed or deleted token fails loudly
  * instead of silently skipping a check.
+ *
+ * Phase 04 Step 3: an extracted semantic token's value is a reference to
+ * its primitive step (the literal moved to Layer 1; the computed colour
+ * is unchanged). The resolver follows such var() references through the
+ * token table — chains included — so this gate keeps measuring the same
+ * computed colours it measured when the roles stated literals. A
+ * reference cycle fails loudly rather than looping.
  */
-export function resolveToken(name) {
+export function resolveToken(name, seen = new Set()) {
   const raw = TOKENS.get(name);
   if (raw === undefined) {
     throw new Error(`Token ${name} is not defined in tokens.css`);
+  }
+
+  if (seen.has(name)) {
+    throw new Error(
+      `Token ${name} resolves in a circle (${[...seen, name].join(" -> ")})`,
+    );
+  }
+
+  const reference = raw.match(/^var\(\s*(--[a-z0-9-]+)\s*\)$/i);
+  if (reference) {
+    return resolveToken(reference[1], new Set([...seen, name]));
   }
 
   const hex = raw.match(/^#([0-9a-f]{6})$/i);
@@ -234,6 +252,15 @@ describe("contrast gate reads the real token source", () => {
 
   it("reads the value actually written in tokens.css", () => {
     expect(resolveToken("--color-accent").rgb).toEqual([0x32, 0x8f, 0xff]);
+  });
+
+  it("follows a var() reference to its primitive step (Phase 04 Step 3)", () => {
+    // --color-accent is declared as a reference to --p-accent-500; the
+    // resolved colour must be the primitive's literal, unchanged.
+    expect(resolveToken("--p-accent-500").rgb).toEqual([0x32, 0x8f, 0xff]);
+    expect(resolveToken("--color-accent")).toEqual(
+      resolveToken("--p-accent-500"),
+    );
   });
 });
 

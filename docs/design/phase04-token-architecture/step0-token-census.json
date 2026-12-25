@@ -1,0 +1,1104 @@
+{
+  "source": "frontend/src/styles/tokens.css",
+  "base": "main@c06aacd",
+  "total": 182,
+  "counts": {
+    "primitive": 36,
+    "semantic": 110,
+    "component": 36
+  },
+  "tokens": [
+    {
+      "index": 1,
+      "name": "--color-bg-primary",
+      "value": "#05070a",
+      "layer": "semantic"
+    },
+    {
+      "index": 2,
+      "name": "--color-bg-secondary",
+      "value": "#080c11",
+      "layer": "semantic"
+    },
+    {
+      "index": 3,
+      "name": "--color-bg-tertiary",
+      "value": "#0b1017",
+      "layer": "semantic"
+    },
+    {
+      "index": 4,
+      "name": "--color-surface",
+      "value": "#0e151d",
+      "layer": "semantic"
+    },
+    {
+      "index": 5,
+      "name": "--color-surface-raised",
+      "value": "#121b25",
+      "layer": "semantic"
+    },
+    {
+      "index": 6,
+      "name": "--color-surface-hover",
+      "value": "#16212d",
+      "layer": "semantic"
+    },
+    {
+      "index": 7,
+      "name": "--color-text-primary",
+      "value": "#f4f7fa",
+      "layer": "semantic"
+    },
+    {
+      "index": 8,
+      "name": "--color-text-secondary",
+      "value": "#b6c0cc",
+      "layer": "semantic"
+    },
+    {
+      "index": 9,
+      "name": "--color-text-muted",
+      "value": "#8b98a8",
+      "layer": "semantic"
+    },
+    {
+      "index": 10,
+      "name": "--color-silver",
+      "value": "#c9d1da",
+      "layer": "semantic"
+    },
+    {
+      "index": 11,
+      "name": "--color-border-subtle",
+      "value": "rgba(190, 210, 230, 0.12)",
+      "layer": "semantic"
+    },
+    {
+      "index": 12,
+      "name": "--color-border-medium",
+      "value": "rgba(190, 210, 230, 0.2)",
+      "layer": "semantic"
+    },
+    {
+      "index": 13,
+      "name": "--color-border-strong",
+      "value": "rgba(205, 220, 235, 0.3)",
+      "layer": "semantic"
+    },
+    {
+      "index": 14,
+      "name": "--color-control-border",
+      "value": "#6b7079",
+      "layer": "semantic"
+    },
+    {
+      "index": 15,
+      "name": "--color-control-border-hover",
+      "value": "#8e949c",
+      "layer": "semantic"
+    },
+    {
+      "index": 16,
+      "name": "--color-accent",
+      "value": "#328fff",
+      "layer": "semantic"
+    },
+    {
+      "index": 17,
+      "name": "--color-accent-bright",
+      "value": "#66b3ff",
+      "layer": "semantic"
+    },
+    {
+      "index": 18,
+      "name": "--color-accent-deep",
+      "value": "#1768d5",
+      "layer": "semantic"
+    },
+    {
+      "index": 19,
+      "name": "--color-focus",
+      "value": "#83c6ff",
+      "layer": "semantic"
+    },
+    {
+      "index": 20,
+      "name": "--color-success",
+      "value": "#39c993",
+      "layer": "semantic"
+    },
+    {
+      "index": 21,
+      "name": "--color-success-soft",
+      "value": "rgba(57, 201, 147, 0.12)",
+      "layer": "semantic"
+    },
+    {
+      "index": 22,
+      "name": "--color-warning",
+      "value": "#e8b34d",
+      "layer": "semantic"
+    },
+    {
+      "index": 23,
+      "name": "--color-warning-soft",
+      "value": "rgba(232, 179, 77, 0.12)",
+      "layer": "semantic"
+    },
+    {
+      "index": 24,
+      "name": "--color-error",
+      "value": "#ff667c",
+      "layer": "semantic"
+    },
+    {
+      "index": 25,
+      "name": "--color-error-soft",
+      "value": "rgba(255, 102, 124, 0.12)",
+      "layer": "semantic"
+    },
+    {
+      "index": 26,
+      "name": "--color-info",
+      "value": "#5ba9ff",
+      "layer": "semantic"
+    },
+    {
+      "index": 27,
+      "name": "--color-info-soft",
+      "value": "rgba(91, 169, 255, 0.12)",
+      "layer": "semantic"
+    },
+    {
+      "index": 28,
+      "name": "--color-success-border",
+      "value": "rgba(57, 201, 147, 0.35)",
+      "layer": "semantic"
+    },
+    {
+      "index": 29,
+      "name": "--color-warning-border",
+      "value": "rgba(232, 179, 77, 0.35)",
+      "layer": "semantic"
+    },
+    {
+      "index": 30,
+      "name": "--color-error-border",
+      "value": "rgba(255, 102, 124, 0.35)",
+      "layer": "semantic"
+    },
+    {
+      "index": 31,
+      "name": "--color-info-border",
+      "value": "rgba(91, 169, 255, 0.35)",
+      "layer": "semantic"
+    },
+    {
+      "index": 32,
+      "name": "--color-glow-accent-strong",
+      "value": "rgba(50, 143, 255, 0.14)",
+      "layer": "semantic"
+    },
+    {
+      "index": 33,
+      "name": "--color-glow-accent-soft",
+      "value": "rgba(50, 143, 255, 0.06)",
+      "layer": "semantic"
+    },
+    {
+      "index": 34,
+      "name": "--color-shimmer-highlight",
+      "value": "rgba(190, 210, 230, 0.06)",
+      "layer": "semantic"
+    },
+    {
+      "index": 35,
+      "name": "--color-selection",
+      "value": "rgba(50, 143, 255, 0.28)",
+      "layer": "semantic"
+    },
+    {
+      "index": 36,
+      "name": "--color-on-accent",
+      "value": "#04121f",
+      "layer": "semantic"
+    },
+    {
+      "index": 37,
+      "name": "--color-on-accent-deep",
+      "value": "#f4f7fa",
+      "layer": "semantic"
+    },
+    {
+      "index": 38,
+      "name": "--font-display",
+      "value": "\"Space Grotesk\", \"Inter\", system-ui, sans-serif",
+      "layer": "semantic"
+    },
+    {
+      "index": 39,
+      "name": "--font-body",
+      "value": "\"Inter\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+      "layer": "semantic"
+    },
+    {
+      "index": 40,
+      "name": "--font-mono",
+      "value": "ui-monospace, SFMono-Regular, \"SF Mono\", Menlo, Consolas, monospace",
+      "layer": "semantic"
+    },
+    {
+      "index": 41,
+      "name": "--weight-regular",
+      "value": "400",
+      "layer": "primitive"
+    },
+    {
+      "index": 42,
+      "name": "--weight-medium",
+      "value": "500",
+      "layer": "primitive"
+    },
+    {
+      "index": 43,
+      "name": "--weight-semibold",
+      "value": "600",
+      "layer": "primitive"
+    },
+    {
+      "index": 44,
+      "name": "--text-display",
+      "value": "clamp(3rem, 1.6rem + 6.2vw, 5.5rem)",
+      "layer": "semantic"
+    },
+    {
+      "index": 45,
+      "name": "--text-h1",
+      "value": "clamp(2.625rem, 1.55rem + 4.7vw, 4.5rem)",
+      "layer": "semantic"
+    },
+    {
+      "index": 46,
+      "name": "--text-h2",
+      "value": "clamp(2.125rem, 1.4rem + 3.2vw, 3.5rem)",
+      "layer": "semantic"
+    },
+    {
+      "index": 47,
+      "name": "--text-h3",
+      "value": "clamp(1.75rem, 1.35rem + 1.75vw, 2.5rem)",
+      "layer": "semantic"
+    },
+    {
+      "index": 48,
+      "name": "--text-h4",
+      "value": "clamp(1.375rem, 1.2rem + 0.75vw, 1.75rem)",
+      "layer": "semantic"
+    },
+    {
+      "index": 49,
+      "name": "--text-body-lg",
+      "value": "clamp(1.125rem, 1.05rem + 0.33vw, 1.25rem)",
+      "layer": "semantic"
+    },
+    {
+      "index": 50,
+      "name": "--text-body",
+      "value": "clamp(1rem, 0.97rem + 0.13vw, 1.0625rem)",
+      "layer": "semantic"
+    },
+    {
+      "index": 51,
+      "name": "--text-body-sm",
+      "value": "clamp(0.875rem, 0.86rem + 0.06vw, 0.9375rem)",
+      "layer": "semantic"
+    },
+    {
+      "index": 52,
+      "name": "--text-caption",
+      "value": "clamp(0.75rem, 0.74rem + 0.06vw, 0.8125rem)",
+      "layer": "semantic"
+    },
+    {
+      "index": 53,
+      "name": "--text-label",
+      "value": "clamp(0.8125rem, 0.8rem + 0.06vw, 0.875rem)",
+      "layer": "semantic"
+    },
+    {
+      "index": 54,
+      "name": "--text-doc-title",
+      "value": "1.75rem",
+      "layer": "component"
+    },
+    {
+      "index": 55,
+      "name": "--text-doc-clause",
+      "value": "1rem",
+      "layer": "component"
+    },
+    {
+      "index": 56,
+      "name": "--text-doc-link",
+      "value": "0.875rem",
+      "layer": "component"
+    },
+    {
+      "index": 57,
+      "name": "--leading-tight",
+      "value": "1.05",
+      "layer": "semantic"
+    },
+    {
+      "index": 58,
+      "name": "--leading-heading",
+      "value": "1.15",
+      "layer": "semantic"
+    },
+    {
+      "index": 59,
+      "name": "--leading-snug",
+      "value": "1.35",
+      "layer": "semantic"
+    },
+    {
+      "index": 60,
+      "name": "--leading-body",
+      "value": "1.65",
+      "layer": "semantic"
+    },
+    {
+      "index": 61,
+      "name": "--leading-display",
+      "value": "1.05",
+      "layer": "semantic"
+    },
+    {
+      "index": 62,
+      "name": "--leading-title-1",
+      "value": "1.08",
+      "layer": "semantic"
+    },
+    {
+      "index": 63,
+      "name": "--leading-title-2",
+      "value": "1.12",
+      "layer": "semantic"
+    },
+    {
+      "index": 64,
+      "name": "--leading-title-3",
+      "value": "1.18",
+      "layer": "semantic"
+    },
+    {
+      "index": 65,
+      "name": "--leading-headline",
+      "value": "1.3",
+      "layer": "semantic"
+    },
+    {
+      "index": 66,
+      "name": "--leading-body-lg",
+      "value": "1.6",
+      "layer": "semantic"
+    },
+    {
+      "index": 67,
+      "name": "--leading-body-sm",
+      "value": "1.55",
+      "layer": "semantic"
+    },
+    {
+      "index": 68,
+      "name": "--leading-caption",
+      "value": "1.5",
+      "layer": "semantic"
+    },
+    {
+      "index": 69,
+      "name": "--leading-label",
+      "value": "1.4",
+      "layer": "semantic"
+    },
+    {
+      "index": 70,
+      "name": "--tracking-display",
+      "value": "-0.03em",
+      "layer": "semantic"
+    },
+    {
+      "index": 71,
+      "name": "--tracking-heading",
+      "value": "-0.015em",
+      "layer": "semantic"
+    },
+    {
+      "index": 72,
+      "name": "--tracking-title-1",
+      "value": "-0.025em",
+      "layer": "semantic"
+    },
+    {
+      "index": 73,
+      "name": "--tracking-title-2",
+      "value": "-0.02em",
+      "layer": "semantic"
+    },
+    {
+      "index": 74,
+      "name": "--tracking-headline",
+      "value": "-0.01em",
+      "layer": "semantic"
+    },
+    {
+      "index": 75,
+      "name": "--tracking-body",
+      "value": "0",
+      "layer": "semantic"
+    },
+    {
+      "index": 76,
+      "name": "--tracking-label",
+      "value": "0.02em",
+      "layer": "semantic"
+    },
+    {
+      "index": 77,
+      "name": "--tracking-micro",
+      "value": "0.14em",
+      "layer": "semantic"
+    },
+    {
+      "index": 78,
+      "name": "--space-1",
+      "value": "4px",
+      "layer": "primitive"
+    },
+    {
+      "index": 79,
+      "name": "--space-2",
+      "value": "8px",
+      "layer": "primitive"
+    },
+    {
+      "index": 80,
+      "name": "--space-3",
+      "value": "12px",
+      "layer": "primitive"
+    },
+    {
+      "index": 81,
+      "name": "--space-4",
+      "value": "16px",
+      "layer": "primitive"
+    },
+    {
+      "index": 82,
+      "name": "--space-5",
+      "value": "20px",
+      "layer": "primitive"
+    },
+    {
+      "index": 83,
+      "name": "--space-6",
+      "value": "24px",
+      "layer": "primitive"
+    },
+    {
+      "index": 84,
+      "name": "--space-7",
+      "value": "32px",
+      "layer": "primitive"
+    },
+    {
+      "index": 85,
+      "name": "--space-8",
+      "value": "40px",
+      "layer": "primitive"
+    },
+    {
+      "index": 86,
+      "name": "--space-9",
+      "value": "48px",
+      "layer": "primitive"
+    },
+    {
+      "index": 87,
+      "name": "--space-10",
+      "value": "64px",
+      "layer": "primitive"
+    },
+    {
+      "index": 88,
+      "name": "--space-11",
+      "value": "80px",
+      "layer": "primitive"
+    },
+    {
+      "index": 89,
+      "name": "--space-12",
+      "value": "96px",
+      "layer": "primitive"
+    },
+    {
+      "index": 90,
+      "name": "--space-13",
+      "value": "120px",
+      "layer": "primitive"
+    },
+    {
+      "index": 91,
+      "name": "--space-14",
+      "value": "144px",
+      "layer": "primitive"
+    },
+    {
+      "index": 92,
+      "name": "--space-15",
+      "value": "160px",
+      "layer": "primitive"
+    },
+    {
+      "index": 93,
+      "name": "--section-space-sm",
+      "value": "clamp(4rem, 2.5rem + 6vw, 6rem)",
+      "layer": "semantic"
+    },
+    {
+      "index": 94,
+      "name": "--section-space-md",
+      "value": "clamp(5rem, 2.8rem + 8vw, 7.5rem)",
+      "layer": "semantic"
+    },
+    {
+      "index": 95,
+      "name": "--section-space-lg",
+      "value": "clamp(6.5rem, 3rem + 12vw, 10rem)",
+      "layer": "semantic"
+    },
+    {
+      "index": 96,
+      "name": "--width-shell",
+      "value": "1600px",
+      "layer": "semantic"
+    },
+    {
+      "index": 97,
+      "name": "--width-main",
+      "value": "1360px",
+      "layer": "semantic"
+    },
+    {
+      "index": 98,
+      "name": "--width-standard",
+      "value": "1240px",
+      "layer": "semantic"
+    },
+    {
+      "index": 99,
+      "name": "--width-narrow",
+      "value": "960px",
+      "layer": "semantic"
+    },
+    {
+      "index": 100,
+      "name": "--width-reading",
+      "value": "720px",
+      "layer": "semantic"
+    },
+    {
+      "index": 101,
+      "name": "--gutter",
+      "value": "clamp(1.25rem, 0.9rem + 1.6vw, 4rem)",
+      "layer": "semantic"
+    },
+    {
+      "index": 102,
+      "name": "--hero-split",
+      "value": "1120px",
+      "layer": "semantic"
+    },
+    {
+      "index": 103,
+      "name": "--radius-xs",
+      "value": "4px",
+      "layer": "primitive"
+    },
+    {
+      "index": 104,
+      "name": "--radius-sm",
+      "value": "8px",
+      "layer": "primitive"
+    },
+    {
+      "index": 105,
+      "name": "--radius-md",
+      "value": "12px",
+      "layer": "primitive"
+    },
+    {
+      "index": 106,
+      "name": "--radius-lg",
+      "value": "16px",
+      "layer": "primitive"
+    },
+    {
+      "index": 107,
+      "name": "--radius-xl",
+      "value": "22px",
+      "layer": "primitive"
+    },
+    {
+      "index": 108,
+      "name": "--radius-pill",
+      "value": "999px",
+      "layer": "primitive"
+    },
+    {
+      "index": 109,
+      "name": "--border-hairline",
+      "value": "1px",
+      "layer": "primitive"
+    },
+    {
+      "index": 110,
+      "name": "--shadow-sm",
+      "value": "0 1px 2px rgba(0, 0, 0, 0.4)",
+      "layer": "semantic"
+    },
+    {
+      "index": 111,
+      "name": "--shadow-md",
+      "value": "0 6px 20px rgba(0, 0, 0, 0.45)",
+      "layer": "semantic"
+    },
+    {
+      "index": 112,
+      "name": "--shadow-lg",
+      "value": "0 18px 48px rgba(0, 0, 0, 0.5)",
+      "layer": "semantic"
+    },
+    {
+      "index": 113,
+      "name": "--glow-accent",
+      "value": "0 0 0 1px rgba(50, 143, 255, 0.28), 0 8px 28px rgba(50, 143, 255, 0.16)",
+      "layer": "semantic"
+    },
+    {
+      "index": 114,
+      "name": "--duration-fast",
+      "value": "120ms",
+      "layer": "semantic"
+    },
+    {
+      "index": 115,
+      "name": "--duration-standard",
+      "value": "180ms",
+      "layer": "semantic"
+    },
+    {
+      "index": 116,
+      "name": "--duration-medium",
+      "value": "260ms",
+      "layer": "semantic"
+    },
+    {
+      "index": 117,
+      "name": "--duration-slow",
+      "value": "420ms",
+      "layer": "semantic"
+    },
+    {
+      "index": 118,
+      "name": "--duration-hero",
+      "value": "900ms",
+      "layer": "semantic"
+    },
+    {
+      "index": 119,
+      "name": "--ease-standard",
+      "value": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+      "layer": "semantic"
+    },
+    {
+      "index": 120,
+      "name": "--dur-instant",
+      "value": "80ms",
+      "layer": "semantic"
+    },
+    {
+      "index": 121,
+      "name": "--dur-micro",
+      "value": "150ms",
+      "layer": "semantic"
+    },
+    {
+      "index": 122,
+      "name": "--dur-state",
+      "value": "220ms",
+      "layer": "semantic"
+    },
+    {
+      "index": 123,
+      "name": "--dur-panel",
+      "value": "320ms",
+      "layer": "semantic"
+    },
+    {
+      "index": 124,
+      "name": "--dur-section",
+      "value": "560ms",
+      "layer": "semantic"
+    },
+    {
+      "index": 125,
+      "name": "--dur-hero",
+      "value": "1100ms",
+      "layer": "semantic"
+    },
+    {
+      "index": 126,
+      "name": "--dur-veil",
+      "value": "240ms",
+      "layer": "component"
+    },
+    {
+      "index": 127,
+      "name": "--dur-check",
+      "value": "400ms",
+      "layer": "component"
+    },
+    {
+      "index": 128,
+      "name": "--dur-check-delay",
+      "value": "120ms",
+      "layer": "component"
+    },
+    {
+      "index": 129,
+      "name": "--stagger",
+      "value": "60ms",
+      "layer": "component"
+    },
+    {
+      "index": 130,
+      "name": "--ease-out",
+      "value": "cubic-bezier(0.23, 1, 0.32, 1)",
+      "layer": "semantic"
+    },
+    {
+      "index": 131,
+      "name": "--ease-inout",
+      "value": "cubic-bezier(0.77, 0, 0.175, 1)",
+      "layer": "semantic"
+    },
+    {
+      "index": 132,
+      "name": "--ease-exit",
+      "value": "cubic-bezier(0.55, 0, 1, 0.45)",
+      "layer": "semantic"
+    },
+    {
+      "index": 133,
+      "name": "--duration-ambient-drift",
+      "value": "34s",
+      "layer": "component"
+    },
+    {
+      "index": 134,
+      "name": "--duration-ambient-drift-slow",
+      "value": "46s",
+      "layer": "component"
+    },
+    {
+      "index": 135,
+      "name": "--duration-ambient-pulse",
+      "value": "6s",
+      "layer": "component"
+    },
+    {
+      "index": 136,
+      "name": "--delay-ambient-pulse",
+      "value": "2.4s",
+      "layer": "component"
+    },
+    {
+      "index": 137,
+      "name": "--duration-shimmer",
+      "value": "1400ms",
+      "layer": "component"
+    },
+    {
+      "index": 138,
+      "name": "--header-block-size",
+      "value": "72px",
+      "layer": "component"
+    },
+    {
+      "index": 139,
+      "name": "--control-height-compact",
+      "value": "36px",
+      "layer": "semantic"
+    },
+    {
+      "index": 140,
+      "name": "--control-height-standard",
+      "value": "44px",
+      "layer": "semantic"
+    },
+    {
+      "index": 141,
+      "name": "--control-height-large",
+      "value": "50px",
+      "layer": "semantic"
+    },
+    {
+      "index": 142,
+      "name": "--input-height",
+      "value": "48px",
+      "layer": "semantic"
+    },
+    {
+      "index": 143,
+      "name": "--textarea-min-height",
+      "value": "128px",
+      "layer": "semantic"
+    },
+    {
+      "index": 144,
+      "name": "--touch-target-min",
+      "value": "44px",
+      "layer": "semantic"
+    },
+    {
+      "index": 145,
+      "name": "--opacity-disabled",
+      "value": "0.45",
+      "layer": "semantic"
+    },
+    {
+      "index": 146,
+      "name": "--opacity-muted",
+      "value": "0.6",
+      "layer": "semantic"
+    },
+    {
+      "index": 147,
+      "name": "--focus-ring-width",
+      "value": "2px",
+      "layer": "semantic"
+    },
+    {
+      "index": 148,
+      "name": "--focus-ring-offset",
+      "value": "3px",
+      "layer": "semantic"
+    },
+    {
+      "index": 149,
+      "name": "--icon-xs",
+      "value": "16px",
+      "layer": "primitive"
+    },
+    {
+      "index": 150,
+      "name": "--icon-sm",
+      "value": "18px",
+      "layer": "primitive"
+    },
+    {
+      "index": 151,
+      "name": "--icon-md",
+      "value": "20px",
+      "layer": "primitive"
+    },
+    {
+      "index": 152,
+      "name": "--icon-lg",
+      "value": "24px",
+      "layer": "primitive"
+    },
+    {
+      "index": 153,
+      "name": "--icon-xl",
+      "value": "32px",
+      "layer": "primitive"
+    },
+    {
+      "index": 154,
+      "name": "--z-base",
+      "value": "0",
+      "layer": "primitive"
+    },
+    {
+      "index": 155,
+      "name": "--z-raised",
+      "value": "10",
+      "layer": "primitive"
+    },
+    {
+      "index": 156,
+      "name": "--z-sticky",
+      "value": "100",
+      "layer": "primitive"
+    },
+    {
+      "index": 157,
+      "name": "--z-overlay",
+      "value": "200",
+      "layer": "primitive"
+    },
+    {
+      "index": 158,
+      "name": "--z-dialog",
+      "value": "300",
+      "layer": "primitive"
+    },
+    {
+      "index": 159,
+      "name": "--z-skiplink",
+      "value": "400",
+      "layer": "primitive"
+    },
+    {
+      "index": 160,
+      "name": "--cmp-header-bg",
+      "value": "color-mix(in srgb, var(--color-bg-primary) 92%, transparent)",
+      "layer": "component"
+    },
+    {
+      "index": 161,
+      "name": "--cmp-header-border",
+      "value": "var(--color-border-subtle)",
+      "layer": "component"
+    },
+    {
+      "index": 162,
+      "name": "--cmp-button-primary-bg",
+      "value": "var(--color-accent)",
+      "layer": "component"
+    },
+    {
+      "index": 163,
+      "name": "--cmp-button-primary-bg-hover",
+      "value": "var(--color-accent-bright)",
+      "layer": "component"
+    },
+    {
+      "index": 164,
+      "name": "--cmp-button-primary-bg-active",
+      "value": "var(--color-accent-deep)",
+      "layer": "component"
+    },
+    {
+      "index": 165,
+      "name": "--cmp-button-primary-text",
+      "value": "var(--color-on-accent)",
+      "layer": "component"
+    },
+    {
+      "index": 166,
+      "name": "--cmp-button-primary-text-active",
+      "value": "var(--color-on-accent-deep)",
+      "layer": "component"
+    },
+    {
+      "index": 167,
+      "name": "--cmp-button-secondary-border",
+      "value": "var(--color-control-border)",
+      "layer": "component"
+    },
+    {
+      "index": 168,
+      "name": "--cmp-button-secondary-border-hover",
+      "value": "var(--color-control-border-hover)",
+      "layer": "component"
+    },
+    {
+      "index": 169,
+      "name": "--cmp-button-secondary-text",
+      "value": "var(--color-text-primary)",
+      "layer": "component"
+    },
+    {
+      "index": 170,
+      "name": "--cmp-card-bg",
+      "value": "var(--color-surface)",
+      "layer": "component"
+    },
+    {
+      "index": 171,
+      "name": "--cmp-card-bg-raised",
+      "value": "var(--color-surface-raised)",
+      "layer": "component"
+    },
+    {
+      "index": 172,
+      "name": "--cmp-card-border",
+      "value": "var(--color-border-subtle)",
+      "layer": "component"
+    },
+    {
+      "index": 173,
+      "name": "--cmp-card-border-hover",
+      "value": "var(--color-border-medium)",
+      "layer": "component"
+    },
+    {
+      "index": 174,
+      "name": "--cmp-input-bg",
+      "value": "var(--color-surface)",
+      "layer": "component"
+    },
+    {
+      "index": 175,
+      "name": "--cmp-input-border",
+      "value": "var(--color-control-border)",
+      "layer": "component"
+    },
+    {
+      "index": 176,
+      "name": "--cmp-input-border-hover",
+      "value": "var(--color-control-border-hover)",
+      "layer": "component"
+    },
+    {
+      "index": 177,
+      "name": "--cmp-link",
+      "value": "var(--color-accent-bright)",
+      "layer": "component"
+    },
+    {
+      "index": 178,
+      "name": "--cmp-badge-border",
+      "value": "var(--color-border-medium)",
+      "layer": "component"
+    },
+    {
+      "index": 179,
+      "name": "--cmp-badge-text",
+      "value": "var(--color-text-secondary)",
+      "layer": "component"
+    },
+    {
+      "index": 180,
+      "name": "--cmp-door-bg",
+      "value": "var(--color-surface-raised)",
+      "layer": "component"
+    },
+    {
+      "index": 181,
+      "name": "--cmp-door-border",
+      "value": "var(--color-border-medium)",
+      "layer": "component"
+    },
+    {
+      "index": 182,
+      "name": "--cmp-door-label",
+      "value": "var(--color-silver)",
+      "layer": "component"
+    }
+  ]
+}

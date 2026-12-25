@@ -18,36 +18,56 @@ const tokens = read('tokens.css');
 const base = read('base.css');
 const typography = read('typography.css');
 
-const REQUIRED_COLOR_TOKENS = [
-  ['--color-bg-primary', '#05070a'],
-  ['--color-bg-secondary', '#080c11'],
-  ['--color-bg-tertiary', '#0b1017'],
-  ['--color-surface', '#0e151d'],
-  ['--color-surface-raised', '#121b25'],
-  ['--color-surface-hover', '#16212d'],
-  ['--color-text-primary', '#f4f7fa'],
-  ['--color-text-secondary', '#b6c0cc'],
-  ['--color-text-muted', '#8b98a8'],
-  ['--color-silver', '#c9d1da'],
-  ['--color-accent', '#328fff'],
-  ['--color-accent-bright', '#66b3ff'],
-  ['--color-accent-deep', '#1768d5'],
-  ['--color-focus', '#83c6ff'],
-  ['--color-success', '#39c993'],
-  ['--color-warning', '#e8b34d'],
-  ['--color-error', '#ff667c'],
-  ['--color-info', '#5ba9ff'],
+/**
+ * Phase 04 Step 3 (primitive extraction): an extracted colour role no
+ * longer states its literal — the literal moved, verbatim, to the
+ * role's primitive step in Layer 1 and the role references it. The pin
+ * therefore asserts BOTH declarations: the primitive holding the exact
+ * canonical value, and the semantic token re-pointed at it. This table
+ * replaces the former literal-pin table row for row as each family is
+ * extracted: same values, same strictness, one extra assertion per row.
+ * Rows: [semantic token, primitive token, canonical value].
+ */
+const EXTRACTED_COLOR_TOKENS = [
+  ['--color-accent', '--p-accent-500', '#328fff'],
+  ['--color-accent-bright', '--p-accent-300', '#66b3ff'],
+  ['--color-accent-deep', '--p-accent-700', '#1768d5'],
+  ['--color-focus', '--p-accent-200', '#83c6ff'],
+  ['--color-success', '--p-success-500', '#39c993'],
+  ['--color-warning', '--p-warning-500', '#e8b34d'],
+  ['--color-error', '--p-error-500', '#ff667c'],
+  ['--color-info', '--p-info-500', '#5ba9ff'],
+  ['--color-bg-primary', '--p-neutral-950', '#05070a'],
+  ['--color-bg-secondary', '--p-neutral-900', '#080c11'],
+  ['--color-bg-tertiary', '--p-neutral-850', '#0b1017'],
+  ['--color-surface', '--p-neutral-800', '#0e151d'],
+  ['--color-surface-raised', '--p-neutral-750', '#121b25'],
+  ['--color-surface-hover', '--p-neutral-700', '#16212d'],
+  ['--color-text-primary', '--p-neutral-100', '#f4f7fa'],
+  ['--color-text-secondary', '--p-neutral-300', '#b6c0cc'],
+  ['--color-text-muted', '--p-neutral-400', '#8b98a8'],
+  ['--color-silver', '--p-neutral-200', '#c9d1da'],
 ];
 
 describe('design tokens', () => {
-  it.each(REQUIRED_COLOR_TOKENS)('defines %s with the canonical value %s', (token, value) => {
-    expect(tokens).toContain(`${token}: ${value}`);
-  });
+  it.each(EXTRACTED_COLOR_TOKENS)(
+    'defines %s as a reference to %s holding the canonical value %s',
+    (token, primitive, value) => {
+      expect(tokens).toContain(`${primitive}: ${value}`);
+      expect(tokens).toContain(`${token}: var(${primitive})`);
+    },
+  );
 
   it('defines the border tokens from Doc 03 section 8', () => {
-    expect(tokens).toContain('--color-border-subtle: rgba(190, 210, 230, 0.12)');
-    expect(tokens).toContain('--color-border-medium: rgba(190, 210, 230, 0.2)');
-    expect(tokens).toContain('--color-border-strong: rgba(205, 220, 235, 0.3)');
+    // Phase 04 Step 3 (border family): the literals moved to the
+    // border steps in Layer 1; the pins assert the primitive
+    // declarations and the re-pointed roles, as in the table above.
+    expect(tokens).toContain('--p-border-a12: rgba(190, 210, 230, 0.12)');
+    expect(tokens).toContain('--color-border-subtle: var(--p-border-a12)');
+    expect(tokens).toContain('--p-border-a20: rgba(190, 210, 230, 0.2)');
+    expect(tokens).toContain('--color-border-medium: var(--p-border-a20)');
+    expect(tokens).toContain('--p-border-strong-a30: rgba(205, 220, 235, 0.3)');
+    expect(tokens).toContain('--color-border-strong: var(--p-border-strong-a30)');
   });
 
   it('defines the full 4px spacing scale from Doc 03 section 31', () => {
