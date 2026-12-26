@@ -234,7 +234,15 @@ a.heroSecondary {
 }
 
 .cardLink {
-  margin-block-start: var(--space-5);
+  margin-block-start: calc(var(--space-5) - 0.5px);
+  margin-block-end: -0.5px;
+  /* CVX-034: target-size hardening (WCAG 2.5.8). The card link renders
+     23.09px tall, under the 24px floor, passing only via the spacing
+     exception. 0.5px of block padding grows the target box to 24.09px;
+     the margins above give the 0.5px back on both sides, so the margin
+     box — the card's flex layout, the link's centred text — is exactly
+     where it was. */
+  padding-block: 0.5px;
   color: var(--color-accent);
   font-size: var(--text-body-sm);
   font-weight: var(--weight-semibold);
@@ -277,7 +285,10 @@ a.heroSecondary {
   }
 
   .cards .cardItem:last-child .cardLink {
-    margin-block-start: 0;
+    /* CVX-034: -0.5px, not 0 — this rule replaces the base rule's
+       compensated margin-block-start, so it carries the same give-back
+       to keep the row-centred link's margin box unchanged. */
+    margin-block-start: -0.5px;
     flex: none;
   }
 }
