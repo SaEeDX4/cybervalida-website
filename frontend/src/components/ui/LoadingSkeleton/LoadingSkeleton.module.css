@@ -9,7 +9,7 @@
     transparent 100%
   );
   background-size: 200% 100%;
-  animation: shimmer var(--duration-shimmer) linear infinite;
+  animation: shimmer var(--dur-shimmer) linear infinite;
 }
 
 @keyframes shimmer {
