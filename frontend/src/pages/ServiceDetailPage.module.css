@@ -186,5 +186,13 @@ a.engagementCta {
    padding + hairline inset its label ≈24px from the column edge — the
    A-4 class from About (Step 8). Pull the button box back by exactly
    that inset so the LABEL sits flush with the list above it; the
-   shared Button styles are untouched. */
-.allServicesCta { margin-inline-start: calc(-1 * (var(--space-6) + var(--border-hairline))); }
+   shared Button styles are untouched.
+   CVX-033: the pull is capped at the container gutter (--gutter).
+   Below ≈663px viewport the fluid gutter is smaller than the 25px
+   inset, so the uncapped pull pushed the border box ≈4.4px off the
+   left canvas edge and its border was clipped. With the cap the box
+   lands exactly on the canvas edge at phone widths (the label keeps
+   as much of the flush alignment as the gutter allows); wherever the
+   gutter ≥ 25px — desktop included — the original −25px pull applies
+   unchanged. */
+.allServicesCta { margin-inline-start: max(calc(-1 * (var(--space-6) + var(--border-hairline))), calc(-1 * var(--gutter))); }
