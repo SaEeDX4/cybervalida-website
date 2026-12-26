@@ -52,6 +52,15 @@ function validaSeoConfig() {
       // absent (the chunk's styles merged elsewhere) the field is
       // null and the server simply adds no link.
       const homeCss = Object.keys(bundle ?? {}).find((fileName) => /^assets\/HomePage-[A-Za-z0-9_-]+\.css$/.test(fileName));
+      // CVX-002: the hero's proof object (StandardDocument) is shared
+      // with the Services routes, so Rollup emits its module CSS as
+      // its own lazy chunk — outside the HomePage sheet above. The
+      // prerendered hero paints the document unstyled and re-lays-out
+      // when that chunk lands (measured CLS 0.05822, attribution
+      // 2026-12-25). The document server therefore pairs the
+      // prerendered Home body with this stylesheet too, under the
+      // same rule: found by chunk name, null when absent.
+      const homeDocumentCss = Object.keys(bundle ?? {}).find((fileName) => /^assets\/StandardDocument-[A-Za-z0-9_-]+\.css$/.test(fileName));
       this.emitFile({
         type: 'asset',
         fileName: SEO_MANIFEST_FILE,
@@ -61,6 +70,7 @@ function validaSeoConfig() {
             siteOrigin: seo.siteOrigin,
             apiBaseUrl: (env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '').replace(/\/api\/v\d+$/, ''),
             homeStylesheet: homeCss ? `/${homeCss}` : null,
+            homeDocumentStylesheet: homeDocumentCss ? `/${homeDocumentCss}` : null,
           },
           null,
           2,

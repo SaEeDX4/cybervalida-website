@@ -4,6 +4,10 @@
 .crumbSep { color: var(--color-border-strong); }
 
 .hero { padding-block: var(--space-8) var(--space-9); }
+/* The hero eyebrow (CVX-032): composed page-level above the title,
+ * exactly as the Careers hero composes its own — same declarations
+ * (muted label colour, a space-4 step down to the title). */
+.eyebrow { color: var(--color-text-muted); margin-block-end: var(--space-4); }
 .title { color: var(--color-text-primary); overflow-wrap: anywhere; }
 .company { color: var(--color-text-muted); margin-block-start: var(--space-3); }
 

@@ -82,8 +82,8 @@ export default function ProductsPage() {
             >
               {PRODUCTS_INDEX.featureCta}
             </Button>
-            <Button href={`#${BADGE_SECTION_ID}`} variant="ghost" size="large">
-              {PRODUCTS_INDEX.buildCta} →
+            <Button href={`#${BADGE_SECTION_ID}`} variant="ghost" size="large" className={styles.heroSecondary}>
+              {PRODUCTS_INDEX.buildCta} <span aria-hidden="true">→</span>
             </Button>
           </HeroSplit>
         </Container>

@@ -435,7 +435,7 @@
    *   --duration-medium    260ms   nearest: --dur-state 220ms /
    *                                --dur-panel 320ms        NO TWIN
    *   --duration-slow      420ms   nearest: --dur-panel 320ms /
-   *                                --dur-section 560ms      NO TWIN
+   *                                --dur-section 300ms      NO TWIN
    *   --ease-standard      cubic-bezier(0.2, 0.8, 0.2, 1)
    *                                nearest: --ease-out
    *                                cubic-bezier(0.23, 1, 0.32, 1)
@@ -482,7 +482,7 @@
   --dur-micro: 150ms;
   --dur-state: 220ms;
   --dur-panel: 320ms;
-  --dur-section: 560ms;
+  --dur-section: 300ms;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-inout: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-exit: cubic-bezier(0.55, 0, 1, 0.45);
@@ -581,8 +581,11 @@
      open question Q9): Component (pattern) — its only consumers are
      the Reveal pattern and its JS mirror, so it sits with the
      pattern tokens, not with the semantic rhythm roles; the value
-     and the consumers are unchanged by the placement. */
-  --stagger: 60ms;
+     and the consumers are unchanged by the placement.
+     Re-timed under CVX-007 / Phase 03 D-02 (2026-12-25): the step is
+     20 ms, so the worst-case settle (--dur-section 300 ms + 8 x 20 ms
+     = 460 ms) sits inside the 500 ms hard cap with margin. */
+  --stagger: 20ms;
 
   /* LoadingSkeleton (PRES-028) — the shimmer sweep duration. A
      single-component token despite the legacy --duration- prefix;

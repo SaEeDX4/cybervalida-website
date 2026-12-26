@@ -10,15 +10,16 @@
  * Pattern-fixed durations are research-fixed (R3 §11.5), not builder
  * inventions: P8's veil runs 240 ms, P10's check runs 400 ms with a
  * 120 ms mark delay, P11's count runs 900 ms, P4's stagger step is
- * 60 ms. They live in the token layer like any other duration
- * (charter territory 12).
+ * 20 ms (re-timed under CVX-007 / Phase 03 D-02, 2026-12-25). They
+ * live in the token layer like any other duration (charter
+ * territory 12).
  */
 export const MOTION = Object.freeze({
   veilMs: 240,
   checkMs: 400,
   checkDelayMs: 120,
   ledgerCountMs: 900,
-  staggerMs: 60,
+  staggerMs: 20,
   /**
    * P6 Magnetic North's spring constants (CR-F-017): the rAF lerp
    * factor and the translation caps (px) implementing the motion

@@ -20,6 +20,32 @@
   border-block-end: var(--border-hairline) solid var(--color-border-subtle);
 }
 
+/* The hero secondary's rest boundary (CVX-017, /products follow-up):
+   the ghost variant is boundary-less at rest, so wrapped onto its own
+   line the action read as a caption. Scoped to this hero's secondary
+   only, it carries the hairline the system's cards and rows use — the
+   control already has a hairline border (transparent), so only its
+   colour changes and the box geometry is untouched at every width.
+   The element-qualified selector outranks Button's .button border
+   shorthand regardless of stylesheet order; the hero secondary is a
+   navigating Button and renders as an anchor.
+   The 200%-text declarations ride in the same rule: the shared
+   .button label never wraps (white-space: nowrap), so at a doubled
+   root font the label plus the CVX-017 arrow outgrew a 390px
+   viewport and clipped the shell (C5-12). Here the label may wrap,
+   and the .large block size becomes a floor rather than a fixed
+   height, so a wrapped label grows the pill instead of spilling
+   across its border. Wherever the label fits on one line — every
+   normal text size — the floor restates the .large height exactly
+   and nothing changes. The Home and Services heroes carry the
+   identical rule. */
+a.heroSecondary {
+  border-color: var(--color-border-subtle);
+  white-space: normal;
+  block-size: auto;
+  min-block-size: var(--control-height-large);
+}
+
 /* -------------------------------------------------------------- FEATURE -- */
 .rationale {
   color: var(--color-text-muted);

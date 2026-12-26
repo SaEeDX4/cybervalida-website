@@ -20,7 +20,7 @@ import styles from './Reveal.module.css';
  * no transform — content present (§8.4).
  *
  * `index` staggers siblings at the §8.1 --stagger step, total capped at
- * 480 ms by construction (index is clamped to 8). The delay is stated
+ * 160 ms by construction (index is clamped to 8). The delay is stated
  * in the sheet as a step class multiplying the --stagger token
  * (Reveal.module.css) — never as an inline style: under the site's
  * style-src 'self' CSP an inline custom property in server-rendered

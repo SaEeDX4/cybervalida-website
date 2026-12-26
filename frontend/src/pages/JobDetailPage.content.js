@@ -1,5 +1,11 @@
 /** Canonical Job Detail copy — Doc 06 sections 94-106. Verbatim. */
 export const JOB_DETAIL = {
+  /** The hero eyebrow (CVX-032): the section's own name, as the nav
+   * label and the breadcrumb root below already carry it — the opening
+   * label the sibling detail heroes (Product Detail, Service Detail)
+   * carry and this hero lacked; composed page-level exactly as the
+   * Careers hero composes its own (the CVX-016 pattern). */
+  eyebrow: 'Careers',
   breadcrumbRoot: 'Careers', // s96
   labels: {
     about: 'About the Role',
