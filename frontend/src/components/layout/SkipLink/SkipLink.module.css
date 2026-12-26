@@ -19,7 +19,7 @@
   text-decoration: none;
   /* Moved out of view rather than display:none, so it stays focusable. */
   transform: translateY(calc(-100% - var(--space-4)));
-  transition: transform var(--duration-standard) var(--ease-standard);
+  transition: transform var(--dur-standard) var(--ease-standard);
 }
 
 .skipLink:focus-visible,

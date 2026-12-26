@@ -132,7 +132,7 @@
   border: 2px solid currentColor;
   border-block-start-color: transparent;
   border-radius: var(--radius-pill);
-  animation: spin var(--duration-slow) linear infinite;
+  animation: spin var(--dur-slow) linear infinite;
   flex: none;
 }
 

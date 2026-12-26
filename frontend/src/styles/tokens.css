@@ -397,33 +397,43 @@
   /* -----------------------------------------------------------------------
    * MOTION (Doc 03 sections 71-72, Doc 08 section 42)
    * LAYER 2 of 3 — SEMANTIC: this group opens with the legacy
-   * durations and the standard ease, quarantined in their own
-   * bannered section immediately below (Step 5 of the Phase 04
-   * migration — the frozen legacy stratum of CVX-010; their values
-   * never change), followed by the v2 durations and eases. The
-   * pattern-fixed durations were gathered into Layer 3 at Step 4.
-   * The ambient family further down is LAYER 3 (Component) by
-   * function but stays in this group — frozen under Phase 03
-   * decision D-01, it moves in no Phase 04 step and is tagged at
-   * its own note.
+   * durations, quarantined in their own bannered section immediately
+   * below (Step 5 of the Phase 04 migration — the frozen legacy
+   * stratum of CVX-010; their values never change), followed by the
+   * v2 durations and eases, which now include the exact-value
+   * aliases the public consumers migrated to and the re-homed
+   * standard ease (Phase 06, CVX-010). The pattern-fixed durations
+   * were gathered into Layer 3 at Step 4. The ambient family
+   * further down is LAYER 3 (Component) by function but stays in
+   * this group — frozen under Phase 03 decision D-01, it moves in
+   * no Phase 04 step and is tagged at its own note.
    * --------------------------------------------------------------------- */
 
   /* -----------------------------------------------------------------------
-   * LEGACY SEMANTIC — FROZEN, CVX-010
-   * (Step 5 of the Phase 04 migration: quarantine — documentation and
-   * placement only. No consumer is edited by this step, no token is
-   * deleted, and no value changes; the six declarations below keep
-   * working exactly as they did before the quarantine, for their own
-   * 10 consumer sheets — 9 public + the grandfathered admin sheet.
-   * The wider CVX-010 scope counts 11 sheets: the 11th is
-   * LoadingSkeleton, which consumes --duration-shimmer — a sibling
-   * legacy-named pattern token outside these six, gathered into
-   * Layer 3 at Step 4, not part of this quarantine.)
+   * LEGACY SEMANTIC — FROZEN, CVX-010 (admin-scoped since Phase 06)
+   * (Step 5 of the Phase 04 migration quarantined this stratum —
+   * documentation and placement only, no value changed. Phase 06
+   * then executed the decided end-state (Phase 03 D-05 as amended,
+   * branch (a); MOTION-RESEARCH-001 section 3.1): every public
+   * consumer migrated to the exact-value v2 aliases declared with
+   * the v2 set below (--dur-fast / --dur-standard / --dur-medium /
+   * --dur-slow at the identical 120 / 180 / 260 / 420 ms), the
+   * standard ease was re-homed into the v2 ease group at its
+   * identical bezier, and the LoadingSkeleton shimmer was re-homed
+   * as --dur-shimmer in Layer 3 — no computed timing value changed
+   * anywhere. The four duration declarations below therefore remain
+   * ONLY for the grandfathered admin sheet (D-05 rule 3), which
+   * consumes --duration-fast; --duration-standard, --duration-medium
+   * and --duration-slow have no remaining consumers and are retained
+   * frozen as part of this admin-scoped stratum, expiring with the
+   * admin rebuild. SecurityField's ambient family is not part of
+   * this stratum and was not migrated: it is excluded and governed
+   * by Phase 03 D-01 (see its own note below).)
    *
    * These are the Doc 03 motion values the v2 --dur-* set below was
    * built to succeed. They are FROZEN: the v2 set is the vocabulary
-   * for new work, and these declarations serve their existing
-   * consumers only. No consumer may be re-pointed at a "nearest"
+   * for new work, and these declarations serve the admin sheet only.
+   * No consumer may be re-pointed at a "nearest"
    * v2 token — there is no nearest token. Every legacy value was
    * checked against the v2 set and NONE has an exact twin (Phase 04
    * section 3.2 value-twin table, re-derived by Team C):
@@ -451,41 +461,58 @@
    * D-05 (as amended 2026-12-24, Team C arbitration), ANY change to
    * a computed timing value returns to governance before it ships.
    *
-   * Decided end-state (D-05, as amended): the v2 --dur-* set is the
-   * single motion vocabulary for public surfaces; a legacy consumer
-   * migrates only by (a) an exact-value v2 alias / re-homed pattern
-   * token at the SAME value, or (b) an authorised, measured re-time
-   * in Phase 06 — the Phase 06 endgame question (Phase 04 Q3),
-   * undecided until then. Admin keeps the legacy set under formally
-   * scoped grandfathering, expiring with the admin rebuild.
-   * SecurityField's ambient family is NOT migrated with this
-   * stratum: it is excluded and governed by Phase 03 D-01 (see its
-   * own note below). CVX-010 stays OPEN after Phase 04, narrowed to
-   * the Phase 06 question.
+   * Decided end-state (D-05, as amended) — EXECUTED in Phase 06 by
+   * branch (a): the v2 --dur-* set is the single motion vocabulary
+   * for public surfaces; every public legacy consumer migrated by
+   * exact-value v2 alias / re-homed pattern token at the SAME value
+   * (no re-time was authorised or made). Admin keeps the legacy set
+   * under formally scoped grandfathering, expiring with the admin
+   * rebuild. SecurityField's ambient family is NOT migrated with
+   * this stratum: it is excluded and governed by Phase 03 D-01 (see
+   * its own note below).
    * --------------------------------------------------------------------- */
   --duration-fast: 120ms;
   --duration-standard: 180ms;
   --duration-medium: 260ms;
   --duration-slow: 420ms;
-  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   /* v2 motion tokens (Phase 2 §8, from research R3 §11 — "calm, precise,
      engineered"). New work uses these; the Doc 03 durations above are
      the quarantined legacy stratum (see the LEGACY SEMANTIC banner
-     above): frozen for their existing consumers, with the end-state
-     decided under Phase 03 D-05 as amended — exact-value alias or
-     Phase 06 authorised re-time, admin-scoped survival — and no
-     migration by resemblance. Exits are faster than entrances
-     (--dur-micro out vs --dur-state in is the panel case).
+     above): frozen, surviving admin-scoped only — the D-05 end-state
+     was executed in Phase 06 by the exact-value aliases below, with
+     no migration by resemblance and no re-time. Exits are faster
+     than entrances (--dur-micro out vs --dur-state in is the panel
+     case).
      LAYER 2 (Semantic) — the v2 duration and ease roles. */
   --dur-instant: 80ms;
   --dur-micro: 150ms;
   --dur-state: 220ms;
   --dur-panel: 320ms;
   --dur-section: 300ms;
+  /* Exact-value aliases for the legacy stratum, minted in Phase 06
+     (CVX-010) under Phase 03 D-05 (as amended) branch (a) and
+     MOTION-RESEARCH-001 section 3.1: each carries a legacy value
+     verbatim — 120 / 180 / 260 / 420 ms — because no role token above
+     is its twin (see the twin table in the legacy banner), so the
+     value itself joined the v2 vocabulary under its role name. A
+     consumer migrated to one of these aliases computes exactly the
+     timing it computed on the legacy token; nothing was re-timed. */
+  --dur-fast: 120ms;
+  --dur-standard: 180ms;
+  --dur-medium: 260ms;
+  --dur-slow: 420ms;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-inout: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-exit: cubic-bezier(0.55, 0, 1, 0.45);
+  /* The legacy standard curve, re-homed into this v2 ease group in
+     Phase 06 (CVX-010) under the same D-05 branch (a) decision: its
+     bezier has no twin among the role eases above, so the curve
+     itself moved — name and value unchanged — and every consumer
+     (the migrated public sheets, the grandfathered admin sheet, and
+     SecurityField's D-01-scoped ambient family) resolves the
+     identical timing function as before. */
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   /* Ambient motion — RETIRED as a system (Phase 2 section 8.4: "retired,
      not inherited"). These values survive only as a legacy-scoped set for
@@ -588,9 +615,11 @@
   --stagger: 20ms;
 
   /* LoadingSkeleton (PRES-028) — the shimmer sweep duration. A
-     single-component token despite the legacy --duration- prefix;
-     1400ms has no v2 twin and is not re-timed (CVX-010). */
-  --duration-shimmer: 1400ms;
+     single-component pattern token; 1400 ms has no v2 twin and is
+     not re-timed. Re-homed from --duration-shimmer under the v2
+     naming convention at the same value in Phase 06 (CVX-010;
+     Phase 03 D-05 rule 2 pattern-fixed precedent). */
+  --dur-shimmer: 1400ms;
 
   /*
    * Height of the sticky global Header. Shared so a sticky page element can

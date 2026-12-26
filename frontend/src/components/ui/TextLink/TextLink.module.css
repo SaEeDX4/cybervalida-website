@@ -8,7 +8,7 @@
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
   border-radius: var(--radius-xs);
-  transition: color var(--duration-standard) var(--ease-standard);
+  transition: color var(--dur-standard) var(--ease-standard);
 }
 .link:hover { color: var(--color-accent-bright); text-decoration-thickness: 2px; }
 

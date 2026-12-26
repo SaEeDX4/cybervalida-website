@@ -94,6 +94,17 @@ describe('design tokens', () => {
     expect(tokens).toContain('--ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1)');
   });
 
+  it('defines the CVX-010 exact-value v2 aliases at the legacy values (Phase 06, D-05 branch (a))', () => {
+    // Phase 06 executed the D-05 end-state by exact-value aliases: the
+    // aliases carry the legacy values verbatim, so a migrated consumer
+    // computes exactly the timing it computed on the legacy token.
+    expect(tokens).toContain('--dur-fast: 120ms');
+    expect(tokens).toContain('--dur-standard: 180ms');
+    expect(tokens).toContain('--dur-medium: 260ms');
+    expect(tokens).toContain('--dur-slow: 420ms');
+    expect(tokens).toContain('--dur-shimmer: 1400ms');
+  });
+
   it('defines the canonical page max widths from Doc 03 section 33', () => {
     expect(tokens).toContain('--width-shell: 1600px');
     expect(tokens).toContain('--width-main: 1360px');
