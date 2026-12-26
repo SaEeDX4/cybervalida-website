@@ -287,7 +287,7 @@ export function injectPrerenderedHome(body, route, prerenderedHomeHtml) {
  * Renders the document for a canonical path.
  * Returns { status, headers, body, head, route, preload, prerendered } — `head`, `route`, `preload` and `prerendered` for tests and evidence.
  */
-export async function renderDocument(pathname, { template, config, jobs, jobApiPreloadBase = null, visitor = null, prerenderedHomeHtml = null, prerenderedHomeStylesheet = null }) {
+export async function renderDocument(pathname, { template, config, jobs, jobApiPreloadBase = null, visitor = null, prerenderedHomeHtml = null, prerenderedHomeStylesheet = null, prerenderedHomeDocumentStylesheet = null }) {
   const route = matchRoute(pathname);
   const resolved = await resolveRouteHead(route, { jobs, visitor });
   const head = describeHead(resolved.input, config);
@@ -317,8 +317,23 @@ export async function renderDocument(pathname, { template, config, jobs, jobApiP
   // unstyled and shifts when the chunk's CSS lands (measured CLS
   // 0.2491 without, 0.0033 with, PERF-07 prerender lab). Only ever
   // added alongside an actual prerender injection.
-  if (prerendered && typeof prerenderedHomeStylesheet === 'string' && prerenderedHomeStylesheet !== '') {
-    body = body.replace('</head>', () => `<link rel="stylesheet" crossorigin href="${prerenderedHomeStylesheet}"></head>`);
+  //
+  // CVX-002: the hero proof object's stylesheet (StandardDocument)
+  // is a separate lazy chunk, shared with the Services routes, so
+  // the pairing above alone still left the prerendered document
+  // unstyled until that chunk landed (measured CLS 0.05822,
+  // attribution 2026-12-25). When the build names that sheet too,
+  // it is linked alongside — ahead of the Home sheet, the relative
+  // order the client chunk loader applies (the chunk's CSS
+  // dependency list names the document's sheet before the route's).
+  if (prerendered) {
+    const pairedStylesheets = [prerenderedHomeDocumentStylesheet, prerenderedHomeStylesheet]
+      .filter((href) => typeof href === 'string' && href !== '')
+      .map((href) => `<link rel="stylesheet" crossorigin href="${href}">`)
+      .join('');
+    if (pairedStylesheets !== '') {
+      body = body.replace('</head>', () => `${pairedStylesheets}</head>`);
+    }
   }
   return { status: resolved.status, headers, body, head, route, preload, prerendered };
 }

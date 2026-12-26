@@ -195,7 +195,16 @@ const prerenderedHomeStylesheet =
     ? manifest.homeStylesheet
     : null;
 
-const server = await startDocumentServer({ distDir, config, jobs, jobApiPreloadBase, browserApiBase, release, trustedHops, site: access.site, host: values.host, port, log, errorMonitor, prerenderedHomeHtml, prerenderedHomeStylesheet });
+// CVX-002: the hero proof object's stylesheet, named by the build
+// alongside the Home route's (vite.config.js validaSeoConfig). The
+// prerendered hero mounts that document, so its sheet is paired
+// into the document under exactly the same shape check.
+const prerenderedHomeDocumentStylesheet =
+  typeof manifest.homeDocumentStylesheet === 'string' && /^\/assets\/[A-Za-z0-9._-]+\.css$/.test(manifest.homeDocumentStylesheet)
+    ? manifest.homeDocumentStylesheet
+    : null;
+
+const server = await startDocumentServer({ distDir, config, jobs, jobApiPreloadBase, browserApiBase, release, trustedHops, site: access.site, host: values.host, port, log, errorMonitor, prerenderedHomeHtml, prerenderedHomeStylesheet, prerenderedHomeDocumentStylesheet });
 const address = server.address();
 process.stdout.write(
   `READY ${JSON.stringify({

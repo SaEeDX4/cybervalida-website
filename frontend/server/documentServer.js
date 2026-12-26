@@ -144,7 +144,7 @@ const BODILESS_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
  * visitor address. Capture returns at once and never throws, so the response
  * is the same with monitoring enabled, disabled or unreachable.
  */
-export async function createDocumentHandler({ distDir, config, jobs, jobApiPreloadBase = null, browserApiBase = '', release = null, trustedHops = false, site = PUBLIC_SITE_ACCESS, log = () => {}, errorMonitor = DISABLED_ERROR_MONITOR, prerenderedHomeHtml = null, prerenderedHomeStylesheet = null }) {
+export async function createDocumentHandler({ distDir, config, jobs, jobApiPreloadBase = null, browserApiBase = '', release = null, trustedHops = false, site = PUBLIC_SITE_ACCESS, log = () => {}, errorMonitor = DISABLED_ERROR_MONITOR, prerenderedHomeHtml = null, prerenderedHomeStylesheet = null, prerenderedHomeDocumentStylesheet = null }) {
   const privateSite = isPrivateSite(site);
   // C6-T5: computed once; a build API base the policy cannot name is refused here.
   const securityHeaders = documentSecurityHeaders({ browserApiBase });
@@ -285,7 +285,7 @@ export async function createDocumentHandler({ distDir, config, jobs, jobApiPrelo
 
       // C6-T2: who is asking, for the API to decide what they may see.
       const visitor = establishVisitorAddress(req, trustedHops);
-      const document = await renderDocument(pathname, { template, config, jobs, jobApiPreloadBase, visitor, prerenderedHomeHtml, prerenderedHomeStylesheet });
+      const document = await renderDocument(pathname, { template, config, jobs, jobApiPreloadBase, visitor, prerenderedHomeHtml, prerenderedHomeStylesheet, prerenderedHomeDocumentStylesheet });
       routeKind = document.route.kind;
       send(res, method, document.status, document.headers, document.body);
     } catch (error) {
@@ -297,8 +297,8 @@ export async function createDocumentHandler({ distDir, config, jobs, jobApiPrelo
   };
 }
 
-export async function startDocumentServer({ distDir, config, jobs, jobApiPreloadBase = null, browserApiBase = '', release = null, trustedHops = false, site = PUBLIC_SITE_ACCESS, host = '127.0.0.1', port = 4173, log, errorMonitor, prerenderedHomeHtml = null, prerenderedHomeStylesheet = null }) {
-  const handle = await createDocumentHandler({ distDir, config, jobs, jobApiPreloadBase, browserApiBase, release, trustedHops, site, log, errorMonitor, prerenderedHomeHtml, prerenderedHomeStylesheet });
+export async function startDocumentServer({ distDir, config, jobs, jobApiPreloadBase = null, browserApiBase = '', release = null, trustedHops = false, site = PUBLIC_SITE_ACCESS, host = '127.0.0.1', port = 4173, log, errorMonitor, prerenderedHomeHtml = null, prerenderedHomeStylesheet = null, prerenderedHomeDocumentStylesheet = null }) {
+  const handle = await createDocumentHandler({ distDir, config, jobs, jobApiPreloadBase, browserApiBase, release, trustedHops, site, log, errorMonitor, prerenderedHomeHtml, prerenderedHomeStylesheet, prerenderedHomeDocumentStylesheet });
   const server = createServer((req, res) => {
     handle(req, res);
   });

@@ -78,6 +78,22 @@
   align-items: flex-start;
 }
 
+/* CVX-031: the engagement split's ghost Button is the one split child
+   that cannot wrap (the shared .button is white-space: nowrap), so its
+   ≈423px min-content floored the .split grid track and the whole text
+   column ran off-canvas at phone widths, amputated by the shell's
+   overflow clip. Let THIS button's label wrap and its pill grow past
+   the fixed standard block size when it does (the min keeps the
+   one-line rendering at the exact standard height, so nothing changes
+   at widths where the label fits on one line). The shared Button
+   styles are untouched; the element+class selector outranks the
+   single-class .button / .standard rules deterministically. */
+a.engagementCta {
+  white-space: normal;
+  block-size: auto;
+  min-block-size: var(--control-height-standard);
+}
+
 .paragraph { color: var(--color-text-secondary); }
 
 /* ---------------------------------------------------------- DELIVERABLES -- */

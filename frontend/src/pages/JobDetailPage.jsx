@@ -181,6 +181,7 @@ export default function JobDetailPage() {
 
       <section className={styles.hero} aria-labelledby="job-title">
         <Container width="standard">
+          <p className={`t-label ${styles.eyebrow}`}>{JOB_DETAIL.eyebrow}</p>
           {closed ? (
             <p className={`t-label ${styles.closedBanner}`} data-testid="job-closed-banner">
               {JOB_DETAIL.closed.status}
