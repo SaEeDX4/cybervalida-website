@@ -25,6 +25,25 @@
   background-color: var(--color-bg-secondary);
 }
 
+/*
+ * Select chevron (CVX-015). appearance: none removes the native chevron;
+ * the system's own chevronDown glyph (Lucide chevron-down, registered in
+ * Icon/iconSpec.js) is painted as a background in the control's muted
+ * colour — the --color-text-muted value (#8b98a8) is inlined because a
+ * data-URI cannot read custom properties. Only the closed control's
+ * chrome changes: the native element, its dropdown list and all keyboard
+ * behaviour are untouched. Under forced colours the A-12 block below
+ * restores appearance: auto, and the browser's own chevron returns.
+ */
+select.input {
+  appearance: none;
+  padding-inline-end: var(--space-9);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%238b98a8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right var(--space-4) center;
+  background-size: var(--icon-md);
+}
+
 /* Border change accompanies the icon + text error inside Field. */
 .invalid,
 .invalid:hover:not(:disabled) { border-color: var(--color-error); }
@@ -34,7 +53,11 @@
   min-block-size: var(--textarea-min-height);
   padding-block: var(--space-3);
   line-height: var(--leading-body);
-  resize: vertical;
+  /* CVX-015 (director ruling T1): the native resize grip is inseparable
+     from resize: vertical in Chromium, so the field is a fixed, designed
+     surface; min-block-size above keeps it generous and content scrolls
+     internally past it. */
+  resize: none;
 }
 
 /* A-12 CSS half (Phase 4 Step 1) — forced colours. Author colours are

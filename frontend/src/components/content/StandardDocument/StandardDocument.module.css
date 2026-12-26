@@ -96,6 +96,11 @@
   min-inline-size: 0;
 }
 
+/* The read link is the standalone arrow link role (CVX-014 rule),
+   expressed at the document's own fixed scale: accent colour, no
+   underline at rest, underline on hover — now at the default hover's
+   2px thickness. The 4px offset is the artefact's internal metric
+   (0.2em at the document's scale is sub-3px) and stays. */
 .readLink {
   color: var(--color-accent);
   font-size: var(--text-doc-link);
@@ -107,6 +112,7 @@
 
 .readLink:hover {
   text-decoration: underline;
+  text-decoration-thickness: 2px;
   text-underline-offset: 4px;
 }
 

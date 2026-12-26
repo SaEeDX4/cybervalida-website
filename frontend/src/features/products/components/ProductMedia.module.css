@@ -24,10 +24,29 @@
   padding: var(--space-8);
 }
 
-.mark {
+/* CVX-013: the published icon asset carries a ~14px white frame around
+   its blue squircle (bbox 14–497 of 512) and stays byte-identical under
+   its folder's governance, so the crop is presentational. The frame
+   wrapper is the mask: --radius-lg (16px, the blue shape's own rendered
+   corner radius) + overflow hidden, and the image is scaled inside it
+   until the squircle's boundary clears the mask at every angle. The
+   bare bbox ratio (512/484 = 1.058) was measured to leave a white
+   crescent along the corner arcs — the squircle's arc (radius ≈129 of
+   512, centre ≈(142,142)) crosses any concentric circular mask — so
+   the scale is set by the rendered capture, not the ratio (fix record
+   CVX013-FIX-RECORD.md). The layout box is unchanged. */
+.markFrame {
+  display: block;
   inline-size: 4.5rem;
   block-size: 4.5rem;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.mark {
+  inline-size: 100%;
+  block-size: 100%;
+  transform: scale(1.12);
 }
 
 .panelHeading {

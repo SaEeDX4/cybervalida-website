@@ -32,6 +32,7 @@ import {
   CAREERS_EMAIL,
   COMPANY_ADDRESS_HEADING,
   COMPANY_ADDRESS_LINES,
+  CONTACT_EYEBROW,
   CONTACT_HEADING,
   CONTACT_STANDFIRST,
   DISCLOSURE,
@@ -321,6 +322,7 @@ export default function ContactPage() {
       <PageMeta {...CONTACT_HEAD} />
       <Section spacing="lg">
         <Container width="standard">
+          <p className={`t-label ${styles.eyebrow}`}>{CONTACT_EYEBROW}</p>
           <HeroTask title={CONTACT_HEADING} standfirst={CONTACT_STANDFIRST} />
 
           {/* The incident block (Step 6 addendum, GA-1 §6.5): above

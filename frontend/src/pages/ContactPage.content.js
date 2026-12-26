@@ -34,6 +34,11 @@ export const GENERAL_ENQUIRIES_ID = 'general-enquiries';
 /** The enquiry form's own id — the skip link's target. */
 export const ENQUIRY_FORM_ID = 'enquiry';
 
+/** The hero eyebrow (CVX-016): the page's own name, as the nav label
+ * and this file's meta title already carry it — the one-word page-name
+ * pattern the Services hero eyebrow ("Services") sets. */
+export const CONTACT_EYEBROW = 'Contact';
+
 export const CONTACT_HEADING = 'Tell us about your system.';
 
 export const CONTACT_STANDFIRST =

@@ -145,34 +145,48 @@ export default function MobileNavigation() {
       </Button>
 
       {open ? (
-        <div id={panelId} className={styles.panel}>
-          <nav aria-label="Primary" className={styles.panelNav}>
-            <ul className={styles.panelList}>
-              {PRIMARY_NAV.map((item, index) => (
-                <li key={item.to}>
-                  <NavLink
-                    ref={index === 0 ? firstLinkRef : undefined}
-                    to={item.to}
-                    end={item.end}
-                    data-measure-event={item.measure?.event}
-                    data-measure-route={item.measure?.route}
-                    onClick={() => closeForDestination(item.to)}
-                    className={({ isActive }) =>
-                      [styles.panelLink, 't-h4', isActive ? styles.panelLinkActive : '']
-                        .filter(Boolean)
-                        .join(' ')
-                    }
-                  >
-                    {item.label}
-                  </NavLink>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          <Button as={Link} href={HEADER_CTA.to} variant="primary" size="standard" onClick={() => closeForDestination(HEADER_CTA.to)}>
-            {HEADER_CTA.label}
-          </Button>
-        </div>
+        <>
+          {/*
+           * Scrim (CVX-019). Dims the page beneath the panel so the open
+           * menu reads as a layer, not page content — and so the hero's
+           * primary CTA is covered while the panel's own is visible.
+           * aria-hidden: it is a mouse/touch dismissal surface only;
+           * keyboard dismissal is Escape, which is unchanged. The click
+           * routes through the existing close(true) so focus restoration
+           * is preserved exactly. The header itself stays uncovered (the
+           * scrim starts below it, like the panel) so the Valida identity
+           * remains visible while the menu is open.
+           */}
+          <div className={styles.scrim} aria-hidden="true" onClick={() => close(true)} />
+          <div id={panelId} className={styles.panel}>
+            <nav aria-label="Primary" className={styles.panelNav}>
+              <ul className={styles.panelList}>
+                {PRIMARY_NAV.map((item, index) => (
+                  <li key={item.to}>
+                    <NavLink
+                      ref={index === 0 ? firstLinkRef : undefined}
+                      to={item.to}
+                      end={item.end}
+                      data-measure-event={item.measure?.event}
+                      data-measure-route={item.measure?.route}
+                      onClick={() => closeForDestination(item.to)}
+                      className={({ isActive }) =>
+                        [styles.panelLink, 't-h4', isActive ? styles.panelLinkActive : '']
+                          .filter(Boolean)
+                          .join(' ')
+                      }
+                    >
+                      {item.label}
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            <Button as={Link} href={HEADER_CTA.to} variant="primary" size="standard" onClick={() => closeForDestination(HEADER_CTA.to)}>
+              {HEADER_CTA.label}
+            </Button>
+          </div>
+        </>
       ) : null}
     </div>
   );

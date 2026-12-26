@@ -14,6 +14,30 @@
 .mobileNav { display: block; }
 
 /*
+ * Scrim (CVX-019) — dims the page beneath the open panel so the menu reads
+ * as a layer over the page, not as page content, and the page's own
+ * primary CTA is covered while the panel's is visible. It occupies exactly
+ * the box the panel's max-block-size computes: from directly below the
+ * header (the header itself stays uncovered, so the Valida identity
+ * remains visible) to the bottom of the viewport. Like the panel, its
+ * containing block is the <header> — the .mobileNav wrapper above is
+ * deliberately unpositioned. It precedes the panel in the DOM, so the
+ * panel paints above it with no z-index needed.
+ *
+ * The colour is the admin dialog's backdrop value verbatim
+ * (admin.module.css .dialog::backdrop) — the system's one existing
+ * backdrop treatment. No animation: the panel's enter is slide-only by
+ * the C5-06 ruling, and the scrim appears instantly with it.
+ */
+.scrim {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 100%;
+  block-size: calc(100dvh - 100%);
+  background: rgba(2, 4, 7, 0.72);
+}
+
+/*
  * Full-width panel below the header (Doc 05 section 17). Positioned rather
  * than overlaying the whole viewport, so the Valida identity in the header
  * stays visible while the menu is open.

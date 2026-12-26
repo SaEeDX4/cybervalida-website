@@ -321,6 +321,10 @@ export default function DesignSystemPreview() {
                 Quiet link
               </TextLink>
 
+              <TextLink href="#main-content" variant="arrow">
+                Arrow link →
+              </TextLink>
+
               <TextLink href="https://example.com" external>
                 External link
               </TextLink>

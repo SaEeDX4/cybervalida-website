@@ -17,4 +17,13 @@
 .quiet { color: var(--color-text-secondary); text-decoration: none; }
 .quiet:hover { color: var(--color-text-primary); text-decoration: underline; }
 
+/* Arrow variant (CVX-014): the standalone arrow link. The accent colour
+   is inherited from .link and the trailing arrow is the rest-state
+   affordance, so there is no underline at rest; on hover the underline
+   arrives at the default hover's 2px thickness. NOT the quiet variant:
+   quiet also recolours to the secondary text colour, which this role
+   must not do. */
+.arrow { text-decoration: none; }
+.arrow:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+
 .external { display: inline-flex; align-items: center; gap: var(--space-1); }

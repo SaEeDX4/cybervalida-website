@@ -21,6 +21,19 @@
   .hero { padding-block-start: var(--section-space-sm); }
 }
 
+/* The hero secondary's rest boundary (CVX-017): the ghost variant is
+   boundary-less at rest, so wrapped onto its own line the action read
+   as a caption. Scoped to this hero's secondary only, it carries the
+   hairline the system's cards and rows use — the control already has
+   a hairline border (transparent), so only its colour changes and the
+   box geometry is untouched at every width. The element-qualified
+   selector outranks Button's .button border shorthand regardless of
+   stylesheet order; both hero secondaries are navigating Buttons and
+   render as anchors. The Home hero carries the identical rule. */
+a.heroSecondary {
+  border-color: var(--color-border-subtle);
+}
+
 /* ------------------------------------------------------------ BAND HEADS -- */
 .bandLabel {
   color: var(--color-text-muted);
@@ -85,6 +98,21 @@
   opacity: 1;
 }
 
+/* CVX-020: the PRES-069 arrow movement — Home's row values verbatim
+   (.svcArrow): the arrow transitions transform and steps 4px when the
+   whole card is hovered or focus-within, not only when the link itself
+   is the hover target. The rules sit before the two retirement blocks
+   below so their equal-specificity overrides win, exactly as Home's
+   sheet orders its row rules before its §8.4 block. */
+.cardArrow {
+  transition: transform var(--dur-micro) var(--ease-out);
+}
+
+.cardItem:hover .cardArrow,
+.cardItem:focus-within .cardArrow {
+  transform: translateX(4px);
+}
+
 @media (hover: none), (pointer: coarse) {
   .cardItem:hover,
   .cardItem:focus-within {
@@ -94,6 +122,11 @@
   .cardItem:hover::after,
   .cardItem:focus-within::after {
     opacity: 0;
+  }
+
+  .cardItem:hover .cardArrow,
+  .cardItem:focus-within .cardArrow {
+    transform: none;
   }
 }
 
@@ -121,6 +154,15 @@
     opacity: 0;
   }
 
+  .cardArrow {
+    transition: none;
+  }
+
+  .cardItem:hover .cardArrow,
+  .cardItem:focus-within .cardArrow {
+    transform: none;
+  }
+
   .card {
     transition: border-color var(--dur-micro) var(--ease-out);
   }
@@ -134,12 +176,27 @@
   border: var(--border-hairline) solid var(--cmp-card-border);
   border-radius: var(--radius-md);
   padding: var(--space-6);
-  transition: border-color var(--dur-micro) var(--ease-out);
+  transition:
+    border-color var(--dur-micro) var(--ease-out),
+    background-color var(--dur-micro) var(--ease-out);
 }
 
+/* CVX-020: PRES-069 promises the card a hover/focus treatment with
+   arrow movement; the arrow had no rule at all and the surface never
+   changed, so the delivered treatment sat below perceptibility next to
+   Home's row hover. The card now also steps its surface to
+   --cmp-card-bg-raised (the token the card's own tile already uses)
+   and the arrow takes Home's exact movement (translateX(4px), same
+   duration/easing — HomePage.module.css .svcArrow). Colour-only and
+   transform-only: no geometry changes, so no layout shift. The lift
+   and shadow above are untouched; under §8.4 reduced motion the arrow
+   retires with them while the colour changes remain, as the border's
+   already does (the reduced-motion .card rule below re-declares the
+   transition with border-color only, so the fill snaps with it). */
 .cardItem:hover .card,
 .cardItem:focus-within .card {
   border-color: var(--cmp-card-border-hover);
+  background-color: var(--cmp-card-bg-raised);
 }
 
 .tile {

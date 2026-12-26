@@ -22,6 +22,19 @@
   .hero { padding-block-start: var(--section-space-sm); }
 }
 
+/* The hero secondary's rest boundary (CVX-017): the ghost variant is
+   boundary-less at rest, so wrapped onto its own line the action read
+   as a caption. Scoped to this hero's secondary only, it carries the
+   hairline the system's cards and rows use — the control already has
+   a hairline border (transparent), so only its colour changes and the
+   box geometry is untouched at every width. The element-qualified
+   selector outranks Button's .button border shorthand regardless of
+   stylesheet order; both hero secondaries are navigating Buttons and
+   render as anchors. The Services hero carries the identical rule. */
+a.heroSecondary {
+  border-color: var(--color-border-subtle);
+}
+
 .factsWrap {
   padding-block-end: var(--space-4);
 }
