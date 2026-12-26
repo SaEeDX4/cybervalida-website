@@ -14,7 +14,7 @@
   padding-block: var(--space-7);
   text-decoration: none;
   color: inherit;
-  transition: background-color var(--duration-standard) var(--ease-standard);
+  transition: background-color var(--dur-standard) var(--ease-standard);
 }
 
 @media (min-width: 900px) {

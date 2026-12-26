@@ -22,8 +22,8 @@
   color: var(--color-text-secondary);
   text-decoration: none;
   transition:
-    color var(--duration-standard) var(--ease-standard),
-    border-color var(--duration-standard) var(--ease-standard);
+    color var(--dur-standard) var(--ease-standard),
+    border-color var(--dur-standard) var(--ease-standard);
 }
 
 .badge:hover {
