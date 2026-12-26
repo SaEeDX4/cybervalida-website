@@ -74,18 +74,25 @@
   gap: var(--space-4);
 }
 
+/* The band link is the standalone arrow link role (CVX-014 rule): it
+   follows TextLink's arrow treatment in this sheet — accent colour at
+   rest (not the accent-bright --cmp-link it carried before), no
+   underline at rest, and on hover the accent-bright colour with the
+   underline at the default hover's 2px thickness and 0.2em offset. */
 .link {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  color: var(--cmp-link);
+  color: var(--color-accent);
   text-decoration: none;
   align-self: flex-start;
 }
 
 .link:hover {
+  color: var(--color-accent-bright);
   text-decoration: underline;
-  text-underline-offset: 0.25em;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
 }
 
 .limits {

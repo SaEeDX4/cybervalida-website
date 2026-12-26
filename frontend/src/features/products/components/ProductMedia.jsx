@@ -52,15 +52,17 @@ export default function ProductMedia({ media, priority = false }) {
     <figure className={styles.figure}>
       <Surface level="raised" padding="none" className={styles.frame}>
         <div className={styles.panel}>
-          <img
-            className={styles.mark}
-            src={media.mark}
-            alt={media.markAlt}
-            width="512"
-            height="512"
-            loading={priority ? 'eager' : 'lazy'}
-            decoding="async"
-          />
+          <span className={styles.markFrame}>
+            <img
+              className={styles.mark}
+              src={media.mark}
+              alt={media.markAlt}
+              width="512"
+              height="512"
+              loading={priority ? 'eager' : 'lazy'}
+              decoding="async"
+            />
+          </span>
           <p className={`t-h3 ${styles.panelHeading}`}>{media.panelHeading}</p>
           <ul className={styles.modules}>
             {media.modules.map((name, index) => (

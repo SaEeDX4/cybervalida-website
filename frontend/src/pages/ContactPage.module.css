@@ -7,6 +7,11 @@
  * takes its full measure.
  */
 
+/* The hero eyebrow (CVX-016): composed page-level above HeroTask,
+ * exactly as the Careers hero composes its own — same declarations
+ * (muted label colour, a space-4 step down to the title). */
+.eyebrow { color: var(--color-text-muted); margin-block-end: var(--space-4); }
+
 .enquirySection {
   margin-block-start: var(--space-9);
 }

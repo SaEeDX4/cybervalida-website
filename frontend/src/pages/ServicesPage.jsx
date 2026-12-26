@@ -75,7 +75,7 @@ export default function ServicesPage() {
             <Button as={Link} href={CONTACT_GENERAL_ENQUIRIES_PATH} variant="primary" size="large">
               {SERVICES_INDEX.heroPrimaryCta}
             </Button>
-            <Button as={Link} href={ROUTES.HOW_WE_BUILD} variant="ghost" size="large">
+            <Button as={Link} href={ROUTES.HOW_WE_BUILD} variant="ghost" size="large" className={styles.heroSecondary}>
               {SERVICES_INDEX.heroSecondaryCta} <span aria-hidden="true">→</span>
             </Button>
           </HeroSplit>
@@ -105,7 +105,7 @@ export default function ServicesPage() {
                       data-measure-event="service_cta_click"
                       data-measure-route={serviceRoute(service.slug)}
                     >
-                      {SERVICES_INDEX.itemCta} <span aria-hidden="true">→</span>
+                      {SERVICES_INDEX.itemCta} <span aria-hidden="true" className={styles.cardArrow}>→</span>
                     </Link>
                   </article>
                 </li>

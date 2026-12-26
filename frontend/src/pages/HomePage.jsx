@@ -138,8 +138,8 @@ export default function HomePage() {
             <Button as={Link} href={ROUTES.CONTACT} variant="primary" size="large">
               {HERO.primaryCta}
             </Button>
-            <Button as={Link} href={ROUTES.SERVICES} variant="ghost" size="large">
-              {HERO.secondaryCta}
+            <Button as={Link} href={ROUTES.SERVICES} variant="ghost" size="large" className={styles.heroSecondary}>
+              {HERO.secondaryCta} <span aria-hidden="true">→</span>
             </Button>
           </HeroHome>
         </Container>
@@ -197,7 +197,7 @@ export default function HomePage() {
             })}
           </ul>
           <p className={styles.viewAll}>
-            <TextLink as={Link} to={ROUTES.SERVICES}>
+            <TextLink as={Link} to={ROUTES.SERVICES} variant="arrow">
               {SERVICES_BAND.viewAllLabel} →
             </TextLink>
           </p>
@@ -261,7 +261,7 @@ export default function HomePage() {
                     <h3 className={`t-title3 ${styles.productName}`}>{eagergo.name}</h3>
                     <p className={`t-body-sm ${styles.productCategory}`}>{eagergo.categoryLine}</p>
                     <p className={`t-body ${styles.productLead}`}>{eagergo.lead}</p>
-                    <TextLink as={Link} to={productRoute('eagergo')}>
+                    <TextLink as={Link} to={productRoute('eagergo')} variant="arrow">
                       {PRODUCTS_INDEX.featureCta} →
                     </TextLink>
                   </div>
