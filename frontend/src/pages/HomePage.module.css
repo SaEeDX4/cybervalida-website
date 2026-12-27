@@ -46,6 +46,30 @@ a.heroSecondary {
   white-space: normal;
   block-size: auto;
   min-block-size: var(--control-height-large);
+  /* CVX-035: the width reservation. The ghost's label is set in Inter
+     500, which is not preloaded (PERF-07: preloading it costs more
+     than it returns), so the button first paints in the narrower
+     fallback face at 220.72 px and widens to 230.72 px when Inter
+     lands. In the viewport band where the fallback row still fits on
+     one line (~412–422 px), that widening wrapped the button onto
+     its own line and dropped the note and proof by 66 px — CLS
+     0.0344, repeatable (Phase 08 audit). Reserving the settled width
+     as the minimum makes the row take its post-swap wrap state from
+     the first paint at every width: below the band it starts wrapped
+     (as it already did), inside the band it starts wrapped (as it
+     settles), above it the reserved sum still fits on one line. The
+     value is the measured settled width itself (230.70–230.72 px
+     across the audited viewports and runs), stated exactly rather
+     than rounded up: the label is centred, so any slack in the floor
+     would re-centre the label by half the slack when the real face
+     lands and shimmer its rasterisation, while the floor only has
+     to reach the settled width, never exceed it. It binds only
+     where the natural width is smaller: at desktop the button
+     measures 237.55 px, and at 200% text the wrapped label is far
+     wider, so both keep their natural geometry untouched. If the
+     label copy ever changes, this floor must be re-measured against
+     the new settled width. */
+  min-inline-size: 230.72px;
 }
 
 .factsWrap {
