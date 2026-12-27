@@ -9,6 +9,17 @@
   text-underline-offset: 0.2em;
   border-radius: var(--radius-xs);
   transition: color var(--dur-standard) var(--ease-standard);
+  /* CVX-034: target-size hardening (WCAG 2.5.8). Standalone TextLinks
+     render 20px tall, below the 24px floor, and passed only via the
+     spacing exception. The compensated padding grows the target box to
+     25px while the negative margins keep the margin box — and therefore
+     every layout position, including prose line boxes — exactly where it
+     was: inline vertical padding/margin never affect layout, and where a
+     link is blockified (flex/grid item, .external) the pair cancels out.
+     No background is painted, so nothing visual changes; the focus
+     outline simply gains the same 2.5px of air the target does. */
+  padding-block: 2.5px;
+  margin-block: -2.5px;
 }
 .link:hover { color: var(--color-accent-bright); text-decoration-thickness: 2px; }
 

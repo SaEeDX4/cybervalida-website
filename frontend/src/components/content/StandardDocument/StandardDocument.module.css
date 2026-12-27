@@ -108,6 +108,13 @@
   letter-spacing: 0.02em;
   text-decoration: none;
   white-space: nowrap;
+  /* CVX-034: target-size hardening (WCAG 2.5.8). The read link renders
+     23.09px tall, under the 24px floor, passing only via the spacing
+     exception. Compensated padding grows the target box to 24.09px; the
+     equal negative margins keep the margin box — the flex .foot row's
+     centre line and the stacked layout alike — exactly where it was. */
+  padding-block: 0.5px;
+  margin-block: -0.5px;
 }
 
 .readLink:hover {
