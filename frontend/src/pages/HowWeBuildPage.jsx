@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import Container from '../components/layout/Container/Container.jsx';
-import Section, { SectionEyebrow } from '../components/layout/Section/Section.jsx';
+import Section from '../components/layout/Section/Section.jsx';
 import TextLink from '../components/ui/TextLink/TextLink.jsx';
+import eyebrowStyles from '../components/ui/Eyebrow/eyebrow.module.css';
 import Icon from '../components/ui/Icon/Icon.jsx';
 import Reveal from '../components/motion/Reveal.jsx';
 import ScrollWitness from '../components/motion/ScrollWitness.jsx';
@@ -66,7 +67,7 @@ function ClauseHead({ clause, eyebrow, heading, headingId }) {
         <span className={`t-mono ${styles.clauseNumber}`} aria-hidden="true">
           {clause}
         </span>
-        <SectionEyebrow>{eyebrow}</SectionEyebrow>
+        <p className={`t-label ${eyebrowStyles.eyebrow}`}>{eyebrow}</p>
       </p>
       <h2 id={headingId} className={`t-h2 ${styles.clauseHeading}`}>
         {heading}
@@ -148,7 +149,7 @@ export default function HowWeBuildPage() {
       <section className={styles.hero} aria-labelledby="how-we-build-heading">
         <Container width="standard">
           <div className={styles.heroInner}>
-            <SectionEyebrow>{HOW_WE_BUILD.eyebrow}</SectionEyebrow>
+            <p className={`t-label ${eyebrowStyles.eyebrow}`}>{HOW_WE_BUILD.eyebrow}</p>
             <h1 id="how-we-build-heading" className={`t-h1 ${styles.heroHeading}`}>
               {HOW_WE_BUILD.heading}
             </h1>
@@ -467,7 +468,7 @@ export default function HowWeBuildPage() {
       >
         <Container width="standard">
           <div className={styles.clauseHead}>
-            <SectionEyebrow>{ONWARD.eyebrow}</SectionEyebrow>
+            <p className={`t-label ${eyebrowStyles.eyebrow}`}>{ONWARD.eyebrow}</p>
             <h2 id="hwb-onward-heading" className={`t-h2 ${styles.clauseHeading}`}>
               {ONWARD.heading}
             </h2>

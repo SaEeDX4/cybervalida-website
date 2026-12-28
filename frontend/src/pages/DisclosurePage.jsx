@@ -1,7 +1,8 @@
 import { Link } from 'react-router';
 import Container from '../components/layout/Container/Container.jsx';
-import Section, { SectionEyebrow } from '../components/layout/Section/Section.jsx';
+import Section from '../components/layout/Section/Section.jsx';
 import TextLink from '../components/ui/TextLink/TextLink.jsx';
+import eyebrowStyles from '../components/ui/Eyebrow/eyebrow.module.css';
 import ScrollWitness from '../components/motion/ScrollWitness.jsx';
 import PageMeta from '../components/seo/PageMeta.jsx';
 import { DISCLOSURE_HEAD } from '../seo/heads/disclosure.js';
@@ -38,7 +39,7 @@ import styles from './DisclosurePage.module.css';
 function SectionHead({ eyebrow, heading, headingId }) {
   return (
     <div className={styles.sectionHead}>
-      <SectionEyebrow>{eyebrow}</SectionEyebrow>
+      <p className={`t-label ${eyebrowStyles.eyebrow}`}>{eyebrow}</p>
       <h2 id={headingId} className={`t-h2 ${styles.sectionHeading}`}>
         {heading}
       </h2>
@@ -78,7 +79,7 @@ export default function DisclosurePage() {
       <section className={styles.hero} aria-labelledby="disclosure-heading">
         <Container width="standard">
           <div className={styles.heroInner}>
-            <SectionEyebrow>{HERO.eyebrow}</SectionEyebrow>
+            <p className={`t-label ${eyebrowStyles.eyebrow}`}>{HERO.eyebrow}</p>
             <h1 id="disclosure-heading" className={`t-h1 ${styles.heroHeading}`}>
               {HERO.heading}
             </h1>
