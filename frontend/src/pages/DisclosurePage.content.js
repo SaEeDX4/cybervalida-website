@@ -60,7 +60,7 @@ export const HANDLING_PROCESS_PATH = `${ROUTES.HOW_WE_BUILD}#${HWB_IDS.vulnerabi
 export const SECURITY_TXT_HREF = SECURITY_TXT_PATH;
 
 export const HERO = {
-  eyebrow: 'RESPONSIBLE DISCLOSURE',
+  eyebrow: 'Responsible disclosure',
   heading: 'Reporting a vulnerability',
   intro:
     'If you have found a security vulnerability in this website, or in a product that carries the Built by Valida badge, report it to the address below. A report sent there enters the handling process published in How We Build; this page is that route, stated in full.',

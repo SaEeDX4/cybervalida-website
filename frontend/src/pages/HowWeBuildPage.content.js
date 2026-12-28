@@ -83,7 +83,7 @@ export const HERO = {
  * pattern, in the page head.
  */
 export const STANDARD_DOCUMENT = {
-  label: 'DOCUMENT RECORD',
+  label: 'Document record',
   rows: [
     { label: 'Standard', statement: 'How we build — the standard behind the Built by Valida badge' },
     { label: 'Version', statement: '1.0' },
@@ -115,7 +115,7 @@ export const CONTENTS = {
  */
 export const AT_A_GLANCE = {
   clause: '01',
-  eyebrow: 'THE STANDARD',
+  eyebrow: 'The standard',
   heading: 'The standard at a glance',
   summary:
     'The badge certifies three things, names the function that signs a product off against them, and states plainly what it does not mean.',
@@ -133,7 +133,7 @@ export const AT_A_GLANCE = {
  */
 export const SIGN_OFF = {
   clause: '02',
-  eyebrow: 'SIGN-OFF',
+  eyebrow: 'Sign-off',
   heading: 'Sign-off: how the badge is earned',
   summary:
     'A product carries the badge only when Valida’s security function has signed it off against this standard, and it keeps the badge only while it continues to meet it.',
@@ -142,7 +142,7 @@ export const SIGN_OFF = {
     'The badge is earned at sign-off, not assigned in advance: a product in development never carries it, and a product is listed on this site only when it can be described truthfully, with its data practices stated on its own page.',
     'The badge is also withdrawn. A product that stops meeting the standard loses the mark, and its listing changes to say so — a standard with no withdrawal condition would be a slogan, not a standard.',
   ],
-  recordLabel: 'A SIGN-OFF, IN THE RECORD’S OWN FORMAT',
+  recordLabel: 'A sign-off, in the record’s own format',
   record: [
     { label: 'Product', statement: 'Eagergo' },
     { label: 'Group', statement: 'More from Valida — an interview-preparation platform, not a security product' },
@@ -168,7 +168,7 @@ export const SIGN_OFF = {
  */
 export const BUILT = {
   clause: '03',
-  eyebrow: 'THE LIFECYCLE',
+  eyebrow: 'The lifecycle',
   heading: 'How products are built',
   summary:
     'Every badged product is designed, built, verified, released and operated under the same five-stage lifecycle, with a gate at each point where a weakness would otherwise pass silently.',
@@ -242,7 +242,7 @@ export const BUILT = {
  */
 export const VULNERABILITIES = {
   clause: '04',
-  eyebrow: 'VULNERABILITY HANDLING',
+  eyebrow: 'Vulnerability handling',
   heading: 'How vulnerabilities are handled',
   summary:
     'A weakness found in a badged product is recorded, prioritised and addressed under Valida’s own process, and a fix counts only when it is deployed and verified.',
@@ -294,7 +294,7 @@ export const VULNERABILITIES = {
  */
 export const PRIVACY = {
   clause: '05',
-  eyebrow: 'PRIVACY & HONESTY',
+  eyebrow: 'Privacy & honesty',
   heading: 'Privacy copy is a build output',
   summary:
     'What a badged product says about your data is written from the product’s own published privacy notice and checked against what the product actually does.',
@@ -316,7 +316,7 @@ export const PRIVACY = {
  */
 export const LIMITS = {
   clause: '06',
-  eyebrow: 'LIMITS',
+  eyebrow: 'Limits',
   heading: 'What the badge does not mean',
   summary:
     'The badge has edges, and they are stated here in full: what it does not certify, and what Valida does not yet claim.',
@@ -338,7 +338,7 @@ export const LIMITS = {
  * site appears anywhere on this page.
  */
 export const ONWARD = {
-  eyebrow: 'ONWARD',
+  eyebrow: 'Onward',
   heading: 'Onward routes',
   routes: [
     {
